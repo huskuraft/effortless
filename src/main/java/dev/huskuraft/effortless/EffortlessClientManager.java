@@ -23,7 +23,6 @@ import dev.huskuraft.universal.api.renderer.Shaders;
 import dev.huskuraft.universal.api.text.ChatFormatting;
 import dev.huskuraft.universal.api.text.Text;
 import dev.huskuraft.effortless.building.clipboard.SnapshotTransform;
-import dev.huskuraft.effortless.renderer.BlockShaders;
 import dev.huskuraft.effortless.renderer.opertaion.OperationsRenderer;
 import dev.huskuraft.effortless.renderer.outliner.OutlineRenderer;
 import dev.huskuraft.effortless.renderer.pattern.PatternRenderer;
@@ -378,9 +377,10 @@ public final class EffortlessClientManager implements ClientManager {
     }
 
     public void onRegisterShader(RegisterShader.ShadersSink sink) {
-        BlockShaders.TINTED_OUTLINE.register(sink);
-        for (var value : Shaders.values()) {
-            value.register(sink);
-        }
+        Shaders.TINTED_OUTLINE.register(sink);
+        Shaders.GUI.register(sink);
+        Shaders.GUI_OVERLAY.register(sink);
+        Shaders.GUI_TEXT_HIGHLIGHT.register(sink);
+
     }
 }

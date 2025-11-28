@@ -92,8 +92,8 @@ public final class EffortlessClientSessionManager implements SessionManager {
         if (clientSession.get() == null) {
             return SessionStatus.CLIENT_MOD_MISSING;
         }
-        var serverMod = serverSession.get().mods().stream().filter(mod -> mod.getId().equals(Effortless.MOD_ID)).findFirst().orElseThrow();
-        var clientMod = clientSession.get().mods().stream().filter(mod -> mod.getId().equals(Effortless.MOD_ID)).findFirst().orElseThrow();
+        var serverMod = serverSession.get().mods().stream().filter(mod -> mod.getId().equals(Effortless.MOD_ID) || mod.getId().equals("universal")).findFirst().orElseThrow();
+        var clientMod = clientSession.get().mods().stream().filter(mod -> mod.getId().equals(Effortless.MOD_ID) || mod.getId().equals("universal")).findFirst().orElseThrow();
 
         if (!serverMod.getVersionStr().equals(clientMod.getVersionStr())) {
             return SessionStatus.PROTOCOL_NOT_MATCH;
