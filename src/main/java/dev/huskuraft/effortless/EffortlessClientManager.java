@@ -377,10 +377,6 @@ public final class EffortlessClientManager implements ClientManager {
     }
 
     public void onRegisterShader(RegisterShader.ShadersSink sink) {
-        Shaders.TINTED_OUTLINE.register(sink);
-        Shaders.GUI.register(sink);
-        Shaders.GUI_OVERLAY.register(sink);
-        Shaders.GUI_TEXT_HIGHLIGHT.register(sink);
 
     }
 }
