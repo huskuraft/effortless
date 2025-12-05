@@ -19,6 +19,7 @@ import dev.huskuraft.universal.api.platform.Client;
 import dev.huskuraft.universal.api.platform.ClientManager;
 import dev.huskuraft.universal.api.platform.Platform;
 import dev.huskuraft.universal.api.renderer.Renderer;
+import dev.huskuraft.universal.api.renderer.Shader;
 import dev.huskuraft.universal.api.renderer.Shaders;
 import dev.huskuraft.universal.api.text.ChatFormatting;
 import dev.huskuraft.universal.api.text.Text;
@@ -377,6 +378,8 @@ public final class EffortlessClientManager implements ClientManager {
     }
 
     public void onRegisterShader(RegisterShader.ShadersSink sink) {
-
+        for (Shader shader : Shaders.values()) {
+            shader.register(sink);
+        }
     }
 }
