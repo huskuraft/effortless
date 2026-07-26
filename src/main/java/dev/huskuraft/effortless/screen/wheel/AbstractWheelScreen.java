@@ -35,7 +35,7 @@ public abstract class AbstractWheelScreen<S, B> extends AbstractScreen {
     private static final int DEFAULT_RADIAL_SLOTS = 12;
     private static final ColorState RADIAL_SLOT_COLOR_STATE = new ColorState(new Color(0f, 0f, 0f, 0.42f), new Color(0f, 0f, 0f, 0.42f), new Color(0.24f, 0.24f, 0.24f, 0.50f), new Color(0.36f, 0.36f, 0.36f, 0.64f), new Color(0.42f, 0.42f, 0.42f, 0.64f));
     private static final ColorState RADIAL_BUTTON_COLOR_STATE = RADIAL_SLOT_COLOR_STATE;
-    private static final int WHITE_TEXT_COLOR = 0xFFFFFF;
+    private static final int WHITE_TEXT_COLOR = 0xFFFFFFFF;
     private static final double RING_INNER_EDGE = 32;
     private static final double RING_OUTER_EDGE = 67;
     private static final double CATEGORY_LINE_OUTER_EDGE = 36;
@@ -644,4 +644,3 @@ public abstract class AbstractWheelScreen<S, B> extends AbstractScreen {
     }
 
 }
-

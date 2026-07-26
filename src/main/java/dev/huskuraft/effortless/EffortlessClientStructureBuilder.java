@@ -713,7 +713,7 @@ public final class EffortlessClientStructureBuilder extends StructureBuilder {
                     case CONTAINER_CONSUMED -> ChatFormatting.WHITE;
                     case CONTAINER_DROPPED -> ChatFormatting.WHITE;
                 };
-                entries.add(new Tuple2<>(items, color.getColor()));
+                entries.add(new Tuple2<>(items, 0xff000000 | color.getColor()));
                 entries.add(Text.translate("effortless.build.summary." + summary.name().toLowerCase(Locale.ROOT)).withStyle(color));
                 allProducts.addAll(items);
             }
