@@ -72,7 +72,8 @@ public final class EffortlessNetworkChannel extends NetworkChannel<AllPacketList
 
         @Override
         public void handle(PlayerCommandPacket packet, Player player) {
-            getEntrance().getServer().execute(() -> {
+            var server = player.getServer();
+            server.execute(() -> {
                 switch (packet.action()) {
                     case REDO -> getEntrance().getStructureBuilder().redo(player);
                     case UNDO -> getEntrance().getStructureBuilder().undo(player);
@@ -86,7 +87,8 @@ public final class EffortlessNetworkChannel extends NetworkChannel<AllPacketList
 
         @Override
         public void handle(PlayerBuildPacket packet, Player player) {
-            getEntrance().getServer().execute(() -> {
+            var server = player.getServer();
+            server.execute(() -> {
                 getEntrance().getStructureBuilder().onContextReceived(player, packet.context());
             });
 
@@ -94,9 +96,10 @@ public final class EffortlessNetworkChannel extends NetworkChannel<AllPacketList
 
         @Override
         public void handle(PlayerPermissionCheckPacket packet, Player player) {
-            getEntrance().getServer().execute(() -> {
-                var isSinglePlayerOwner = getEntrance().getServerManager().getRunningServer().isSinglePlayerOwner(player.getProfile());
-                var isOperator = getEntrance().getServerManager().getRunningServer().isOperator(player.getProfile());
+            var server = player.getServer();
+            server.execute(() -> {
+                var isSinglePlayerOwner = server.isSinglePlayerOwner(player.getProfile());
+                var isOperator = server.isOperator(player.getProfile());
                 getEntrance().getChannel().sendPacket(new PlayerPermissionCheckPacket(packet.responseId(), packet.playerId(), isSinglePlayerOwner || isOperator), player);
             });
 
@@ -109,14 +112,16 @@ public final class EffortlessNetworkChannel extends NetworkChannel<AllPacketList
 
         @Override
         public void handle(SessionPacket packet, Player player) {
-            getEntrance().getServer().execute(() -> {
+            var server = player.getServer();
+            server.execute(() -> {
                 getEntrance().getSessionManager().onSession(packet.session(), player);
             });
         }
 
         @Override
         public void handle(SessionConfigPacket packet, Player player) {
-            getEntrance().getServer().execute(() -> {
+            var server = player.getServer();
+            server.execute(() -> {
                 getEntrance().getSessionManager().onSessionConfig(packet.sessionConfig(), player);
             });
         }
@@ -128,9 +133,10 @@ public final class EffortlessNetworkChannel extends NetworkChannel<AllPacketList
 
         @Override
         public void handle(PlayerSnapshotSharePacket packet, Player player) {
-            getEntrance().getServer().execute(() -> {
-                var fromPlayer = getEntrance().getServer().getPlayerList().getPlayer(packet.from());
-                var toPlayer = getEntrance().getServer().getPlayerList().getPlayer(packet.to());
+            var server = player.getServer();
+            server.execute(() -> {
+                var fromPlayer = server.getPlayerList().getPlayer(packet.from());
+                var toPlayer = server.getPlayerList().getPlayer(packet.to());
                 if (fromPlayer == null) {
                     return;
                 }
