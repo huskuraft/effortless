@@ -34,6 +34,7 @@ public abstract class AbstractWheelScreen<S, B> extends AbstractScreen {
     private static final int WATERMARK_TEXT_COLOR = 0x8d7f7f7f;
     private static final int DEFAULT_RADIAL_SLOTS = 12;
     private static final ColorState RADIAL_SLOT_COLOR_STATE = new ColorState(new Color(0f, 0f, 0f, 0.42f), new Color(0f, 0f, 0f, 0.42f), new Color(0.24f, 0.24f, 0.24f, 0.50f), new Color(0.36f, 0.36f, 0.36f, 0.64f), new Color(0.42f, 0.42f, 0.42f, 0.64f));
+    private static final Color RADIAL_SLOT_CATEGORY_COLOR = new Color(0.78f, 0.78f, 0.78f, 0.22f);
     private static final ColorState RADIAL_BUTTON_COLOR_STATE = RADIAL_SLOT_COLOR_STATE;
     private static final int WHITE_TEXT_COLOR = 0xFFFFFFFF;
     private static final double RING_INNER_EDGE = 32;
@@ -456,7 +457,7 @@ public abstract class AbstractWheelScreen<S, B> extends AbstractScreen {
             renderer.renderQuad(middleX + x1m1, middleY + y1m1, middleX + x2m1, middleY + y2m1, middleX + x2m2, middleY + y2m2, middleX + x1m2, middleY + y1m2, 100, color.getRGB());
 
             // category line
-            color = slot.getTintColor();
+            color = RADIAL_SLOT_CATEGORY_COLOR;
 
             var x1m3 = MathUtils.lerp(categoryFactor, x1m1, x1m2);
             var x2m3 = MathUtils.lerp(categoryFactor, x2m1, x2m2);
