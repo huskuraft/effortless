@@ -559,7 +559,7 @@ public final class EffortlessClientStructureBuilder extends StructureBuilder {
         }
 
         if (getContext(player).isDisabled()) {
-            clearBuildMessage(player);
+            clearBuildMessage();
             return;
         }
 
@@ -582,7 +582,7 @@ public final class EffortlessClientStructureBuilder extends StructureBuilder {
             showTooltip(player.getId(), 0, player, result.getTooltip());
         }
 
-        showBuildMessage(player, context);
+        showBuildMessage(context);
 
         if (getHistoryContext(player).getVolume() != context.getVolume()) {
             putHistoryContext(player, context);
@@ -729,32 +729,24 @@ public final class EffortlessClientStructureBuilder extends StructureBuilder {
 
     }
 
-    private boolean isBuildMessageVisible = false;
-
-    public void clearBuildMessage(Player player) {
-        if (this.isBuildMessageVisible) {
-            player.sendMessage(Text.empty(), true);
-            this.isBuildMessageVisible = false;
-        }
-
+    public void clearBuildMessage() {
+        getEntrance().getClientManager().getBuildMessageRenderer().clearMessage();
     }
 
-    public void showBuildMessage(Player player, Context context) {
+    public void showBuildMessage(Context context) {
         var dimensions = Stream.of(context.getInteractionBox().x(), context.getInteractionBox().y(), context.getInteractionBox().z()).filter(i -> i > 1).toList();
         if (dimensions.isEmpty()) {
             dimensions = List.of(1);
         }
-        var message = Text.empty();
         if (context.tracingResult().isSuccess()) {
-            message = message.append(context.buildState().getDisplayName(context.buildMode()))
-                    .append(" ")
-                    .append("(")
-                    .append(dimensions.stream().map(String::valueOf).collect(Collectors.joining("x")))
-                    .append("=")
-                    .append(Text.text(String.valueOf(context.getVolume())).withStyle(!context.isVolumeInBounds() ? ChatFormatting.RED : ChatFormatting.WHITE))
-                    .append(")");
+            getEntrance().getClientManager().getBuildMessageRenderer().showMessage(List.of(
+                    context.buildState().getDisplayName(context.buildMode()),
+                    Text.empty()
+                            .append(dimensions.stream().map(String::valueOf).collect(Collectors.joining("x")))
+                            .append("=")
+                            .append(Text.text(String.valueOf(context.getVolume())).withStyle(!context.isVolumeInBounds() ? ChatFormatting.RED : ChatFormatting.WHITE))));
         } else {
-            message = Text.empty();
+            clearBuildMessage();
 //            switch (context.tracingResult()) {
 //                case SUCCESS_FULFILLED -> {
 //                }
@@ -771,11 +763,6 @@ public final class EffortlessClientStructureBuilder extends StructureBuilder {
 //                }
 //            }
         }
-
-        player.sendMessage(message, true);
-        this.isBuildMessageVisible = true;
-
-
     }
 
 }
