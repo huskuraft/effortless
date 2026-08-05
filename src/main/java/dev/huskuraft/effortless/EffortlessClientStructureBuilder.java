@@ -623,12 +623,30 @@ public final class EffortlessClientStructureBuilder extends StructureBuilder {
         return new UUID(uuid.getMostSignificantBits(), uuid.getLeastSignificantBits() + tag.hashCode());
     }
 
+    private static Color getActiveOperationColor(OperationResult result) {
+        if (result instanceof BlockOperationResult blockOperationResult) {
+            var color = BlockOperationRenderer.getColorByOpResult(blockOperationResult);
+            return color == null ? Color.WHITE : color;
+        }
+        if (result instanceof BatchOperationResult batchOperationResult) {
+            return batchOperationResult.getResults().stream()
+                    .filter(BlockOperationResult.class::isInstance)
+                    .map(BlockOperationResult.class::cast)
+                    .map(BlockOperationRenderer::getColorByOpResult)
+                    .filter(Objects::nonNull)
+                    .findFirst()
+                    .orElse(Color.WHITE);
+        }
+        return Color.WHITE;
+    }
+
     public void showContext(UUID uuid, int priority, Player player, Context context, OperationResult result) {
         if (player.getId() != getPlayer().getId()) {
             if (!getEntrance().getConfigStorage().get().renderConfig().showOtherPlayersBuild()) {
                 return;
             }
         }
+        var activeColor = getActiveOperationColor(result);
         getEntrance().getClientManager().getPatternRenderer().showPattern(uuid, context);
 
         if (context.interactions().isEmpty()) {
@@ -640,6 +658,7 @@ public final class EffortlessClientStructureBuilder extends StructureBuilder {
                     .lightMap(LightTexture.FULL_BLOCK)
                     .disableNormals()
                     .colored(Color.DARK_GRAY)
+                    .textColored(activeColor)
                     .stroke(1 / 32f);
         }
 

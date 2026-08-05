@@ -7,9 +7,17 @@ import dev.huskuraft.universal.api.core.Direction;
 import dev.huskuraft.universal.api.math.BoundingBox3d;
 import dev.huskuraft.universal.api.math.MathUtils;
 import dev.huskuraft.universal.api.math.Vector3d;
+import dev.huskuraft.universal.api.platform.ClientEntrance;
+import dev.huskuraft.universal.api.renderer.LightTexture;
 import dev.huskuraft.universal.api.renderer.Renderer;
+import dev.huskuraft.universal.api.text.Text;
+import dev.huskuraft.universal.api.utils.ColorUtils;
 
 public class BlockBoundingBoxOutline extends Outline {
+
+    private static final float LABEL_SCALE = 0.025f;
+    private static final float LABEL_BACKGROUND_OPACITY = 0.8f;
+    private static final double FOCUS_EPSILON = 1.0E-7;
 
     protected BoundingBox3d bb;
 
@@ -23,6 +31,7 @@ public class BlockBoundingBoxOutline extends Outline {
     }
 
     public void renderBB(Renderer renderer, BoundingBox3d bb) {
+        var dimensionBounds = bb;
         var projectedView = renderer.getCamera().position();
         var noCull = bb.contains(projectedView);
         bb = bb.inflate(noCull ? -1 / 128d : 1 / 128d);
@@ -64,6 +73,98 @@ public class BlockBoundingBoxOutline extends Outline {
         renderFace(renderer, Direction.UP, xYZ, XYZ, XYz, xYz, noCull);
         renderFace(renderer, Direction.DOWN, xyz, Xyz, XyZ, xyZ, noCull);
 
+        renderDimensions(renderer, bb, dimensionBounds);
+    }
+
+    private void renderDimensions(Renderer renderer, BoundingBox3d border, BoundingBox3d dimensions) {
+        var focus = getViewFocus(dimensions);
+        var edgeX = getClosestEdge(focus.x(), border.minX(), border.maxX());
+        var edgeY = getClosestEdge(focus.y(), border.minY(), border.maxY());
+        var edgeZ = getClosestEdge(focus.z(), border.minZ(), border.maxZ());
+        var x = getEndBlockCenter(edgeX, border.minX(), dimensions.minX(), dimensions.maxX());
+        var y = getEndBlockCenter(edgeY, border.minY(), dimensions.minY(), dimensions.maxY());
+        var z = getEndBlockCenter(edgeZ, border.minZ(), dimensions.minZ(), dimensions.maxZ());
+        var xSize = MathUtils.round(dimensions.getXSize());
+        var ySize = MathUtils.round(dimensions.getYSize());
+        var zSize = MathUtils.round(dimensions.getZSize());
+
+        if (xSize > 1) {
+            renderDimension(renderer, new Vector3d(x, edgeY, edgeZ), xSize);
+        }
+        if (ySize > 1) {
+            renderDimension(renderer, new Vector3d(edgeX, y, edgeZ), ySize);
+        }
+        if (zSize > 1) {
+            renderDimension(renderer, new Vector3d(edgeX, edgeY, z), zSize);
+        }
+    }
+
+    private static double getClosestEdge(double value, double min, double max) {
+        return MathUtils.abs(value - min) <= MathUtils.abs(value - max) ? min : max;
+    }
+
+    private static double getEndBlockCenter(double edge, double borderMin, double min, double max) {
+        return edge == borderMin ? min + 0.5 : max - 0.5;
+    }
+
+    private static Vector3d getViewFocus(BoundingBox3d bb) {
+        var player = ClientEntrance.getInstance().getClient().getPlayer();
+        if (player == null) {
+            return bb.getCenter();
+        }
+        var eye = player.getEyePosition();
+        var direction = player.getEyeDirection();
+        return eye.add(direction.mul(getViewDistance(bb, eye, direction)));
+    }
+
+    private static double getViewDistance(BoundingBox3d bb, Vector3d eye, Vector3d direction) {
+        var origin = new double[]{eye.x(), eye.y(), eye.z()};
+        var delta = new double[]{direction.x(), direction.y(), direction.z()};
+        var min = new double[]{bb.minX(), bb.minY(), bb.minZ()};
+        var max = new double[]{bb.maxX(), bb.maxY(), bb.maxZ()};
+        var near = 0d;
+        var far = Double.POSITIVE_INFINITY;
+
+        for (var axis = 0; axis < 3; axis++) {
+            if (MathUtils.abs(delta[axis]) < FOCUS_EPSILON) {
+                if (origin[axis] < min[axis] || origin[axis] > max[axis]) {
+                    far = Double.NEGATIVE_INFINITY;
+                }
+                continue;
+            }
+            var entry = (min[axis] - origin[axis]) / delta[axis];
+            var exit = (max[axis] - origin[axis]) / delta[axis];
+            near = MathUtils.max(near, MathUtils.min(entry, exit));
+            far = MathUtils.min(far, MathUtils.max(entry, exit));
+        }
+
+        if (near > far) {
+            return MathUtils.max(0, bb.getCenter().sub(eye).dot(direction));
+        }
+        return near;
+    }
+
+    private void renderDimension(Renderer renderer, Vector3d position, long length) {
+        var typeface = ClientEntrance.getInstance().getClient().getTypeface();
+        var text = Text.text(String.valueOf(length));
+        var alpha = getParams().alpha;
+
+        renderer.pushPose();
+        renderer.translate(position.sub(renderer.getCamera().position()));
+        renderer.rotate(renderer.getCamera().rotation());
+        renderer.scale(-LABEL_SCALE, -LABEL_SCALE, LABEL_SCALE);
+        renderer.renderText(
+                typeface,
+                text,
+                -typeface.measureWidth(text) / 2,
+                -typeface.getLineHeight() / 2,
+                getParams().getTextColor().getRGB(),
+                ColorUtils.setAlpha(0x000000, LABEL_BACKGROUND_OPACITY * alpha),
+                false,
+                true,
+                LightTexture.FULL_BRIGHT
+        );
+        renderer.popPose();
     }
 
     protected void renderFace(Renderer renderer, Direction direction, Vector3d p1, Vector3d p2,

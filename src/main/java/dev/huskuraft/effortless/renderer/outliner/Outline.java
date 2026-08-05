@@ -118,6 +118,7 @@ public abstract class Outline {
         protected float alpha;
         protected int lightMap;
         protected Color rgb;
+        protected Color textRgb;
         private float lineWidth;
 
         public OutlineParams() {
@@ -126,6 +127,7 @@ public abstract class Outline {
             lineWidth = 1 / 32f;
             fadeLineWidth = true;
             rgb = Color.WHITE;
+            textRgb = Color.WHITE;
             lightMap = LightTexture.FULL_BRIGHT;
         }
 
@@ -148,6 +150,11 @@ public abstract class Outline {
 
         public OutlineParams colored(Color c) {
             rgb = c;
+            return this;
+        }
+
+        public OutlineParams textColored(Color c) {
+            textRgb = c;
             return this;
         }
 
@@ -207,6 +214,10 @@ public abstract class Outline {
 
         public Color getColor() {
             return new Color(rgb.getRed(), rgb.getGreen(), rgb.getBlue(), (int) (rgb.getAlpha() * alpha));
+        }
+
+        public Color getTextColor() {
+            return new Color(textRgb.getRed(), textRgb.getGreen(), textRgb.getBlue(), (int) (textRgb.getAlpha() * alpha));
         }
 
     }
