@@ -135,21 +135,21 @@ public final class EffortlessNetworkChannel extends NetworkChannel<AllPacketList
         public void handle(PlayerSnapshotSharePacket packet, Player player) {
             var server = player.getServer();
             server.execute(() -> {
-                var fromPlayer = server.getPlayerList().getPlayer(packet.from());
                 var toPlayer = server.getPlayerList().getPlayer(packet.to());
-                if (fromPlayer == null) {
+                if (toPlayer == null) {
+                    player.sendMessage(Effortless.getSystemMessage(Text.text("Cannot share this snapshot. Player is offline.")));
                     return;
                 }
-                if (toPlayer == null) {
-                    fromPlayer.sendMessage(Effortless.getSystemMessage(Text.text("Cannot share this snapshot. Player is offline.")));
-                } else {
-                    fromPlayer.sendMessage(Effortless.getSystemMessage(Text.text("Snapshot shared to player %s.".formatted(toPlayer.getProfile().getName()))));
-                    toPlayer.sendMessage(Effortless.getSystemMessage(Text.text("Player %s shared you a snapshot. Go to clipboard to import it.".formatted(fromPlayer.getProfile().getName()))));
-                    getEntrance().getChannel().sendPacket(packet, toPlayer);
+                var blockCount = packet.snapshot().blockData().size();
+                var maxVolume = getEntrance().getSessionManager().getLastSessionConfig().getByPlayer(player).maxStructureCopyPasteVolume();
+                if (blockCount > maxVolume) {
+                    player.sendMessage(Effortless.getSystemMessage(Text.text("Cannot share this snapshot. It is too large (%d/%d).".formatted(blockCount, maxVolume))));
+                    return;
                 }
+                player.sendMessage(Effortless.getSystemMessage(Text.text("Snapshot shared to player %s.".formatted(toPlayer.getProfile().getName()))));
+                toPlayer.sendMessage(Effortless.getSystemMessage(Text.text("Player %s shared you a snapshot. Go to clipboard to import it.".formatted(player.getProfile().getName()))));
+                getEntrance().getChannel().sendPacket(new PlayerSnapshotSharePacket(player.getId(), toPlayer.getId(), packet.snapshot()), toPlayer);
             });
-
-
         }
     }
 
