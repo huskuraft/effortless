@@ -296,6 +296,7 @@ public abstract class AbstractWheelScreen<S, B> extends AbstractScreen {
         renderRadialButtonSets(renderer, mouseX, mouseY, leftButtons, AxisDirection.NEGATIVE);
         renderRadialButtonSets(renderer, mouseX, mouseY, rightButtons, AxisDirection.POSITIVE);
         renderRadialSlots(renderer, mouseX, mouseY, radialSlots);
+        renderer.setRsShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         renderer.popPose();
     }
 
