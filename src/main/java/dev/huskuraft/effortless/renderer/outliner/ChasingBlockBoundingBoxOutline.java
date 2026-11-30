@@ -2,7 +2,6 @@ package dev.huskuraft.effortless.renderer.outliner;
 
 import dev.huskuraft.universal.api.math.BoundingBox3d;
 import dev.huskuraft.universal.api.math.MathUtils;
-import dev.huskuraft.universal.api.renderer.Renderer;
 
 public class ChasingBlockBoundingBoxOutline extends BlockBoundingBoxOutline {
 
@@ -33,8 +32,8 @@ public class ChasingBlockBoundingBoxOutline extends BlockBoundingBoxOutline {
     }
 
     @Override
-    public void render(Renderer renderer, float deltaTick) {
-        renderBB(renderer, interpolateBBs(prevBB, bb, deltaTick));
+    protected BoundingBox3d getRenderBounds(float deltaTick) {
+        return interpolateBBs(prevBB, bb, deltaTick);
     }
 
 }

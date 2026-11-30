@@ -22,6 +22,9 @@ public abstract class Outline {
 
     public abstract void render(Renderer renderer, float deltaTick);
 
+    public void renderOverlay(Renderer renderer, float deltaTick) {
+    }
+
     public void tick() {
     }
 

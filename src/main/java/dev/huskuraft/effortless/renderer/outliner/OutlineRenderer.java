@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 import dev.huskuraft.universal.api.core.BlockPosition;
 import dev.huskuraft.universal.api.math.BoundingBox3d;
@@ -128,7 +129,14 @@ public class OutlineRenderer {
     }
 
     public void render(Renderer renderer, float deltaTick) {
+        forEachVisible(deltaTick, outline -> outline.render(renderer, deltaTick));
+    }
 
+    public void renderOverlay(Renderer renderer, float deltaTick) {
+        forEachVisible(deltaTick, outline -> outline.renderOverlay(renderer, deltaTick));
+    }
+
+    private void forEachVisible(float deltaTick, Consumer<Outline> action) {
         outlines.forEach((key, entry) -> {
             var outline = entry.getOutline();
             var params = outline.getParams();
@@ -144,7 +152,7 @@ public class OutlineRenderer {
                 if (params.alpha < 1 / 8f)
                     return;
             }
-            outline.render(renderer, deltaTick);
+            action.accept(outline);
         });
     }
 

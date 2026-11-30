@@ -27,15 +27,30 @@ public class BlockBoundingBoxOutline extends Outline {
 
     @Override
     public void render(Renderer renderer, float deltaTick) {
-        renderBB(renderer, bb);
+        renderBB(renderer, getRenderBounds(deltaTick));
+    }
+
+    @Override
+    public void renderOverlay(Renderer renderer, float deltaTick) {
+        var bounds = getRenderBounds(deltaTick);
+        renderDimensions(renderer, getBorder(renderer, bounds), bounds);
+    }
+
+    protected BoundingBox3d getRenderBounds(float deltaTick) {
+        return bb;
+    }
+
+    private static boolean isCameraInside(Renderer renderer, BoundingBox3d bb) {
+        return bb.contains(renderer.getCamera().position());
+    }
+
+    private static BoundingBox3d getBorder(Renderer renderer, BoundingBox3d bb) {
+        return bb.inflate(isCameraInside(renderer, bb) ? -1 / 128d : 1 / 128d);
     }
 
     public void renderBB(Renderer renderer, BoundingBox3d bb) {
-        var dimensionBounds = bb;
-        var projectedView = renderer.getCamera().position();
-        var noCull = bb.contains(projectedView);
-        bb = bb.inflate(noCull ? -1 / 128d : 1 / 128d);
-        noCull |= params.disableCull;
+        var noCull = isCameraInside(renderer, bb) || params.disableCull;
+        bb = getBorder(renderer, bb);
 
         var xyz = new Vector3d(bb.minX(), bb.minY(), bb.minZ());
         var Xyz = new Vector3d(bb.maxX(), bb.minY(), bb.minZ());
@@ -72,8 +87,6 @@ public class BlockBoundingBoxOutline extends Outline {
         renderFace(renderer, Direction.WEST, xYZ, xYz, xyz, xyZ, noCull);
         renderFace(renderer, Direction.UP, xYZ, XYZ, XYz, xYz, noCull);
         renderFace(renderer, Direction.DOWN, xyz, Xyz, XyZ, xyZ, noCull);
-
-        renderDimensions(renderer, bb, dimensionBounds);
     }
 
     private void renderDimensions(Renderer renderer, BoundingBox3d border, BoundingBox3d dimensions) {
@@ -147,23 +160,17 @@ public class BlockBoundingBoxOutline extends Outline {
     private void renderDimension(Renderer renderer, Vector3d position, long length) {
         var typeface = ClientEntrance.getInstance().getClient().getTypeface();
         var text = Text.text(String.valueOf(length));
-        var alpha = getParams().alpha;
+        var x = -typeface.measureWidth(text) / 2;
+        var y = -typeface.getLineHeight() / 2;
+        var color = getParams().getTextColor().getRGB();
+        var background = ColorUtils.setAlpha(0x000000, LABEL_BACKGROUND_OPACITY * getParams().alpha);
 
         renderer.pushPose();
         renderer.translate(position.sub(renderer.getCamera().position()));
         renderer.rotate(renderer.getCamera().rotation());
         renderer.scale(-LABEL_SCALE, -LABEL_SCALE, LABEL_SCALE);
-        renderer.renderText(
-                typeface,
-                text,
-                -typeface.measureWidth(text) / 2,
-                -typeface.getLineHeight() / 2,
-                getParams().getTextColor().getRGB(),
-                ColorUtils.setAlpha(0x000000, LABEL_BACKGROUND_OPACITY * alpha),
-                false,
-                true,
-                LightTexture.FULL_BRIGHT
-        );
+        renderer.renderText(typeface, text, x, y, color, background, false, true, LightTexture.FULL_BRIGHT);
+        renderer.renderText(typeface, text, x, y, color, 0, false, true, LightTexture.FULL_BRIGHT);
         renderer.popPose();
     }
 

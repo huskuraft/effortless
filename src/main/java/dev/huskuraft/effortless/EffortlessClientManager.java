@@ -384,6 +384,7 @@ public final class EffortlessClientManager implements ClientManager {
         patternRenderer.render(renderer, deltaTick);
         outlineRenderer.render(renderer, deltaTick);
         operationsRenderer.render(renderer, deltaTick);
+        outlineRenderer.renderOverlay(renderer, deltaTick);
     }
 
     public void onRegisterShader(RegisterShader.ShadersSink sink) {
