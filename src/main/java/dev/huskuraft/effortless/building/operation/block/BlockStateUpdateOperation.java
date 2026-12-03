@@ -47,7 +47,7 @@ public class BlockStateUpdateOperation extends BlockOperation {
         if (getPlayer().getGameMode().isCreative()) {
             return true;
         }
-        var properTool = !blockState.requiresCorrectToolForDrops() || itemInHand.getItem().isCorrectToolForDropsNoThrows(blockState);
+        var properTool = !blockState.requiresCorrectToolForDrops() || itemInHand.isCorrectToolForDropsNoThrows(blockState);
         itemInHand.mineBlock(getWorld(), getPlayer(), getBlockPosition(), blockState);
         if (removed && properTool) {
             blockState.getBlock().destroyEnd(getWorld(), getPlayer(), getBlockPosition(), blockState, blockEntity, itemInHandCopy);
@@ -148,7 +148,7 @@ public class BlockStateUpdateOperation extends BlockOperation {
             var miningTool = (ItemStack) null;
 
             if (requireCorrectTool) {
-                miningTool = getStorage().contents().stream().filter(stack -> stack.getItem().isCorrectToolForDropsNoThrows(getBlockStateInWorld())).filter(tool -> !tool.isDamageableItem() || tool.getDurabilityLeft() > durabilityReserved).findFirst().orElse(null);
+                miningTool = getStorage().contents().stream().filter(stack -> stack.isCorrectToolForDropsNoThrows(getBlockStateInWorld())).filter(tool -> !tool.isDamageableItem() || tool.getDurabilityLeft() > durabilityReserved).findFirst().orElse(null);
                 if (miningTool == null) {
                     miningTool = getStorage().contents().stream().filter(tool -> tool.getItem() instanceof DiggerItem).filter(tool -> !tool.isDamageableItem() || tool.getDurabilityLeft() > durabilityReserved).findFirst().orElse(null);
                 }
