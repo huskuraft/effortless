@@ -137,4 +137,25 @@ class ShapeTest {
         }
     }
 
+    /** The radius thickens the line into a tube and hollow empties it; both used to be ignored. */
+    @Test
+    void diagonalLineHonoursRadiusAndHollow() {
+        var line = set(DiagonalLine.collectDiagonalLine(at(0, 0, 0), at(8, 0, 0), 0, false));
+        var tube = set(DiagonalLine.collectDiagonalLine(at(0, 0, 0), at(8, 0, 0), 2, false));
+        var hollowTube = set(DiagonalLine.collectDiagonalLine(at(0, 0, 0), at(8, 0, 0), 2, true));
+        assertEquals(9, line.size());
+        assertTrue(tube.containsAll(line) && tube.contains(at(4, 2, 0)) && tube.contains(at(4, 0, -2)), "radius 2 reaches two blocks out");
+        assertFalse(tube.contains(at(4, 2, 2)), "a round tube, not a square one");
+        assertFalse(hollowTube.contains(at(4, 0, 0)), "the core is gone");
+        assertTrue(hollowTube.contains(at(4, 2, 0)), "the shell stays");
+        assertTrue(tube.containsAll(hollowTube));
+    }
+
+    @Test
+    void diagonalLineListOverloadHonoursRadius() {
+        var tube = set(DiagonalLine.collectDiagonalLine(java.util.List.of(at(0, 0, 0), at(8, 0, 0)), 2, false));
+        assertTrue(tube.contains(at(4, 2, 0)));
+        assertEquals(set(DiagonalLine.collectDiagonalLine(at(0, 0, 0), at(8, 0, 0), 2, false)), tube, "both overloads agree");
+    }
+
 }

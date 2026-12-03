@@ -79,11 +79,11 @@ public record DiagonalLine() implements BlockStructure {
     }
 
     public static Stream<BlockPosition> collectDiagonalLine(List<BlockPosition> positions, int radius, boolean hollow) {
-        return getDiagonalLine(positions, 0, false).stream();
+        return getDiagonalLine(positions, radius, hollow).stream();
     }
 
     public static Stream<BlockPosition> collectDiagonalLine(BlockPosition pos1, BlockPosition pos2, int radius, boolean hollow) {
-        return getDiagonalLine(List.of(pos1, pos2), 0, false).stream();
+        return getDiagonalLine(List.of(pos1, pos2), radius, hollow).stream();
     }
 
     public BlockInteraction trace(Player player, Context context, int index) {
