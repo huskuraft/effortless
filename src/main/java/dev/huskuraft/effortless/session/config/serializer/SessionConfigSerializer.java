@@ -7,6 +7,7 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import dev.huskuraft.effortless.building.config.universal.ConfigRanges;
 import dev.huskuraft.effortless.session.config.ConstraintConfig;
 import dev.huskuraft.effortless.session.config.SessionConfig;
 import dev.huskuraft.universal.api.config.ConfigSerializer;
@@ -74,11 +75,26 @@ public class SessionConfigSerializer implements ConfigSerializer<SessionConfig> 
         return config;
     }
 
+    /** Out-of-range limits are clamped, not reset to their defaults (#258). */
+    private static void clampRanges(Config config) {
+        ConfigRanges.clamp(config, List.of(KEY_MAX_REACH_DISTANCE), ConstraintConfig.MAX_REACH_DISTANCE_RANGE_START, ConstraintConfig.MAX_REACH_DISTANCE_RANGE_END);
+        ConfigRanges.clamp(config, List.of(KEY_MAX_BLOCK_BREAK_VOLUME), ConstraintConfig.MAX_BLOCK_BREAK_VOLUME_RANGE_START, ConstraintConfig.MAX_BLOCK_BREAK_VOLUME_RANGE_END);
+        ConfigRanges.clamp(config, List.of(KEY_MAX_BLOCK_PLACE_VOLUME), ConstraintConfig.MAX_BLOCK_PLACE_VOLUME_RANGE_START, ConstraintConfig.MAX_BLOCK_PLACE_VOLUME_RANGE_END);
+        ConfigRanges.clamp(config, List.of(KEY_MAX_BLOCK_INTERACT_VOLUME), ConstraintConfig.MAX_BLOCK_INTERACT_VOLUME_RANGE_START, ConstraintConfig.MAX_BLOCK_INTERACT_VOLUME_RANGE_END);
+        ConfigRanges.clamp(config, List.of(KEY_MAX_STRUCTURE_COPY_PASTE_VOLUME), ConstraintConfig.MAX_STRUCTURE_COPY_PASTE_VOLUME_RANGE_START, ConstraintConfig.MAX_STRUCTURE_COPY_PASTE_VOLUME_RANGE_END);
+    }
+
     public static class GlobalConstraintConfigSerializer implements ConfigSerializer<ConstraintConfig> {
 
         public static final GlobalConstraintConfigSerializer INSTANCE = new GlobalConstraintConfigSerializer();
 
         private GlobalConstraintConfigSerializer() {
+        }
+
+        @Override
+        public void validate(Config config) {
+            clampRanges(config);
+            ConfigSerializer.super.validate(config);
         }
 
         @Override
@@ -178,6 +194,12 @@ public class SessionConfigSerializer implements ConfigSerializer<SessionConfig> 
             } else {
                 config.add(path, value);
             }
+        }
+
+        @Override
+        public void validate(Config config) {
+            clampRanges(config);
+            ConfigSerializer.super.validate(config);
         }
 
         @Override

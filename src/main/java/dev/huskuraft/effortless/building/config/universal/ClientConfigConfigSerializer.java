@@ -31,6 +31,14 @@ public class ClientConfigConfigSerializer implements ConfigSerializer<ClientConf
     private static final String KEY_PASSIVE_MODE = "passiveMode";
 
 
+    /** Out-of-range values are clamped, not reset to their defaults (#258). */
+    @Override
+    public void validate(Config config) {
+        ConfigRanges.clamp(config, List.of(KEY_RENDER, KEY_MAX_RENDER_VOLUME), RenderConfig.MAX_RENDER_VOLUME_MIN, RenderConfig.MAX_RENDER_VOLUME_MAX);
+        ConfigRanges.clamp(config, List.of(KEY_BUILDER, KEY_RESERVED_TOOL_DURABILITY), BuilderConfig.RESERVED_TOOL_DURABILITY_RANGE.min(), BuilderConfig.RESERVED_TOOL_DURABILITY_RANGE.max());
+        ConfigSerializer.super.validate(config);
+    }
+
     @Override
     public ConfigSpec getSpec(Config config) {
         var spec = new ConfigSpec();
