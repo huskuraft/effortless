@@ -136,6 +136,8 @@
   "effortless.history.redo_success": "Redo Build",
   "effortless.history.undo_success": "Undo Build",
   "effortless.item.picker.add": "Add Item",
+  "effortless.item.picker.inventory": "Inventory",
+  "effortless.item.picker.all_items": "All Items",
   "effortless.item.picker.cancel": "Cancel",
   "effortless.item.picker.search": "Search",
   "effortless.item.picker.search_hint": "Search Item",

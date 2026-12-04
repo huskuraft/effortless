@@ -39,6 +39,16 @@ public interface Storage {
         }
 
         @Override
+        public int getCount(ItemStack template) {
+            return Integer.MAX_VALUE;
+        }
+
+        @Override
+        public int consume(ItemStack template, int count) {
+            return count;
+        }
+
+        @Override
         public List<ItemStack> contents() {
             return List.of();
         }
@@ -67,6 +77,16 @@ public interface Storage {
 
         @Override
         public int getCount(Item item) {
+            return 0;
+        }
+
+        @Override
+        public int getCount(ItemStack template) {
+            return 0;
+        }
+
+        @Override
+        public int consume(ItemStack template, int count) {
             return 0;
         }
 
@@ -125,6 +145,16 @@ public interface Storage {
             @Override
             public int getCount(Item item) {
                 return getStorage().getCount(item);
+            }
+
+            @Override
+            public int getCount(ItemStack template) {
+                return getStorage().getCount(template);
+            }
+
+            @Override
+            public int consume(ItemStack template, int count) {
+                return getStorage().consume(template, count);
             }
 
             @Override
@@ -192,6 +222,27 @@ public interface Storage {
             }
 
             @Override
+            public int getCount(ItemStack template) {
+                var result = 0L;
+                for (var storage : storages) {
+                    result += storage.getCount(template);
+                }
+                return (int) Math.min(result, Integer.MAX_VALUE);
+            }
+
+            @Override
+            public int consume(ItemStack template, int count) {
+                var consumed = 0;
+                for (var storage : storages) {
+                    consumed += storage.consume(template, count - consumed);
+                    if (consumed >= count) {
+                        return consumed;
+                    }
+                }
+                return consumed;
+            }
+
+            @Override
             public List<ItemStack> contents() {
                 return Arrays.stream(storages).map(Storage::contents).flatMap(List::stream).toList();
             }
@@ -229,8 +280,14 @@ public interface Storage {
                 return Optional.empty();
             }
 
+            /** The first stack of the same item carrying the same data, in inventory order. */
             @Override
-            public Optional<ItemStack> searchTag(ItemStack itemStack) {
+            public Optional<ItemStack> searchTag(ItemStack template) {
+                for (var itemStack : itemStacks) {
+                    if (!itemStack.isEmpty() && itemStack.isSameItemSameData(template)) {
+                        return Optional.of(infinite ? itemStack.copy() : itemStack);
+                    }
+                }
                 return Optional.empty();
             }
 
@@ -284,6 +341,40 @@ public interface Storage {
             }
 
             @Override
+            public int getCount(ItemStack template) {
+                if (infinite) {
+                    return Integer.MAX_VALUE;
+                }
+                var result = 0;
+                for (var content : contents()) {
+                    if (!content.isEmpty() && content.isSameItemSameData(template)) {
+                        result += content.getCount();
+                    }
+                }
+                return result;
+            }
+
+            /** Takes from stacks carrying the template's data only, in the order searchTag finds them. */
+            @Override
+            public int consume(ItemStack template, int count) {
+                if (infinite) {
+                    return count;
+                }
+                var consumed = 0;
+                for (var content : contents()) {
+                    if (!content.isEmpty() && content.isSameItemSameData(template)) {
+                        var available = Math.min(content.getCount(), count - consumed);
+                        content.decrease(available);
+                        consumed += available;
+                    }
+                    if (consumed >= count) {
+                        return consumed;
+                    }
+                }
+                return consumed;
+            }
+
+            @Override
             public List<ItemStack> contents() {
                 return itemStacks;
             }
@@ -300,6 +391,12 @@ public interface Storage {
     int consume(Item item, int count);
 
     int getCount(Item item);
+
+    /** How many stacks of the template's item carry exactly its data. */
+    int getCount(ItemStack template);
+
+    /** Uses up {@code count} from stacks matching the template's item and data; returns how many. */
+    int consume(ItemStack template, int count);
 
 //    default boolean contains(Item item) {
 //        var result = search(item);

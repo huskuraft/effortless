@@ -1,6 +1,11 @@
 package dev.huskuraft.effortless.building.config.universal;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -8,6 +13,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
+import dev.huskuraft.effortless.building.ItemTemplate;
 import dev.huskuraft.effortless.building.pattern.Transformer;
 import dev.huskuraft.effortless.building.pattern.Transformers;
 import dev.huskuraft.effortless.building.pattern.array.ArrayTransformer;
@@ -24,6 +30,8 @@ import dev.huskuraft.universal.api.math.Vector3d;
 import dev.huskuraft.universal.api.nightconfig.core.Config;
 import dev.huskuraft.universal.api.nightconfig.core.ConfigSpec;
 import dev.huskuraft.universal.api.nightconfig.core.EnumGetMethod;
+import dev.huskuraft.universal.api.platform.ContentFactory;
+import dev.huskuraft.universal.api.tag.RecordTag;
 import dev.huskuraft.universal.api.text.Text;
 
 public class TransformerConfigSerializer implements ConfigSerializer<Transformer> {
@@ -374,10 +382,12 @@ public class TransformerConfigSerializer implements ConfigSerializer<Transformer
 
     }
 
-    public static class ItemChanceConfigSerializer implements ConfigSerializer<Chance<Item>> {
+    public static class ItemChanceConfigSerializer implements ConfigSerializer<Chance<ItemTemplate>> {
 
         private static final String KEY_CONTENT = "content";
         private static final String KEY_CHANCE = "chance";
+        /** The picked stack's data as Base64 of compressed NBT; empty for a plain item. */
+        private static final String KEY_DATA = "data";
         public static ItemChanceConfigSerializer INSTANCE = new ItemChanceConfigSerializer();
 
         private ItemChanceConfigSerializer() {
@@ -386,32 +396,56 @@ public class TransformerConfigSerializer implements ConfigSerializer<Transformer
         @Override
         public ConfigSpec getSpec(Config config) {
             var spec = new ConfigSpec();
-            spec.define(KEY_CONTENT, () -> getDefault().content().getId().getString(), predicate((value) -> Item.fromId(ResourceLocation.decompose((String) value))));
+            spec.define(KEY_CONTENT, () -> getDefault().content().item().getId().getString(), predicate((value) -> Item.fromId(ResourceLocation.decompose((String) value))));
             spec.defineInRange(KEY_CHANCE, getDefault().chance(), Chance.MIN_ITEM_COUNT, Chance.MAX_ITEM_COUNT);
+            spec.define(KEY_DATA, () -> "", String.class::isInstance);
             return spec;
         }
 
         @Override
-        public Chance<Item> getDefault() {
-            return Chance.item(Items.AIR.item(), (byte) 0);
+        public Chance<ItemTemplate> getDefault() {
+            return Chance.item(Items.AIR.item(), 0);
         }
 
         @Override
-        public Chance<Item> deserialize(Config config) {
+        public Chance<ItemTemplate> deserialize(Config config) {
             validate(config);
-            return Chance.item(
-                    Item.fromId(ResourceLocation.decompose(config.get(KEY_CONTENT))),
+            return Chance.of(
+                    new ItemTemplate(Item.fromId(ResourceLocation.decompose(config.get(KEY_CONTENT))), decodeData(config.get(KEY_DATA))),
                     config.getInt(KEY_CHANCE)
             );
         }
 
         @Override
-        public Config serialize(Chance<Item> itemChance) {
+        public Config serialize(Chance<ItemTemplate> itemChance) {
             var config = Config.inMemory();
-            config.set(KEY_CONTENT, itemChance.content().getId().getString());
+            config.set(KEY_CONTENT, itemChance.content().item().getId().getString());
             config.set(KEY_CHANCE, itemChance.chance());
+            config.set(KEY_DATA, itemChance.content().hasData() ? encodeData(itemChance.content().data()) : "");
             validate(config);
             return config;
+        }
+
+        static String encodeData(RecordTag data) {
+            var output = new ByteArrayOutputStream();
+            try {
+                ContentFactory.getInstance().getOutputStreamTagWriter().writeCompressed(output, data);
+            } catch (IOException e) {
+                throw new UncheckedIOException("Cannot write item data", e);
+            }
+            return Base64.getEncoder().encodeToString(output.toByteArray());
+        }
+
+        /** Null for none; a damaged value also gives null, so the entry places the plain item. */
+        static RecordTag decodeData(String data) {
+            if (data == null || data.isEmpty()) {
+                return null;
+            }
+            try {
+                return ContentFactory.getInstance().getInputStreamTagReader().readCompressed(new ByteArrayInputStream(Base64.getDecoder().decode(data)));
+            } catch (IOException | IllegalArgumentException e) {
+                return null;
+            }
         }
     }
 

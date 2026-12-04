@@ -120,7 +120,8 @@ public final class TransformerList extends EditableEntryList<Transformer> {
         @Override
         protected List<SlotData> getData() {
             if (getItem().getSource() == ItemRandomizer.Source.CUSTOMIZE) {
-                return getItem().getChances().stream().map(chance -> new SlotData.ItemStackSymbol(chance.content().getDefaultStack(), Text.text(String.valueOf(chance.chance())))).collect(Collectors.toList());
+                var player = getEntrance().getClient().getPlayer();
+                return getItem().getChances().stream().map(chance -> new SlotData.ItemStackSymbol(player == null ? chance.content().item().getDefaultStack() : chance.content().toStack(player.getWorld()), Text.text(String.valueOf(chance.chance())))).collect(Collectors.toList());
             }
             return List.of();
         }
