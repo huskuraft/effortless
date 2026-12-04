@@ -16,6 +16,7 @@ public final class EffortlessClientConfigStorage extends ConfigFileStorage<Clien
     public static final String CONFIG_NAME = "effortless-client.toml";
 
     private final EffortlessTransformerStorage transformerStorage = new EffortlessTransformerStorage();
+    private final EffortlessHistoryStorage historyStorage = new EffortlessHistoryStorage();
 
     public EffortlessClientConfigStorage(EffortlessClient entrance) {
         super(CONFIG_NAME, FileType.TOML, new ClientConfigConfigSerializer());
@@ -23,22 +24,25 @@ public final class EffortlessClientConfigStorage extends ConfigFileStorage<Clien
 
     @Override
     protected ClientConfig read(File file) throws IOException {
-        return withTransformers(super.read(file));
+        return withFiles(super.read(file));
     }
 
     @Override
     protected void write(File file, ClientConfig config) throws IOException {
         transformerStorage.save(config.patternConfig().transformerPreset());
+        historyStorage.save(config.clipboardConfig().history());
         super.write(file, config);
     }
 
     @Override
     public ClientConfig getDefault() {
-        return withTransformers(super.getDefault());
+        return withFiles(super.getDefault());
     }
 
-    private ClientConfig withTransformers(ClientConfig config) {
-        return config.withPatternConfig(new PatternConfig(transformerStorage.load(config.patternConfig().transformerPreset())));
+    private ClientConfig withFiles(ClientConfig config) {
+        return config
+                .withPatternConfig(new PatternConfig(transformerStorage.load(config.patternConfig().transformerPreset())))
+                .withClipboardConfig(config.clipboardConfig().withHistory(historyStorage.load()));
     }
 
     public void setStructure(Structure structure) {
