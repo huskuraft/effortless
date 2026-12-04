@@ -1,0 +1,183 @@
+package dev.huskuraft.effortless.building.operation.block;
+
+import static dev.huskuraft.effortless.building.operation.block.Recorder.answers;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.Test;
+
+import dev.huskuraft.effortless.building.BuildState;
+import dev.huskuraft.effortless.building.BuildType;
+import dev.huskuraft.effortless.building.Context;
+import dev.huskuraft.effortless.building.Storage;
+import dev.huskuraft.effortless.building.session.Session;
+import dev.huskuraft.universal.api.core.Block;
+import dev.huskuraft.universal.api.core.BlockInteraction;
+import dev.huskuraft.universal.api.core.BlockItem;
+import dev.huskuraft.universal.api.core.BlockPosition;
+import dev.huskuraft.universal.api.core.BlockState;
+import dev.huskuraft.universal.api.core.Direction;
+import dev.huskuraft.universal.api.core.GameMode;
+import dev.huskuraft.universal.api.core.ItemStack;
+import dev.huskuraft.universal.api.core.Player;
+import dev.huskuraft.universal.api.core.ResourceKey;
+import dev.huskuraft.universal.api.core.ResourceLocation;
+import dev.huskuraft.universal.api.core.World;
+import dev.huskuraft.universal.api.core.WorldBorder;
+
+/**
+ * #210: a block placed by a build must get what its item carries (a package's contents, a filled
+ * shulker box), as vanilla's {@code BlockItem#place} gives it, or the data is lost with the
+ * consumed item. These tests pin where effortless does that and where it must not.
+ */
+class BlockPlacementItemDataTest {
+
+    private static final BlockPosition POSITION = new BlockPosition(3, 64, -7);
+
+    /** One build of one block, with every fake it touches recorded in {@link #recorder}. */
+    private static final class Scene {
+
+        final Recorder recorder = new Recorder();
+        final ResourceLocation dimension = recorder.fake(ResourceLocation.class, "dimension", answers());
+        final Block block = recorder.fake(Block.class, "block", answers("place", null, "destroyStart", null, "destroy", null, "destroyEnd", null));
+        final boolean blockSet;
+        final BlockItem item;
+        /** The stack the build takes from the inventory: the one whose data must reach the block. */
+        final ItemStack stack;
+        /** What the player holds, deliberately a different stack. */
+        final ItemStack hand;
+        final BlockState placed;
+        final BlockState inWorld;
+        final World world;
+        final Player player;
+        final Storage storage;
+
+        Scene(GameMode gameMode, boolean blockSet, boolean worldHasBlock) {
+            this.blockSet = blockSet;
+            this.item = recorder.fake(BlockItem.class, "item", answers("getBlock", block, "setBlockOnly", blockSet, "applyItemData", true));
+            this.stack = recorder.fake(ItemStack.class, "stack", answers("getItem", item, "isEmpty", false, "getCount", 1));
+            this.hand = recorder.fake(ItemStack.class, "hand", answers("isEmpty", false, "copy", (Object) null));
+            this.placed = recorder.fake(BlockState.class, "placed", answers("isAir", false, "getItem", item, "getRequiredItemCount", 1, "getBlock", block));
+            var air = recorder.fake(BlockState.class, "air", answers("isAir", true, "canBeReplaced", true));
+            var stone = recorder.fake(BlockState.class, "stone", answers("isAir", false, "isReplaceable", false, "getBlock", block, "getItem", item));
+            this.inWorld = worldHasBlock ? stone : air;
+            var border = recorder.fake(WorldBorder.class, "border", answers("isInBounds", true));
+            var dimensionKey = recorder.fake(ResourceKey.class, "dimensionKey", answers("location", dimension));
+            this.world = recorder.fake(World.class, "world", answers(
+                    "getDimensionId", dimensionKey,
+                    "getBlockState", inWorld,
+                    "getBlockEntity", (Object) null,
+                    "getWorldBorder", border,
+                    "getMinBuildHeight", -64,
+                    "getMaxBuildHeight", 320,
+                    "removeBlock", true,
+                    "isClient", false));
+            this.player = recorder.fake(Player.class, "player", answers(
+                    "getGameMode", gameMode,
+                    "getItemStack", hand,
+                    "setItemStack", null,
+                    "awardStat", null));
+            this.storage = recorder.fake(Storage.class, "storage", answers(
+                    "search", Optional.of(stack),
+                    "getCount", 64,
+                    "consume", (java.util.function.Function<Object[], Object>) args -> args.length == 2 ? args[1] : Boolean.TRUE,
+                    "contents", List.of()));
+        }
+
+        BlockOperationResultType build(BuildType buildType, boolean breaking) {
+            var session = recorder.fake(Session.class, "session", answers("getWorld", world, "getPlayer", player, "getInterceptors", List.of()));
+            var context = Context.defaultSet()
+                    .withBuildState(breaking ? BuildState.BREAK_BLOCK : BuildState.PLACE_BLOCK)
+                    .withBuildType(buildType)
+                    .withExtras(new Context.Extras(dimension, null, player.getGameMode(), 0L, null));
+            var interaction = new BlockInteraction(POSITION.getCenter(), Direction.UP, POSITION, false);
+            var target = breaking ? recorder.fake(BlockState.class, "target", answers("isAir", true)) : placed;
+            return new BlockStateUpdateOperation(session, context, storage, interaction, target, null, null).updateBlock();
+        }
+    }
+
+    @Test
+    void survivalBuildCopiesTheItemDataIntoTheBlock() {
+        var scene = new Scene(GameMode.SURVIVAL, true, false);
+        scene.build(BuildType.BUILD, false);
+        var applied = scene.recorder.named("item.applyItemData");
+        assertEquals(1, applied.size());
+        assertSame(scene.world, applied.get(0).args()[0]);
+        assertSame(scene.player, applied.get(0).args()[1], "the player decides op-only data");
+        assertEquals(POSITION, applied.get(0).args()[2]);
+    }
+
+    /** The data comes from the stack the build consumes, not from what the player holds. */
+    @Test
+    void itemDataComesFromTheStackThatIsPlaced() {
+        var scene = new Scene(GameMode.SURVIVAL, true, false);
+        scene.build(BuildType.BUILD, false);
+        assertSame(scene.stack, scene.recorder.named("item.applyItemData").get(0).args()[3]);
+    }
+
+    /** Vanilla's order: the block exists, then its data, then setPlacedBy, then the item is used up. */
+    @Test
+    void itemDataIsAppliedAfterTheBlockIsSetAndBeforeSetPlacedBy() {
+        var scene = new Scene(GameMode.SURVIVAL, true, false);
+        scene.build(BuildType.BUILD, false);
+        var set = scene.recorder.indexOf("item.setBlockOnly");
+        var applied = scene.recorder.indexOf("item.applyItemData");
+        var placedBy = scene.recorder.indexOf("block.place");
+        var consumed = scene.recorder.indexOf("storage.consume");
+        assertTrue(set >= 0 && set < applied, "block set first");
+        assertTrue(applied < placedBy, "data before setPlacedBy");
+        assertTrue(placedBy < consumed, "item consumed last");
+    }
+
+    /** As in vanilla creative: the block gets the data and nothing is taken from the inventory. */
+    @Test
+    void creativeBuildCopiesTheItemDataWithoutConsuming() {
+        var scene = new Scene(GameMode.CREATIVE, true, false);
+        scene.build(BuildType.BUILD, false);
+        assertEquals(1, scene.recorder.named("item.applyItemData").size());
+        assertEquals(0, scene.recorder.named("storage.consume").size());
+    }
+
+    /** Previews and the client's own build only simulate: nothing may reach a world. */
+    @Test
+    void previewsAndClientBuildsApplyNothing() {
+        for (var buildType : List.of(BuildType.PREVIEW, BuildType.BUILD_CLIENT)) {
+            var scene = new Scene(GameMode.SURVIVAL, true, false);
+            assertEquals(BlockOperationResultType.CONSUME, scene.build(buildType, false), buildType.name());
+            assertEquals(0, scene.recorder.named("item.setBlockOnly").size(), buildType.name());
+            assertEquals(0, scene.recorder.named("item.applyItemData").size(), buildType.name());
+        }
+    }
+
+    /** No block, no data: nothing applied, setPlacedBy not called, item kept. */
+    @Test
+    void failedPlacementAppliesNothing() {
+        var scene = new Scene(GameMode.SURVIVAL, false, false);
+        assertEquals(BlockOperationResultType.FAIL_UNKNOWN, scene.build(BuildType.BUILD, false));
+        assertEquals(0, scene.recorder.named("item.applyItemData").size());
+        assertEquals(0, scene.recorder.named("block.place").size());
+        assertEquals(0, scene.recorder.named("storage.consume").size());
+    }
+
+    /** The build lends the stack to the hand for the placement and gives the hand back after. */
+    @Test
+    void handIsGivenBackAfterPlacing() {
+        var scene = new Scene(GameMode.SURVIVAL, true, false);
+        scene.build(BuildType.BUILD, false);
+        var handSets = scene.recorder.named("player.setItemStack");
+        assertSame(scene.stack, handSets.get(0).args()[1], "placed from the inventory stack");
+        assertSame(scene.hand, handSets.get(handSets.size() - 1).args()[1], "hand restored");
+    }
+
+    @Test
+    void breakingAppliesNoItemData() {
+        var scene = new Scene(GameMode.CREATIVE, true, true);
+        scene.build(BuildType.BUILD, true);
+        assertEquals(0, scene.recorder.named("item.applyItemData").size());
+    }
+
+}

@@ -211,7 +211,9 @@ public class BlockStateUpdateOperation extends BlockOperation {
                     if (placed /*&& getWorld().getBlockState(getBlockPosition()).getBlock() == */) {
                         // FIXME: 19/5/24
 //                blockItem.updateBlockStateFromTag(getWorld(), getBlockPosition(), getNewBlockState()(), itemStack);
-                        blockItem.updateBlockEntityTag(getWorld(), getBlockPosition(), getBlockState(), itemStack);
+                        // What the item carries goes into the block, as in vanilla (#210); without it a
+                        // filled shulker box or a package was placed empty and its contents were lost.
+                        blockItem.applyItemData(getWorld(), getPlayer(), getBlockPosition(), itemStack);
                         blockItem.getBlock().place(getWorld(), getPlayer(), getBlockPosition(), getBlockState(), itemStack);
                     }
                     if (placed && !getPlayer().getGameMode().isCreative()) {
