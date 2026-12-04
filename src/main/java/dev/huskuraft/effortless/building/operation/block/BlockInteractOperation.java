@@ -1,6 +1,7 @@
 package dev.huskuraft.effortless.building.operation.block;
 
 import dev.huskuraft.universal.api.core.BlockInteraction;
+import dev.huskuraft.universal.api.core.ItemStack;
 import dev.huskuraft.universal.api.core.Items;
 import dev.huskuraft.universal.api.core.StatTypes;
 import dev.huskuraft.effortless.building.Context;
@@ -80,11 +81,7 @@ public class BlockInteractOperation extends BlockOperation {
                     getPlayer().awardStat(StatTypes.ITEM_USED.get(itemStackToUse.getItem()));
                 }
             }
-            if (itemStackBeforeInteract.isEmpty()) {
-                if (getPlayer().getItemStack(getHand()).equals(itemStackToUse)) {
-                    getPlayer().setItemStack(getHand(), itemStackBeforeInteract);
-                }
-            } else {
+            if (!keepsHandResult(itemStackBeforeInteract, itemStackToUse)) {
                 getPlayer().setItemStack(getHand(), itemStackBeforeInteract);
             }
 
@@ -94,6 +91,33 @@ public class BlockInteractOperation extends BlockOperation {
         }
 
         return BlockOperationResultType.SUCCESS;
+    }
+
+    // a block may replace the lent stack instead of shrinking it (Farmer's Delight's cutting board, #279)
+    private boolean keepsHandResult(ItemStack itemStackBefore, ItemStack itemStackUsed) {
+        var itemStackAfter = getPlayer().getItemStack(getHand());
+        if (itemStackAfter.equals(itemStackUsed)) {
+            return false;
+        }
+        if (itemStackUsed.equals(itemStackBefore)) {
+            return true;
+        }
+        if (replaceInInventory(itemStackUsed, itemStackAfter)) {
+            return false;
+        }
+        return itemStackBefore.isEmpty();
+    }
+
+    private boolean replaceInInventory(ItemStack itemStack, ItemStack replacement) {
+        var inventory = getPlayer().getInventory();
+        var items = inventory.getItems();
+        for (var slot = 0; slot < items.size(); slot++) {
+            if (items.get(slot).equals(itemStack)) {
+                inventory.setItem(slot, replacement);
+                return true;
+            }
+        }
+        return false;
     }
 
 
