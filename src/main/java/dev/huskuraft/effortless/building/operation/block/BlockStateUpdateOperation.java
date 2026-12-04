@@ -58,10 +58,12 @@ public class BlockStateUpdateOperation extends BlockOperation {
      * The stack to place. A template with data needs a stack carrying exactly that data, so the
      * picked filled box is the one placed and used up. Otherwise any stack of the item does, one
      * carrying no data first, so a plain pick does not empty someone's filled box into the world.
+     * Data this game cannot read (saved by a newer Minecraft) finds nothing, never the plain item.
      */
     private ItemStack findItemStack() {
         if (template != null && template.hasData()) {
-            return storage.searchTag(template.toStack(getWorld())).orElse(null);
+            var wanted = template.loadStack(getWorld());
+            return wanted == null ? null : storage.searchTag(wanted).orElse(null);
         }
         var item = getBlockState().getItem();
         return storage.searchTag(item.getDefaultStack()).or(() -> storage.search(item)).orElse(null);

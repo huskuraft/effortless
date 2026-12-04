@@ -38,6 +38,8 @@ import dev.huskuraft.universal.api.core.WorldBorder;
 class BlockPlacementItemDataTest {
 
     private static final BlockPosition POSITION = new BlockPosition(3, 64, -7);
+    /** The data version the fake world runs (1.20.1). */
+    private static final int CURRENT = 3465;
 
     /** One build of one block, with every fake it touches recorded in {@link #recorder}. */
     private static final class Scene {
@@ -62,6 +64,8 @@ class BlockPlacementItemDataTest {
         final ItemStack plain;
         /** What a world loads a picked template's data into. */
         final ItemStack wanted;
+        /** The data version the picked data was saved in; above {@link #CURRENT} a newer Minecraft saved it. */
+        int savedIn = CURRENT;
 
         Scene(GameMode gameMode, boolean blockSet, boolean worldHasBlock) {
             this.blockSet = blockSet;
@@ -85,6 +89,8 @@ class BlockPlacementItemDataTest {
                     "getMaxBuildHeight", 320,
                     "removeBlock", true,
                     "isClient", false,
+                    "getDataVersion", (java.util.function.Function<Object[], Object>) args -> args.length == 0 ? CURRENT : savedIn,
+                    "canLoadItemStack", (java.util.function.Function<Object[], Object>) args -> savedIn <= CURRENT,
                     "loadItemStack", wanted));
             this.player = recorder.fake(Player.class, "player", answers(
                     "getGameMode", gameMode,
@@ -212,6 +218,21 @@ class BlockPlacementItemDataTest {
         var scene = new Scene(GameMode.SURVIVAL, true, false);
         scene.storageAnswers.put("searchTag", args -> Optional.empty());
         assertEquals(BlockOperationResultType.FAIL_PLACE_ITEM_INSUFFICIENT, scene.build(BuildType.BUILD, false, pickedWithData(scene)));
+        assertEquals(0, scene.recorder.named("item.setBlockOnly").size());
+    }
+
+    /**
+     * A pick a newer Minecraft saved cannot be read here: refused, and never placed as the plain item
+     * (an empty box), since nothing even looks for one.
+     */
+    @Test
+    void pickFromANewerVersionIsRefusedNotPlacedPlain() {
+        var scene = new Scene(GameMode.SURVIVAL, true, false);
+        scene.savedIn = CURRENT + 1;
+        assertEquals(BlockOperationResultType.FAIL_PLACE_ITEM_INSUFFICIENT, scene.build(BuildType.BUILD, false, pickedWithData(scene)));
+        assertEquals(0, scene.recorder.named("world.loadItemStack").size(), "newer data is never parsed");
+        assertEquals(0, scene.recorder.named("storage.searchTag").size());
+        assertEquals(0, scene.recorder.named("storage.search").size());
         assertEquals(0, scene.recorder.named("item.setBlockOnly").size());
     }
 

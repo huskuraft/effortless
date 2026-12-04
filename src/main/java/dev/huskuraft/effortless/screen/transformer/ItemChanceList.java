@@ -43,6 +43,26 @@ public final class ItemChanceList extends EditableEntryList<Chance<ItemTemplate>
             return player == null ? template.item().getDefaultStack() : template.toStack(player.getWorld());
         }
 
+        /** Whether builds here can use the entry; outside a world nothing can be checked. */
+        static boolean isSupported(Player player, ItemTemplate template) {
+            return player == null || template.isSupported(player.getWorld());
+        }
+
+        /**
+         * Why an entry is unsupported (saved by a newer Minecraft, or its data no longer reads), and
+         * that it makes the whole randomizer unsupported.
+         */
+        static List<Text> getUnsupportedTooltip(Player player, ItemTemplate template) {
+            var reason = template.isFromNewerVersion(player.getWorld())
+                    ? Text.translate("effortless.transformer.randomizer.unsupported.newer_version")
+                    : Text.translate("effortless.transformer.randomizer.unsupported.unreadable");
+            return List.of(
+                    Text.translate("effortless.transformer.randomizer.unsupported.item_title").withStyle(ChatFormatting.RED),
+                    reason.withStyle(ChatFormatting.GRAY),
+                    Text.translate("effortless.transformer.randomizer.unsupported.skipped").withStyle(ChatFormatting.GRAY)
+            );
+        }
+
         public static List<Text> getRandomizerEntryTooltip(Player player, Chance<ItemTemplate> chance, int totalCount) {
             var components = new ArrayList<>(displayStack(player, chance.content()).getTooltips(player, ItemStack.TooltipType.ADVANCED_CREATIVE));
             var percentage = String.format("%.2f%%", 100.0 * chance.chance() / totalCount);
@@ -59,6 +79,10 @@ public final class ItemChanceList extends EditableEntryList<Chance<ItemTemplate>
             return getEntryList().items().stream().mapToInt(Chance::chance).sum();
         }
 
+        private boolean isSupported() {
+            return isSupported(getEntrance().getClient().getPlayer(), getItem().content());
+        }
+
         @Override
         public ItemChanceList getEntryList() {
             return (ItemChanceList) super.getEntryList();
@@ -66,6 +90,11 @@ public final class ItemChanceList extends EditableEntryList<Chance<ItemTemplate>
 
         @Override
         public List<Text> getTooltip() {
+            if (!isSupported()) {
+                var tooltip = new ArrayList<>(getUnsupportedTooltip(getEntrance().getClient().getPlayer(), getItem().content()));
+                tooltip.addAll(super.getTooltip());
+                return tooltip;
+            }
             if (getEntrance().getClient().getWindow().isAltDown()) {
                 return getRandomizerEntryTooltip(getEntrance().getClient().getPlayer(), getItem(), totalCount());
             } else {
@@ -102,7 +131,12 @@ public final class ItemChanceList extends EditableEntryList<Chance<ItemTemplate>
         }
 
         private Text getDisplayName(Chance<ItemTemplate> chance) {
-            return displayStack(getEntrance().getClient().getPlayer(), chance.content()).getHoverName();
+            var player = getEntrance().getClient().getPlayer();
+            var name = displayStack(player, chance.content()).getHoverName();
+            if (isSupported(player, chance.content())) {
+                return name;
+            }
+            return name.copy().withStyle(ChatFormatting.RED);
         }
 
         @Override

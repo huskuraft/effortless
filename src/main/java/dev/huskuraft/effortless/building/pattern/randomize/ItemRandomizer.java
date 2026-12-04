@@ -13,6 +13,7 @@ import dev.huskuraft.universal.api.core.Item;
 import dev.huskuraft.universal.api.core.ItemStack;
 import dev.huskuraft.universal.api.core.Items;
 import dev.huskuraft.universal.api.core.Player;
+import dev.huskuraft.universal.api.core.World;
 import dev.huskuraft.universal.api.text.Text;
 import dev.huskuraft.effortless.building.BuildStage;
 import dev.huskuraft.effortless.building.BuildState;
@@ -510,9 +511,44 @@ public record ItemRandomizer(UUID id, Text name, Order order, Target target, Sou
                     // Each stack as it is, data included: a filled shulker box stays that box (#210).
                     return withChances(itemStacks.stream().filter(itemStack -> itemStack.getItem() instanceof BlockItem).map(itemStack -> Chance.of(ItemTemplate.of(player.getWorld(), itemStack), itemStack.getCount())).toList());
                 }
+                return forBuild(player.getWorld());
             }
         }
         return this;
+    }
+
+    /**
+     * Whether this game can use the randomizer: one entry it cannot read (saved by a newer Minecraft,
+     * or its mod is gone) makes the whole randomizer unsupported, since drawing from the rest would
+     * change what the preset places. Sources other than a customized list take what the inventory
+     * holds now, which this game always reads.
+     */
+    public boolean isSupported(World world) {
+        return getSource() != Source.CUSTOMIZE || getChances().stream().allMatch(chance -> chance.content().isSupported(world));
+    }
+
+    /**
+     * The randomizer a build in this world uses: without chances when it is unsupported, so the build
+     * skips it like a disabled one, never placing an unreadable entry as the plain item; otherwise
+     * with data an older Minecraft saved upgraded once here. Only the build's copy changes; the
+     * preset in the config keeps every entry as saved.
+     */
+    private ItemRandomizer forBuild(World world) {
+        var chances = new ArrayList<Chance<ItemTemplate>>();
+        var changed = false;
+        for (var chance : getChances()) {
+            var template = chance.content().forBuild(world);
+            if (template == null) {
+                return withChances(List.of());
+            }
+            if (template == chance.content()) {
+                chances.add(chance);
+                continue;
+            }
+            changed = true;
+            chances.add(Chance.of(template, chance.chance()));
+        }
+        return changed ? withChances(chances) : this;
     }
 
     public enum Source {
