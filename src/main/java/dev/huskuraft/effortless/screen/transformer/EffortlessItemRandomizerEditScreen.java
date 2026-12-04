@@ -99,8 +99,7 @@ public class EffortlessItemRandomizerEditScreen extends AbstractPanelScreen {
                     getEntrance(),
                     item -> item instanceof BlockItem || item.equals(Items.AIR.item()),
                     itemStack -> {
-                        // From the inventory it keeps its data (a filled shulker box); from the
-                        // creative list it is the plain item.
+                        // from the inventory it keeps its data; from the creative list it is the plain item
                         entries.insertSelected(Chance.of(ItemTemplate.of(getEntrance().getClient().getWorld(), itemStack), 1));
                         onReload();
                     }

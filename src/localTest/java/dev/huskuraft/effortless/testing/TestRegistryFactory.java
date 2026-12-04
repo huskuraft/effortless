@@ -8,10 +8,7 @@ import dev.huskuraft.universal.api.core.Registry;
 import dev.huskuraft.universal.api.platform.PlatformReference;
 import dev.huskuraft.universal.api.platform.RegistryFactory;
 
-/**
- * The tests' {@link RegistryFactory}. {@code Item} and {@code BlockState} look their registry up in
- * a static field, so a fake of either needs one to exist; the tests never use it.
- */
+// Item and BlockState look their registry up in a static field
 @AutoService(RegistryFactory.class)
 public final class TestRegistryFactory implements RegistryFactory {
 

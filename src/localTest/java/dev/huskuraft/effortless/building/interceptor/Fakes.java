@@ -9,11 +9,7 @@ final class Fakes {
     private Fakes() {
     }
 
-    /**
-     * An implementation of a (large) API interface that answers only the methods named in
-     * {@code answers}, runs default methods as written, and fails loudly on anything else, so a test
-     * notices when the code under test starts depending on more than it fakes.
-     */
+    // fails loudly on unanswered methods, so a test notices new dependencies
     @SuppressWarnings("unchecked")
     static <T> T of(Class<T> type, Map<String, Object> answers) {
         return (T) Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, (proxy, method, args) -> {

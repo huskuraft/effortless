@@ -8,11 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-/**
- * Builds fakes of API interfaces that log every answered call, in order, so a test can check what
- * the code under test did to the world and in which order. A call nobody answered fails loudly,
- * so a test notices when the code starts depending on more than it fakes.
- */
+// fakes that log every answered call in order; an unanswered call fails loudly
 final class Recorder {
 
     record Call(String target, String method, Object[] args) {
@@ -24,7 +20,6 @@ final class Recorder {
 
     final List<Call> calls = new ArrayList<>();
 
-    /** A fake of {@code type} labelled {@code label}; {@code answers} map method names to results. */
     @SuppressWarnings("unchecked")
     <T> T fake(Class<T> type, String label, Map<String, Function<Object[], Object>> answers) {
         return (T) Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, (proxy, method, args) -> {
@@ -47,12 +42,10 @@ final class Recorder {
         });
     }
 
-    /** The calls named {@code target.method}, in order. */
     List<Call> named(String name) {
         return calls.stream().filter(call -> call.name().equals(name)).toList();
     }
 
-    /** Position of the first {@code target.method} call, or -1. */
     int indexOf(String name) {
         for (var i = 0; i < calls.size(); i++) {
             if (calls.get(i).name().equals(name)) {

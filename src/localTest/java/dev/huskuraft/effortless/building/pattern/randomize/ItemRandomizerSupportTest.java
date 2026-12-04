@@ -21,14 +21,10 @@ import dev.huskuraft.universal.api.core.World;
 import dev.huskuraft.universal.api.tag.RecordTag;
 import dev.huskuraft.universal.api.text.Text;
 
-/**
- * One entry this game cannot read (saved by a newer Minecraft) makes the whole randomizer
- * unsupported: builds skip it like a disabled one rather than drawing from the other entries, and
- * the preset keeps every entry as saved.
- */
+// one unreadable entry makes the whole randomizer unsupported; the preset keeps every entry
 class ItemRandomizerSupportTest {
 
-    /** The data version the fake world runs (1.20.1). */
+    // 1.20.1
     private static final int CURRENT = 3465;
 
     @SuppressWarnings("unchecked")
@@ -87,7 +83,6 @@ class ItemRandomizerSupportTest {
         assertSame(randomizer, randomizer.finalize(player, BuildStage.TICK));
     }
 
-    /** One entry from a newer Minecraft: the whole randomizer is unsupported, and builds skip it. */
     @Test
     void oneEntryFromANewerVersionMakesTheWholeRandomizerUnsupported() {
         var randomizer = randomizer(current, newer);
@@ -97,7 +92,7 @@ class ItemRandomizerSupportTest {
         assertFalse(built.isValid(), "so the build skips it, like a disabled randomizer");
     }
 
-    /** The preset itself keeps every entry, so the version that saved it still has it. */
+    // so the version that saved it still has it
     @Test
     void unsupportedPresetKeepsEveryEntry() {
         var randomizer = randomizer(current, newer);
@@ -106,7 +101,6 @@ class ItemRandomizerSupportTest {
         assertTrue(randomizer.getChances().stream().anyMatch(chance -> chance.content().data() == newer));
     }
 
-    /** Older data is upgraded for the build once; the randomizer stays supported. */
     @Test
     void entryFromAnOlderVersionIsUpgradedForBuilds() {
         var randomizer = randomizer(older);

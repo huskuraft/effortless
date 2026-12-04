@@ -30,18 +30,13 @@ import dev.huskuraft.universal.api.core.ResourceLocation;
 import dev.huskuraft.universal.api.core.World;
 import dev.huskuraft.universal.api.core.WorldBorder;
 
-/**
- * #210: a block placed by a build must get what its item carries (a package's contents, a filled
- * shulker box), as vanilla's {@code BlockItem#place} gives it, or the data is lost with the
- * consumed item. These tests pin where effortless does that and where it must not.
- */
+// #210: a placed block must get what its item carries
 class BlockPlacementItemDataTest {
 
     private static final BlockPosition POSITION = new BlockPosition(3, 64, -7);
-    /** The data version the fake world runs (1.20.1). */
+    // 1.20.1
     private static final int CURRENT = 3465;
 
-    /** One build of one block, with every fake it touches recorded in {@link #recorder}. */
     private static final class Scene {
 
         final Recorder recorder = new Recorder();
@@ -49,22 +44,21 @@ class BlockPlacementItemDataTest {
         final Block block = recorder.fake(Block.class, "block", answers("place", null, "destroyStart", null, "destroy", null, "destroyEnd", null));
         final boolean blockSet;
         final BlockItem item;
-        /** The stack the build takes from the inventory: the one whose data must reach the block. */
+        // the one whose data must reach the block
         final ItemStack stack;
-        /** What the player holds, deliberately a different stack. */
+        // deliberately a different stack
         final ItemStack hand;
         final BlockState placed;
         final BlockState inWorld;
         final World world;
         final Player player;
         final Storage storage;
-        /** The storage fake's answers; a test may replace one before {@link #build}. */
+        // a test may replace one before build
         final java.util.Map<String, java.util.function.Function<Object[], Object>> storageAnswers;
-        /** What {@code item.getDefaultStack()} gives: the plain stack a pick without data looks for. */
+        // what a pick without data looks for
         final ItemStack plain;
-        /** What a world loads a picked template's data into. */
         final ItemStack wanted;
-        /** The data version the picked data was saved in; above {@link #CURRENT} a newer Minecraft saved it. */
+        // above CURRENT, a newer Minecraft saved it
         int savedIn = CURRENT;
 
         Scene(GameMode gameMode, boolean blockSet, boolean worldHasBlock) {
@@ -133,7 +127,6 @@ class BlockPlacementItemDataTest {
         assertEquals(POSITION, applied.get(0).args()[2]);
     }
 
-    /** The data comes from the stack the build consumes, not from what the player holds. */
     @Test
     void itemDataComesFromTheStackThatIsPlaced() {
         var scene = new Scene(GameMode.SURVIVAL, true, false);
@@ -141,7 +134,7 @@ class BlockPlacementItemDataTest {
         assertSame(scene.stack, scene.recorder.named("item.applyItemData").get(0).args()[3]);
     }
 
-    /** Vanilla's order: the block exists, then its data, then setPlacedBy, then the item is used up. */
+    // vanilla's order: block, data, setPlacedBy, then the item is used up
     @Test
     void itemDataIsAppliedAfterTheBlockIsSetAndBeforeSetPlacedBy() {
         var scene = new Scene(GameMode.SURVIVAL, true, false);
@@ -155,7 +148,6 @@ class BlockPlacementItemDataTest {
         assertTrue(placedBy < consumed, "item consumed last");
     }
 
-    /** As in vanilla creative: the block gets the data and nothing is taken from the inventory. */
     @Test
     void creativeBuildCopiesTheItemDataWithoutConsuming() {
         var scene = new Scene(GameMode.CREATIVE, true, false);
@@ -164,7 +156,6 @@ class BlockPlacementItemDataTest {
         assertEquals(0, scene.recorder.named("storage.consume").size());
     }
 
-    /** Previews and the client's own build only simulate: nothing may reach a world. */
     @Test
     void previewsAndClientBuildsApplyNothing() {
         for (var buildType : List.of(BuildType.PREVIEW, BuildType.BUILD_CLIENT)) {
@@ -175,7 +166,6 @@ class BlockPlacementItemDataTest {
         }
     }
 
-    /** No block, no data: nothing applied, setPlacedBy not called, item kept. */
     @Test
     void failedPlacementAppliesNothing() {
         var scene = new Scene(GameMode.SURVIVAL, false, false);
@@ -185,7 +175,6 @@ class BlockPlacementItemDataTest {
         assertEquals(0, scene.recorder.named("storage.consume").size());
     }
 
-    /** The build lends the stack to the hand for the placement and gives the hand back after. */
     @Test
     void handIsGivenBackAfterPlacing() {
         var scene = new Scene(GameMode.SURVIVAL, true, false);
@@ -195,13 +184,10 @@ class BlockPlacementItemDataTest {
         assertSame(scene.hand, handSets.get(handSets.size() - 1).args()[1], "hand restored");
     }
 
-    // ---- what is placed: a picked template's data, or a plain stack first ------------------------
-
     private static ItemTemplate pickedWithData(Scene scene) {
         return new ItemTemplate(scene.item, scene.recorder.fake(dev.huskuraft.universal.api.tag.RecordTag.class, "data", answers()));
     }
 
-    /** A pick with data (a filled box from the inventory) places a stack carrying exactly that data. */
     @Test
     void pickWithDataLooksForThatData() {
         var scene = new Scene(GameMode.SURVIVAL, true, false);
@@ -212,7 +198,6 @@ class BlockPlacementItemDataTest {
         assertEquals(0, scene.recorder.named("storage.search").size(), "no other box of the item will do");
     }
 
-    /** No stack carries the picked data: refused, not placed from a different box. */
     @Test
     void pickWithDataAndNoSuchStackIsInsufficient() {
         var scene = new Scene(GameMode.SURVIVAL, true, false);
@@ -221,10 +206,7 @@ class BlockPlacementItemDataTest {
         assertEquals(0, scene.recorder.named("item.setBlockOnly").size());
     }
 
-    /**
-     * A pick a newer Minecraft saved cannot be read here: refused, and never placed as the plain item
-     * (an empty box), since nothing even looks for one.
-     */
+    // never placed as the plain item, since nothing even looks for one
     @Test
     void pickFromANewerVersionIsRefusedNotPlacedPlain() {
         var scene = new Scene(GameMode.SURVIVAL, true, false);
@@ -236,7 +218,7 @@ class BlockPlacementItemDataTest {
         assertEquals(0, scene.recorder.named("item.setBlockOnly").size());
     }
 
-    /** A plain pick takes a stack without data first, so it does not empty a filled box into the world. */
+    // so a plain pick does not empty a filled box into the world
     @Test
     void plainPickPrefersAStackWithoutData() {
         var scene = new Scene(GameMode.SURVIVAL, true, false);
@@ -245,7 +227,6 @@ class BlockPlacementItemDataTest {
         assertEquals(0, scene.recorder.named("storage.search").size());
     }
 
-    /** Only stacks with data left: a plain pick still places one of them, as before. */
     @Test
     void plainPickFallsBackToAnyStackOfTheItem() {
         var scene = new Scene(GameMode.SURVIVAL, true, false);
@@ -255,7 +236,6 @@ class BlockPlacementItemDataTest {
         assertEquals(1, scene.recorder.named("item.applyItemData").size());
     }
 
-    /** What is used up is the stack whose data was placed, counted by its data. */
     @Test
     void theStackPlacedIsTheStackUsedUp() {
         var scene = new Scene(GameMode.SURVIVAL, true, false);

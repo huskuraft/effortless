@@ -75,7 +75,7 @@ public class SessionConfigSerializer implements ConfigSerializer<SessionConfig> 
         return config;
     }
 
-    /** Out-of-range limits are clamped, not reset to their defaults (#258). */
+    // out-of-range limits are clamped, not reset to their defaults (#258)
     private static void clampRanges(Config config) {
         ConfigRanges.clamp(config, List.of(KEY_MAX_REACH_DISTANCE), ConstraintConfig.MAX_REACH_DISTANCE_RANGE_START, ConstraintConfig.MAX_REACH_DISTANCE_RANGE_END);
         ConfigRanges.clamp(config, List.of(KEY_MAX_BLOCK_BREAK_VOLUME), ConstraintConfig.MAX_BLOCK_BREAK_VOLUME_RANGE_START, ConstraintConfig.MAX_BLOCK_BREAK_VOLUME_RANGE_END);

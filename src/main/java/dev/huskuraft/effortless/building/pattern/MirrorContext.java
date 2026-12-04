@@ -16,7 +16,7 @@ public record MirrorContext(
        Axis axis
 ) implements PositionBounded {
 
-    /** The whole world. Double.MIN_VALUE is the smallest positive double, not the most negative one. */
+    // Double.MIN_VALUE is the smallest positive double, not the most negative
     private static final BoundingBox3d EVERYWHERE = new BoundingBox3d(-Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE);
 
     public static MirrorContext MIRROR_X = new MirrorContext(new Vector3d(0.5, 0.5, 0.5), EVERYWHERE, Axis.X);

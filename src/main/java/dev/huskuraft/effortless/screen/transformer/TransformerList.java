@@ -123,7 +123,7 @@ public final class TransformerList extends EditableEntryList<Transformer> {
             super(entrance, entryList, randomizer);
         }
 
-        /** Whether this game can use it; outside a world nothing can be checked. */
+        // outside a world nothing can be checked
         private boolean isSupported() {
             var player = getEntrance().getClient().getPlayer();
             return player == null || getItem().isSupported(player.getWorld());

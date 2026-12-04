@@ -15,7 +15,7 @@ public final class StructureTestSupport {
     private StructureTestSupport() {
     }
 
-    /** A context whose interactions hit the given blocks, as a player clicking them would. */
+    // as a player clicking them would
     public static Context context(BlockPosition... positions) {
         var context = Context.defaultSet();
         for (var position : positions) {
@@ -40,7 +40,7 @@ public final class StructureTestSupport {
         return set;
     }
 
-    /** Every block has a face neighbour in the set: the shape is one connected piece. */
+    // the shape is one connected piece
     public static boolean faceConnected(Set<BlockPosition> set) {
         if (set.isEmpty()) {
             return true;

@@ -16,16 +16,12 @@ import org.junit.jupiter.api.Test;
 import dev.huskuraft.universal.api.core.Item;
 import dev.huskuraft.universal.api.core.ItemStack;
 
-/**
- * A build copies the data of the stack the storage finds into the placed block (#210), then uses
- * up a stack. Both must mean the same stack, or a survival build could copy one shulker box's
- * contents and use up another: a duplication.
- */
+// the stack whose data is placed must be the one used up, or a build duplicates items (#210)
 class StorageTest {
 
     private static final Item SHULKER_BOX = item("shulker_box");
 
-    /** Each fake stack's data; stacks with equal data strings carry the same data. */
+    // equal strings mean the same data
     private static final Map<Object, String> DATA = new IdentityHashMap<>();
     private static final Map<Object, Item> ITEMS = new IdentityHashMap<>();
 
@@ -38,7 +34,7 @@ class StorageTest {
         });
     }
 
-    /** An inventory stack with its own count and data ("" for none). */
+    // "" for no data
     private static ItemStack stack(String name, Item item, int count, String data) {
         var state = new int[]{count};
         var stack = (ItemStack) Proxy.newProxyInstance(ItemStack.class.getClassLoader(), new Class<?>[]{ItemStack.class}, (proxy, method, args) -> switch (method.getName()) {
@@ -78,7 +74,6 @@ class StorageTest {
         assertEquals(1, other.getCount(), "the other box is untouched");
     }
 
-    /** The next block of the same build takes the next box, with its own data. */
     @Test
     void theNextBlockTakesTheNextStack() {
         var first = stack("first", SHULKER_BOX, 1, "");
@@ -92,9 +87,6 @@ class StorageTest {
         assertTrue(storage.search(SHULKER_BOX).isEmpty(), "nothing left to place, so no copy without an item");
     }
 
-    // ---- by data: a box picked from the inventory --------------------------------------------
-
-    /** The picked box is found among boxes of the same item with other or no contents. */
     @Test
     void searchTagFindsTheStackCarryingThatData() {
         var plain = stack("plain", SHULKER_BOX, 1, "");
@@ -117,7 +109,6 @@ class StorageTest {
         assertEquals(1, storage.getCount(stack("picked", SHULKER_BOX, 1, "")));
     }
 
-    /** Using up by data takes the box searchTag found, never a box carrying something else. */
     @Test
     void consumeByDataTakesTheFoundStackOnly() {
         var plain = stack("plain", SHULKER_BOX, 1, "");
@@ -131,7 +122,6 @@ class StorageTest {
         assertEquals(0, storage.consume(found, 1), "and is not taken in its place");
     }
 
-    /** Creative takes from an unlimited copy: the picked stack is placed and nothing is used up. */
     @Test
     void creativeStorageGivesCopiesOfThePickedStack() {
         var diamonds = stack("diamonds", SHULKER_BOX, 1, "diamonds");

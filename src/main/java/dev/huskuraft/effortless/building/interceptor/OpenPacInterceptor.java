@@ -9,7 +9,6 @@ import dev.huskuraft.universal.api.plugin.openpac.OpenPacPlugin;
 
 public final class OpenPacInterceptor implements BuildInterceptor {
 
-    /** Whether Open PAC protects a block from a player. */
     @FunctionalInterface
     public interface Protection {
 
@@ -29,10 +28,7 @@ public final class OpenPacInterceptor implements BuildInterceptor {
             Entrance entrance
     ) {
         if (entrance instanceof ClientEntrance) {
-            // A client only sees who owns a claim, not the claim's protection options or the
-            // owner's party and allies, so it cannot tell what Open PAC allows. Judging by owner
-            // alone refused builds Open PAC permits, such as in server claims with protection
-            // turned off (#226). The server checks every build again, so the client leaves it there.
+            // a client cannot see a claim's protection options or parties (#226); the server checks every build
             this.protection = null;
         } else {
             this.protection = entrance.findPlugin(OpenPacPlugin.class)

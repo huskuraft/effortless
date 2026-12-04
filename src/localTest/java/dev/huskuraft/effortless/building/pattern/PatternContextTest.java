@@ -43,7 +43,7 @@ class PatternContextTest {
         assertEquals(interaction.getDirection(), twice.getDirection());
     }
 
-    /** The preset mirrors are meant to cover the whole world, negative coordinates included. */
+    // the preset mirrors cover the whole world, negative coordinates included
     @Test
     void presetMirrorsCoverTheWholeWorld() {
         assertTrue(MirrorContext.MIRROR_X.isInBounds(new Vector3d(100, 64, 100)));

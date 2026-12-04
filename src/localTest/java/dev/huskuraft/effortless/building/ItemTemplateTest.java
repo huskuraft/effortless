@@ -51,14 +51,14 @@ class ItemTemplateTest {
                 "withCount", args -> one));
     }
 
-    /** The data version the fake world runs (1.20.1). */
+    // 1.20.1
     private static final int CURRENT = 3465;
 
     private World world(ItemStack loads) {
         return world(loads, CURRENT);
     }
 
-    /** A world whose template data was saved in {@code savedIn}; above {@link #CURRENT} a newer Minecraft saved it. */
+    // above CURRENT, a newer Minecraft saved it
     private World world(ItemStack loads, int savedIn) {
         return fake(World.class, "world", Map.of(
                 "saveItemStack", args -> data,
@@ -67,7 +67,6 @@ class ItemTemplateTest {
                 "canLoadItemStack", args -> savedIn <= CURRENT));
     }
 
-    /** A plain stack keeps no data, so any stack of the item will do; nothing is saved. */
     @Test
     void plainStackKeepsNoData() {
         var template = ItemTemplate.of(world(one), inventoryStack(true));
@@ -77,7 +76,7 @@ class ItemTemplateTest {
         assertFalse(calls.contains("world.saveItemStack"));
     }
 
-    /** A stack with data (a filled box) keeps it, saved as one item, not as the whole stack. */
+    // saved as one item, not the whole stack
     @Test
     void stackWithDataKeepsItsData() {
         var template = ItemTemplate.of(world(one), inventoryStack(false));
@@ -91,7 +90,7 @@ class ItemTemplateTest {
         assertSame(one, new ItemTemplate(item, data).toStack(world(one)));
     }
 
-    /** Data that no longer loads (an item from a removed mod) gives the plain item, not nothing. */
+    // an item from a removed mod gives the plain item, not nothing
     @Test
     void unloadableDataGivesThePlainItem() {
         var empty = fake(ItemStack.class, "empty", Map.of("isEmpty", args -> true));
@@ -105,12 +104,7 @@ class ItemTemplateTest {
         assertEquals(0, calls.stream().filter(call -> call.equals("world.loadItemStack")).count());
     }
 
-    // ---- data saved by another Minecraft version --------------------------------------------------
-
-    /**
-     * Data a newer Minecraft saved cannot be read here: unsupported, skipped by builds, shown as the
-     * plain item, and never parsed.
-     */
+    // newer data is never parsed and shows as the plain item
     @Test
     void dataFromANewerVersionIsUnsupported() {
         var template = new ItemTemplate(item, data);
@@ -123,7 +117,7 @@ class ItemTemplateTest {
         assertFalse(calls.contains("world.loadItemStack"));
     }
 
-    /** The template keeps newer data as saved, so the config writes it back untouched. */
+    // so the config writes it back untouched
     @Test
     void dataFromANewerVersionIsKept() {
         var template = new ItemTemplate(item, data);
@@ -132,7 +126,7 @@ class ItemTemplateTest {
         assertFalse(calls.contains("world.saveItemStack"));
     }
 
-    /** Data an older Minecraft saved is upgraded once for a build: loaded (through the fixer) and saved again. */
+    // loaded through the fixer and saved again
     @Test
     void dataFromAnOlderVersionIsUpgradedForBuilds() {
         var old = fake(RecordTag.class, "old", Map.of());
@@ -150,7 +144,7 @@ class ItemTemplateTest {
         assertSame(old, template.data(), "the preset itself is untouched");
     }
 
-    /** Data this game saved is used as it is: no load and save again for every build. */
+    // no load and save again for every build
     @Test
     void dataFromThisVersionIsUsedAsItIs() {
         var template = new ItemTemplate(item, data);
@@ -158,7 +152,6 @@ class ItemTemplateTest {
         assertFalse(calls.contains("world.saveItemStack"));
     }
 
-    /** Data this game cannot read for another reason (its mod is gone) is unsupported too, not newer. */
     @Test
     void unreadableDataIsUnsupportedButNotNewer() {
         var empty = fake(ItemStack.class, "empty", Map.of("isEmpty", args -> true));
@@ -169,7 +162,6 @@ class ItemTemplateTest {
         assertNull(template.forBuild(world));
     }
 
-    /** A template without data is always supported and needs no world lookups. */
     @Test
     void plainTemplateIsAlwaysSupported() {
         var template = ItemTemplate.of(item);
