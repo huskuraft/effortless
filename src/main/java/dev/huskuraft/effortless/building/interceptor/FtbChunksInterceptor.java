@@ -3,33 +3,41 @@ package dev.huskuraft.effortless.building.interceptor;
 import dev.huskuraft.universal.api.core.BlockPosition;
 import dev.huskuraft.universal.api.core.Player;
 import dev.huskuraft.universal.api.core.World;
+import dev.huskuraft.universal.api.platform.ClientEntrance;
 import dev.huskuraft.universal.api.platform.Entrance;
-import dev.huskuraft.universal.api.plugin.ftbchunks.FtbChunkClaimsManager;
 import dev.huskuraft.universal.api.plugin.ftbchunks.FtbChunksPlugin;
 
 public final class FtbChunksInterceptor implements BuildInterceptor {
 
-    private final FtbChunkClaimsManager ftbChunkClaimsManager;
+    @FunctionalInterface
+    public interface Protection {
+
+        boolean isBlockProtected(Player player, BlockPosition blockPosition);
+
+    }
+
+    private final Protection protection;
 
     public FtbChunksInterceptor(
-            FtbChunkClaimsManager ftbChunkClaimsManager
+            Protection protection
     ) {
-        this.ftbChunkClaimsManager = ftbChunkClaimsManager;
+        this.protection = protection;
     }
 
     public FtbChunksInterceptor(
             Entrance entrance
     ) {
-        this.ftbChunkClaimsManager = entrance.findPlugin(FtbChunksPlugin.class).map(FtbChunksPlugin::getClaimManager).orElse(null);
-    }
-
-    public FtbChunkClaimsManager getChunkClaimsManager() {
-        return ftbChunkClaimsManager;
+        if (entrance instanceof ClientEntrance) {
+            // FTB Chunks only decides on the server, which checks every build
+            this.protection = null;
+        } else {
+            this.protection = entrance.findPlugin(FtbChunksPlugin.class).<Protection>map(plugin -> plugin::isBlockProtected).orElse(null);
+        }
     }
 
     @Override
     public boolean isEnabled() {
-        return ftbChunkClaimsManager != null;
+        return protection != null;
     }
 
     @Override
@@ -37,7 +45,6 @@ public final class FtbChunksInterceptor implements BuildInterceptor {
         if (!isEnabled()) {
             return true;
         }
-        var claim = getChunkClaimsManager().get(world, blockPosition);
-        return claim == null || claim.isTeamMember(player.getId());
+        return !protection.isBlockProtected(player, blockPosition);
     }
 }
