@@ -442,7 +442,8 @@ public class TransformerConfigSerializer implements ConfigSerializer<Transformer
                 return null;
             }
             try {
-                return ContentFactory.getInstance().getInputStreamTagReader().readCompressed(new ByteArrayInputStream(Base64.getDecoder().decode(data)));
+                var bytes = Base64.getDecoder().decode(data);
+                return ContentFactory.getInstance().getInputStreamTagReader().readCompressed(new ByteArrayInputStream(bytes));
             } catch (IOException | IllegalArgumentException e) {
                 return null;
             }
