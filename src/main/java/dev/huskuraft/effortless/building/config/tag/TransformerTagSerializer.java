@@ -23,9 +23,10 @@ import dev.huskuraft.effortless.building.pattern.randomize.ItemRandomizer;
 
 public class TransformerTagSerializer implements TagSerializer<Transformer> {
 
-    private static final String TAG_ID = "id";
+    private static final String TAG_ID = "UUID";
+    // name(), not getName(): a non-empty name marks a built-in preset (Transformer#isBuiltIn)
     private static final String TAG_NAME = "Name";
-    private static final String TAG_TYPE = "Type";
+    private static final String TAG_TYPE = "id";
 
     @Override
     public Transformer decode(Tag tag) {
@@ -80,7 +81,7 @@ public class TransformerTagSerializer implements TagSerializer<Transformer> {
         public Tag encode(ArrayTransformer transformer) {
             var tag = RecordTag.newRecord();
             tag.putUUID(TAG_ID, transformer.getId());
-            tag.putText(TAG_NAME, transformer.getName());
+            tag.putText(TAG_NAME, transformer.name());
             tag.putVector3d(TAG_OFFSET, transformer.offset().toVector3d());
             tag.putInt(TAG_COUNT, transformer.count());
             return tag;
@@ -139,10 +140,10 @@ public class TransformerTagSerializer implements TagSerializer<Transformer> {
         public Tag encode(MirrorTransformer transformer) {
             var tag = RecordTag.newRecord();
             tag.asRecord().putUUID(TAG_ID, transformer.getId());
-            tag.asRecord().putText(TAG_NAME, transformer.getName());
+            tag.asRecord().putText(TAG_NAME, transformer.name());
             tag.asRecord().putVector3d(TAG_POSITION, transformer.position());
             tag.asRecord().putEnum(TAG_AXIS, transformer.axis());
-            tag.asRecord().putInt(TAG_AXIS, transformer.size());
+            tag.asRecord().putInt(TAG_SIZE, transformer.size());
             return tag;
         }
 
@@ -163,7 +164,7 @@ public class TransformerTagSerializer implements TagSerializer<Transformer> {
     public static class RadialTransformerTagSerializer implements TagSerializer<RadialTransformer> {
 
         private static final String TAG_POSITION = "Position";
-        private static final String TAG_POSITION_TYPE = "PositionType";
+        private static final String TAG_AXIS = "Axis";
         private static final String TAG_SLICE = "Slice";
         private static final String TAG_RADIUS = "Radius";
         private static final String TAG_LENGTH = "Length";
@@ -174,7 +175,7 @@ public class TransformerTagSerializer implements TagSerializer<Transformer> {
                     tag.asRecord().getUUID(TAG_ID),
                     tag.asRecord().getText(TAG_NAME),
                     tag.asRecord().getVector3d(TAG_POSITION),
-                    tag.asRecord().getEnum(TAG_POSITION_TYPE, Axis.class),
+                    tag.asRecord().getEnum(TAG_AXIS, Axis.class),
                     tag.asRecord().getInt(TAG_SLICE),
                     tag.asRecord().getInt(TAG_RADIUS),
                     tag.asRecord().getInt(TAG_LENGTH)
@@ -185,8 +186,9 @@ public class TransformerTagSerializer implements TagSerializer<Transformer> {
         public Tag encode(RadialTransformer transformer) {
             var tag = RecordTag.newRecord();
             tag.asRecord().putUUID(TAG_ID, transformer.getId());
-            tag.asRecord().putText(TAG_NAME, transformer.getName());
+            tag.asRecord().putText(TAG_NAME, transformer.name());
             tag.asRecord().putVector3d(TAG_POSITION, transformer.position());
+            tag.asRecord().putEnum(TAG_AXIS, transformer.axis());
             tag.asRecord().putInt(TAG_SLICE, transformer.slices());
             tag.asRecord().putInt(TAG_RADIUS, transformer.radius());
             tag.asRecord().putInt(TAG_LENGTH, transformer.length());
@@ -212,10 +214,10 @@ public class TransformerTagSerializer implements TagSerializer<Transformer> {
 
     public static class ItemRandomizerTagSerializer implements TagSerializer<ItemRandomizer> {
 
-        private static final String TAG_ID = "id";
+        private static final String TAG_ID = "UUID";
         private static final String TAG_NAME = "Name";
         private static final String TAG_ORDER = "Order";
-        private static final String TAG_TARGET = "Supplier";
+        private static final String TAG_TARGET = "Target";
         private static final String TAG_CATEGORY = "Category";
         private static final String TAG_SOURCE = "Source";
         private static final String TAG_CHANCES = "Chances";
@@ -236,7 +238,7 @@ public class TransformerTagSerializer implements TagSerializer<Transformer> {
         public Tag encode(ItemRandomizer randomizer) {
             var tag = RecordTag.newRecord();
             tag.asRecord().putUUID(TAG_ID, randomizer.getId());
-            tag.asRecord().putText(TAG_NAME, randomizer.getName());
+            tag.asRecord().putText(TAG_NAME, randomizer.name());
             tag.asRecord().putEnum(TAG_ORDER, randomizer.getOrder());
             tag.asRecord().putEnum(TAG_TARGET, randomizer.getTarget());
 //            tag.asRecord().putEnum(TAG_CATEGORY, randomizer.getCategory());
@@ -264,7 +266,7 @@ public class TransformerTagSerializer implements TagSerializer<Transformer> {
 
         private static final String TAG_CONTENT = "Content";
         private static final String TAG_CHANCE = "Chance";
-        /** The picked stack's data, absent for a plain item. */
+        // The picked stack's data, absent for a plain item.
         private static final String TAG_DATA = "Data";
 
         @Override
