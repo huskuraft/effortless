@@ -9,7 +9,9 @@ import javax.annotation.Nullable;
 import dev.huskuraft.universal.api.core.Player;
 import dev.huskuraft.universal.api.events.lifecycle.ClientTick;
 import dev.huskuraft.universal.api.platform.Client;
+import dev.huskuraft.universal.api.platform.ModUpdate;
 import dev.huskuraft.universal.api.platform.Platform;
+import dev.huskuraft.universal.api.platform.UpdateChecker;
 import dev.huskuraft.universal.api.text.ChatFormatting;
 import dev.huskuraft.universal.api.text.Text;
 import dev.huskuraft.effortless.networking.packets.session.SessionConfigPacket;
@@ -25,6 +27,9 @@ public final class EffortlessClientSessionManager implements SessionManager {
     private final AtomicReference<Session> serverSession = new AtomicReference<>();
     private final AtomicReference<Session> clientSession = new AtomicReference<>();
     private final AtomicReference<Boolean> isPlayerNotified = new AtomicReference<>(false);
+    private final AtomicReference<Boolean> isUpdateChecked = new AtomicReference<>(false);
+    private final AtomicReference<ModUpdate> update = new AtomicReference<>();
+    private final AtomicReference<Boolean> isUpdateNotified = new AtomicReference<>(false);
 
     private final AtomicReference<SessionConfig> serverSessionConfig = new AtomicReference<>();
 
@@ -133,8 +138,12 @@ public final class EffortlessClientSessionManager implements SessionManager {
         return serverSessionConfig.get() != null ? serverSessionConfig.get() : SessionConfig.EMPTY;
     }
 
+    private static Text getPrefix() {
+        return Text.text("[").append(Text.translate("effortless.name")).append(Text.text("] ")).withStyle(ChatFormatting.GRAY);
+    }
+
     public void notifyPlayer() {
-        var id = Text.text("[").append(Text.translate("effortless.name")).append(Text.text("] ")).withStyle(ChatFormatting.GRAY);
+        var id = getPrefix();
         var message = switch (getSessionStatus()) {
             case MOD_MISSING -> Text.translate("effortless.session_status.message.mod_missing");
             case SERVER_MOD_MISSING -> Text.translate("effortless.session_status.message.server_mod_missing");
@@ -161,6 +170,14 @@ public final class EffortlessClientSessionManager implements SessionManager {
         }
 
         var player = getEntrance().getClient().getPlayer();
+
+        // once per game launch: checked on the first tick in a world, shown once it has answered
+        if (isUpdateChecked.compareAndSet(false, true) && getEntrance().getConfigStorage().get().generalConfig().checkForUpdates()) {
+            UpdateChecker.check(Effortless.MOD_ID).thenAccept(found -> found.ifPresent(update::set));
+        }
+        if (update.get() != null && isUpdateNotified.compareAndSet(false, true)) {
+            player.sendMessage(getPrefix().append(Text.translate("effortless.update.message", update.get().version(), update.get().homepage())));
+        }
 
         if (clientSession.get() == null) {
             clientSession.set(getLastSession());

@@ -334,7 +334,7 @@ public final class EffortlessClientStructureBuilder extends StructureBuilder {
         lastClientPlayerLevel.set(null);
         contexts.clear();
         undoRedoStacks.clear();
-        getEntrance().getConfigStorage().update(config -> new ClientConfig(config.builderConfig(), config.renderConfig(), config.patternConfig(), config.clipboardConfig(), ClientConfig.DEFAULT.structureMap()));
+        getEntrance().getConfigStorage().update(config -> new ClientConfig(config.generalConfig(), config.builderConfig(), config.renderConfig(), config.patternConfig(), config.clipboardConfig(), ClientConfig.DEFAULT.structureMap()));
     }
 
     public EventResult onPlayerInteract(Player player, InteractionType type, InteractionHand hand) {

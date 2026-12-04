@@ -16,7 +16,7 @@ import dev.huskuraft.universal.api.nightconfig.core.Config;
 class ClientConfigSerializerTest {
 
     private static ClientConfig config(BuilderConfig builderConfig) {
-        return new ClientConfig(builderConfig, RenderConfig.DEFAULT, new PatternConfig(List.of()), new ClipboardConfig(List.of(), List.of()), ClientConfig.DEFAULT.structureMap());
+        return new ClientConfig(GeneralConfig.DEFAULT, builderConfig, RenderConfig.DEFAULT, new PatternConfig(List.of()), new ClipboardConfig(List.of(), List.of()), ClientConfig.DEFAULT.structureMap());
     }
 
     // #218: the builder settings were never written or read, so every load reset them.
@@ -36,6 +36,22 @@ class ClientConfigSerializerTest {
         var config = serializer.serialize(config(BuilderConfig.DEFAULT));
         config.remove(List.of("builder"));
         assertEquals(BuilderConfig.DEFAULT, serializer.deserialize(config).builderConfig());
+    }
+
+    @Test
+    void checkForUpdatesSurvivesSaveAndLoad() {
+        var serializer = new ClientConfigConfigSerializer();
+        var saved = config(BuilderConfig.DEFAULT).withGeneralConfig(new GeneralConfig(false));
+        assertEquals(false, serializer.deserialize(serializer.serialize(saved)).generalConfig().checkForUpdates());
+    }
+
+    // a file from before the setting checks for updates
+    @Test
+    void missingGeneralSectionChecksForUpdates() {
+        var serializer = new ClientConfigConfigSerializer();
+        var config = serializer.serialize(config(BuilderConfig.DEFAULT));
+        config.remove(List.of("general"));
+        assertEquals(true, serializer.deserialize(config).generalConfig().checkForUpdates());
     }
 
     // Presets live in effortless/transformers now.

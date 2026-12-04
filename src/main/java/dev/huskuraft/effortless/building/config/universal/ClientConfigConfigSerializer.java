@@ -8,6 +8,7 @@ import dev.huskuraft.effortless.Effortless;
 import dev.huskuraft.effortless.building.config.BuilderConfig;
 import dev.huskuraft.effortless.building.config.ClientConfig;
 import dev.huskuraft.effortless.building.config.ClipboardConfig;
+import dev.huskuraft.effortless.building.config.GeneralConfig;
 import dev.huskuraft.effortless.building.config.PatternConfig;
 import dev.huskuraft.effortless.building.config.RenderConfig;
 import dev.huskuraft.effortless.building.pattern.Transformer;
@@ -17,6 +18,9 @@ import dev.huskuraft.universal.api.nightconfig.core.Config;
 import dev.huskuraft.universal.api.nightconfig.core.ConfigSpec;
 
 public class ClientConfigConfigSerializer implements ConfigSerializer<ClientConfig> {
+
+    private static final String KEY_GENERAL = "general";
+    private static final String KEY_CHECK_FOR_UPDATES = "checkForUpdates";
 
     private static final String KEY_RENDER = "render";
     private static final String KEY_SHOW_OTHER_PLAYERS_BUILD = "showOtherPlayersBuild";
@@ -46,6 +50,7 @@ public class ClientConfigConfigSerializer implements ConfigSerializer<ClientConf
     public ConfigSpec getSpec(Config config) {
         var spec = new ConfigSpec();
 
+        spec.define(List.of(KEY_GENERAL, KEY_CHECK_FOR_UPDATES), () -> getDefault().generalConfig().checkForUpdates(), Boolean.class::isInstance);
         spec.define(List.of(KEY_RENDER, KEY_SHOW_BLOCK_PREVIEW), () -> getDefault().renderConfig().showBlockPreview(), Boolean.class::isInstance);
         spec.define(List.of(KEY_RENDER, KEY_SHOW_OTHER_PLAYERS_BUILD), () -> getDefault().renderConfig().showOtherPlayersBuild(), Boolean.class::isInstance);
 //        spec.define(List.of(KEY_RENDER, KEY_SHOW_OTHER_PLAYERS_BUILD_TOOLTIPS), () -> getDefault().renderConfig().showOtherPlayersBuildTooltips(), Boolean.class::isInstance);
@@ -65,6 +70,9 @@ public class ClientConfigConfigSerializer implements ConfigSerializer<ClientConf
         validate(config);
         // The builder settings were neither written nor read, so they reset on every load (#218).
         return new ClientConfig(
+                new GeneralConfig(
+                        config.<Boolean>get(List.of(KEY_GENERAL, KEY_CHECK_FOR_UPDATES))
+                ),
                 new BuilderConfig(
                         config.<Integer>get(List.of(KEY_BUILDER, KEY_RESERVED_TOOL_DURABILITY)),
                         config.<Boolean>get(List.of(KEY_BUILDER, KEY_PASSIVE_MODE))
@@ -89,6 +97,7 @@ public class ClientConfigConfigSerializer implements ConfigSerializer<ClientConf
     @Override
     public Config serialize(ClientConfig settings) {
         var config = CommentedConfig.inMemory();
+        config.set(List.of(KEY_GENERAL, KEY_CHECK_FOR_UPDATES), settings.generalConfig().checkForUpdates());
         config.set(List.of(KEY_RENDER, KEY_SHOW_BLOCK_PREVIEW), settings.renderConfig().showBlockPreview());
         config.set(List.of(KEY_RENDER, KEY_SHOW_OTHER_PLAYERS_BUILD), settings.renderConfig().showOtherPlayersBuild());
 //        config.set(List.of(KEY_RENDER, KEY_SHOW_OTHER_PLAYERS_BUILD_TOOLTIPS), settings.renderConfig().showOtherPlayersBuildTooltips());
