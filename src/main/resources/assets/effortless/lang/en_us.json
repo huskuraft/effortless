@@ -558,5 +558,6 @@
   "effortless.button.per_player_overrides": "Per-Player Overrides",
   "effortless.tooltip.click_to_switch_replace_strategy": "Click [%s] to Switch Replace Strategy",
   "effortless.tooltip.click_to_toggle_quick_replace": "Click [%s] to Toggle On/Off Quick Replace",
-  "effortless.option.quick_replace": "Quick Replace"
+  "effortless.option.quick_replace": "Quick Replace",
+  "effortless.update.message": "§eNewer version %s is available: §b%s§r"
 }
