@@ -2,19 +2,6 @@ plugins {
     id 'dev.huskuraft.universal' version '0.6.0'
 }
 
-import java.nio.file.Files
-
-static def extract(File file, String version) {
-    def text = Files.readString(file.toPath())
-    def split = text.split('----------\n\n')
-    for (final def log in split) {
-        if (log.startsWith("### $version")) {
-            return log.replaceFirst("### $version", '').trim()
-        }
-    }
-    throw new IllegalStateException("$version not found in changelog")
-}
-
 java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
@@ -33,15 +20,6 @@ dependencies {
 }
 
 universal {
-    changelog = extract(rootProject.file('CHANGELOG.md'), project.version as String)
-    changelogFormat = 'markdown'
-
-    modrinth {
-        token = System.getenv('MODRINTH_TOKEN')
-    }
-    curseforge {
-        token = System.getenv('CURSEFORGE_TOKEN')
-    }
     targets = [
         ['1.17.1']                  : ['fabric-api', 'quilt-api', 'forge-api'],
         ['1.18.1', '1.18']          : ['fabric-api', 'quilt-api', 'forge-api'],
