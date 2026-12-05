@@ -37,7 +37,7 @@ public final class StructureSnapshotList extends EditableEntryList<Snapshot> {
         public void onCreate() {
             this.snapshotWidget = addWidget(new StructureSnapshotWidget(getEntrance(), getX() + 1, getY() + 1, Dimens.Icon.SIZE_66, Dimens.Icon.SIZE_66, getItem()));
             this.snapshotWidget.setBackgroundColor(0x9f6c6c6c);
-            this.textWidget = addWidget(new TextWidget(getEntrance(), getX() + 6 + Dimens.Icon.SIZE_66, getY() + 4, Text.text("Structure Snapshot")));
+            this.textWidget = addWidget(new TextWidget(getEntrance(), getX() + 6 + Dimens.Icon.SIZE_66, getY() + 4, Text.translate("effortless.clipboard.snapshot.title")));
             this.uuidTextWidget = addWidget(new TextWidget(getEntrance(), getX() + 6 + Dimens.Icon.SIZE_66, getY() + 4 + 11, Text.text(UUID.randomUUID().toString()).withStyle(ChatFormatting.GRAY)));
 
             int xOffset = 0;
