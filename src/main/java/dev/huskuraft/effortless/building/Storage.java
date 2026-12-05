@@ -280,7 +280,7 @@ public interface Storage {
                 return Optional.empty();
             }
 
-            /** The first stack of the same item carrying the same data, in inventory order. */
+            // same item and data, in inventory order
             @Override
             public Optional<ItemStack> searchTag(ItemStack template) {
                 for (var itemStack : itemStacks) {
@@ -354,7 +354,6 @@ public interface Storage {
                 return result;
             }
 
-            /** Takes from stacks carrying the template's data only, in the order searchTag finds them. */
             @Override
             public int consume(ItemStack template, int count) {
                 if (infinite) {
@@ -392,10 +391,9 @@ public interface Storage {
 
     int getCount(Item item);
 
-    /** How many stacks of the template's item carry exactly its data. */
+    // stacks carrying exactly the template's data
     int getCount(ItemStack template);
 
-    /** Uses up {@code count} from stacks matching the template's item and data; returns how many. */
     int consume(ItemStack template, int count);
 
 //    default boolean contains(Item item) {

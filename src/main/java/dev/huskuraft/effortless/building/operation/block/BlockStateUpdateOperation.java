@@ -21,7 +21,7 @@ import dev.huskuraft.effortless.building.session.Session;
 
 public class BlockStateUpdateOperation extends BlockOperation {
 
-    /** What a randomizer or the hand picked, data included; null places any stack of the item. */
+    // null places any stack of the item
     private final ItemTemplate template;
 
     public BlockStateUpdateOperation(
@@ -54,12 +54,7 @@ public class BlockStateUpdateOperation extends BlockOperation {
         return template;
     }
 
-    /**
-     * The stack to place. A template with data needs a stack carrying exactly that data, so the
-     * picked filled box is the one placed and used up. Otherwise any stack of the item does, one
-     * carrying no data first, so a plain pick does not empty someone's filled box into the world.
-     * Data this game cannot read (saved by a newer Minecraft) finds nothing, never the plain item.
-     */
+    // a template with data needs exactly that data; otherwise a stack without data first
     private ItemStack findItemStack() {
         if (template != null && template.hasData()) {
             var wanted = template.loadStack(getWorld());
@@ -248,8 +243,7 @@ public class BlockStateUpdateOperation extends BlockOperation {
                     if (placed /*&& getWorld().getBlockState(getBlockPosition()).getBlock() == */) {
                         // FIXME: 19/5/24
 //                blockItem.updateBlockStateFromTag(getWorld(), getBlockPosition(), getNewBlockState()(), itemStack);
-                        // What the item carries goes into the block, as in vanilla (#210); without it a
-                        // filled shulker box or a package was placed empty and its contents were lost.
+                        // what the item carries goes into the block, as in vanilla (#210)
                         blockItem.applyItemData(getWorld(), getPlayer(), getBlockPosition(), itemStack);
                         blockItem.getBlock().place(getWorld(), getPlayer(), getBlockPosition(), getBlockState(), itemStack);
                     }

@@ -517,22 +517,12 @@ public record ItemRandomizer(UUID id, Text name, Order order, Target target, Sou
         return this;
     }
 
-    /**
-     * Whether this game can use the randomizer: one entry it cannot read (saved by a newer Minecraft,
-     * or its mod is gone) makes the whole randomizer unsupported, since drawing from the rest would
-     * change what the preset places. Sources other than a customized list take what the inventory
-     * holds now, which this game always reads.
-     */
+    // one unreadable entry makes the whole randomizer unsupported
     public boolean isSupported(World world) {
         return getSource() != Source.CUSTOMIZE || getChances().stream().allMatch(chance -> chance.content().isSupported(world));
     }
 
-    /**
-     * The randomizer a build in this world uses: without chances when it is unsupported, so the build
-     * skips it like a disabled one, never placing an unreadable entry as the plain item; otherwise
-     * with data an older Minecraft saved upgraded once here. Only the build's copy changes; the
-     * preset in the config keeps every entry as saved.
-     */
+    // no chances when unsupported, so the build skips it; only the build's copy changes
     private ItemRandomizer forBuild(World world) {
         var chances = new ArrayList<Chance<ItemTemplate>>();
         var changed = false;

@@ -22,12 +22,7 @@ import dev.huskuraft.universal.api.tag.InputStreamTagReader;
 import dev.huskuraft.universal.api.tag.OutputStreamTagWriter;
 import dev.huskuraft.universal.api.text.Text;
 
-/**
- * The effortless tests' {@link ContentFactory}: statistics, which block placement records
- * ({@code StatTypes.ITEM_USED}), and plain texts, which classes like {@code ItemRandomizer} build in
- * static fields. Its package carries no loader marker, so {@code PlatformLoader} takes it as a
- * vanilla implementation.
- */
+// statistics and plain texts; no loader marker in its package, so PlatformLoader takes it as vanilla
 @AutoService(ContentFactory.class)
 public final class TestContentFactory implements ContentFactory {
 
@@ -68,10 +63,7 @@ public final class TestContentFactory implements ContentFactory {
         return text(text);
     }
 
-    /**
-     * A text that only knows its contents (a translation key stays the key), enough for the names
-     * effortless's classes build in static fields. Styling or appending gives it back unchanged.
-     */
+    // only knows its contents; styling or appending gives it back unchanged
     private static Text text(String contents) {
         return (Text) Proxy.newProxyInstance(Text.class.getClassLoader(), new Class<?>[]{Text.class}, (proxy, method, args) -> {
             if (method.getReturnType() == Text.class) {
@@ -96,7 +88,7 @@ public final class TestContentFactory implements ContentFactory {
         throw unsupported();
     }
 
-    /** {@code ItemStack.empty()}: Storage remembers it for an item that ran out. */
+    // Storage remembers it for an item that ran out
     @Override
     public ItemStack newItemStack() {
         return (ItemStack) Proxy.newProxyInstance(ItemStack.class.getClassLoader(), new Class<?>[]{ItemStack.class}, (proxy, method, args) -> switch (method.getName()) {

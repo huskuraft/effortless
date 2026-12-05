@@ -24,7 +24,6 @@ public class RefactorContext {
         return new RefactorContext(item == null ? null : ItemTemplate.of(item));
     }
 
-    /** What to place, data included; the placement looks for a stack matching it. */
     public ItemTemplate template() {
         return template;
     }

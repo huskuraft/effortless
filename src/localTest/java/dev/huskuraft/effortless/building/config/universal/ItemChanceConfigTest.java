@@ -8,14 +8,14 @@ import dev.huskuraft.effortless.building.config.universal.TransformerConfigSeria
 
 class ItemChanceConfigTest {
 
-    /** Entries written before items could carry data, and plain picks, have none. */
+    // entries from before items carried data
     @Test
     void emptyDataIsNoData() {
         assertNull(ItemChanceConfigSerializer.decodeData(""));
         assertNull(ItemChanceConfigSerializer.decodeData(null));
     }
 
-    /** A hand-edited or damaged value places the plain item instead of failing to load the config. */
+    // a damaged value places the plain item instead of failing the config
     @Test
     void damagedDataIsNoData() {
         assertNull(ItemChanceConfigSerializer.decodeData("not base64!"));

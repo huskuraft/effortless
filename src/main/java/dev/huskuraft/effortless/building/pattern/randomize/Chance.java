@@ -10,7 +10,7 @@ public interface Chance<T> {
     int MIN_ITEM_COUNT = 0;
     int MAX_ITEM_COUNT = Byte.MAX_VALUE;
 
-    /** The item, any data: what a preset or the creative list picks. */
+    // any data: what a preset or the creative list picks
     static Chance<ItemTemplate> item(Item item, int chance) {
         return of(ItemTemplate.of(item), chance);
     }

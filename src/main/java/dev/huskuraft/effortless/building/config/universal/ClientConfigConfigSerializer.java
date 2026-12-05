@@ -1,13 +1,16 @@
 package dev.huskuraft.effortless.building.config.universal;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import dev.huskuraft.effortless.Effortless;
 import dev.huskuraft.effortless.building.config.BuilderConfig;
 import dev.huskuraft.effortless.building.config.ClientConfig;
 import dev.huskuraft.effortless.building.config.ClipboardConfig;
 import dev.huskuraft.effortless.building.config.PatternConfig;
 import dev.huskuraft.effortless.building.config.RenderConfig;
+import dev.huskuraft.effortless.building.pattern.Transformer;
 import dev.huskuraft.universal.api.config.ConfigSerializer;
 import dev.huskuraft.universal.api.nightconfig.core.CommentedConfig;
 import dev.huskuraft.universal.api.nightconfig.core.Config;
@@ -31,7 +34,7 @@ public class ClientConfigConfigSerializer implements ConfigSerializer<ClientConf
     private static final String KEY_PASSIVE_MODE = "passiveMode";
 
 
-    /** Out-of-range values are clamped, not reset to their defaults (#258). */
+    // Out-of-range values are clamped, not reset to their defaults (#258).
     @Override
     public void validate(Config config) {
         ConfigRanges.clamp(config, List.of(KEY_RENDER, KEY_MAX_RENDER_VOLUME), RenderConfig.MAX_RENDER_VOLUME_MIN, RenderConfig.MAX_RENDER_VOLUME_MAX);
@@ -48,7 +51,6 @@ public class ClientConfigConfigSerializer implements ConfigSerializer<ClientConf
 //        spec.define(List.of(KEY_RENDER, KEY_SHOW_OTHER_PLAYERS_BUILD_TOOLTIPS), () -> getDefault().renderConfig().showOtherPlayersBuildTooltips(), Boolean.class::isInstance);
         spec.defineInRange(List.of(KEY_RENDER, KEY_MAX_RENDER_VOLUME), getDefault().renderConfig().maxRenderVolume(), RenderConfig.MAX_RENDER_VOLUME_MIN, RenderConfig.MAX_RENDER_VOLUME_MAX);
 //        spec.defineInRange(List.of(KEY_RENDER, KEY_MAX_RENDER_DISTANCE), () -> getDefault().renderConfig().maxRenderDistance(), RenderConfig.MIN_MAX_RENDER_DISTANCE, RenderConfig.MAX_MAX_RENDER_DISTANCE);
-        spec.defineList(List.of(KEY_PATTERN, KEY_TRANSFORMER_PRESETS), () -> getDefault().patternConfig().itemRandomizers().stream().map(TransformerConfigSerializer.INSTANCE::serialize).toList(), Config.class::isInstance);
         spec.defineList(List.of(KEY_CLIPBOARD, KEY_COLLECTIONS), () -> getDefault().clipboardConfig().collections().stream().map(SnapshotConfigSerializer.INSTANCE::serialize).toList(), Config.class::isInstance);
         spec.defineInRange(List.of(KEY_BUILDER, KEY_RESERVED_TOOL_DURABILITY), getDefault().builderConfig().reservedToolDurability(), BuilderConfig.RESERVED_TOOL_DURABILITY_RANGE.min(), BuilderConfig.RESERVED_TOOL_DURABILITY_RANGE.max());
         spec.define(List.of(KEY_BUILDER, KEY_PASSIVE_MODE), () -> getDefault().builderConfig().passiveMode(), Boolean.class::isInstance);
@@ -58,6 +60,8 @@ public class ClientConfigConfigSerializer implements ConfigSerializer<ClientConf
 
     @Override
     public ClientConfig deserialize(Config config) {
+        // read before validate drops them, so EffortlessTransformerStorage can move them to files
+        var legacyPresets = readLegacyPresets(config);
         validate(config);
         // The builder settings were neither written nor read, so they reset on every load (#218).
         return new ClientConfig(
@@ -73,9 +77,7 @@ public class ClientConfigConfigSerializer implements ConfigSerializer<ClientConf
                         config.get(List.of(KEY_RENDER, KEY_MAX_RENDER_VOLUME)),
                         128
                 ),
-                new PatternConfig(
-                        config.<List<Config>>get(List.of(KEY_PATTERN, KEY_TRANSFORMER_PRESETS)).stream().map(TransformerConfigSerializer.INSTANCE::deserialize).toList()
-                ),
+                new PatternConfig(legacyPresets),
                 new ClipboardConfig(
                         config.<List<Config>>get(List.of(KEY_CLIPBOARD, KEY_COLLECTIONS)).stream().map(SnapshotConfigSerializer.INSTANCE::deserialize).toList(),
                         List.of()
@@ -91,12 +93,27 @@ public class ClientConfigConfigSerializer implements ConfigSerializer<ClientConf
         config.set(List.of(KEY_RENDER, KEY_SHOW_OTHER_PLAYERS_BUILD), settings.renderConfig().showOtherPlayersBuild());
 //        config.set(List.of(KEY_RENDER, KEY_SHOW_OTHER_PLAYERS_BUILD_TOOLTIPS), settings.renderConfig().showOtherPlayersBuildTooltips());
         config.set(List.of(KEY_RENDER, KEY_MAX_RENDER_VOLUME), settings.renderConfig().maxRenderVolume());
-        config.set(List.of(KEY_PATTERN, KEY_TRANSFORMER_PRESETS), settings.patternConfig().itemRandomizers().stream().map(TransformerConfigSerializer.INSTANCE::serialize).filter(Objects::nonNull).toList());
         config.set(List.of(KEY_CLIPBOARD, KEY_COLLECTIONS), settings.clipboardConfig().collections().stream().map(SnapshotConfigSerializer.INSTANCE::serialize).filter(Objects::nonNull).toList());
         config.set(List.of(KEY_BUILDER, KEY_RESERVED_TOOL_DURABILITY), settings.builderConfig().reservedToolDurability());
         config.set(List.of(KEY_BUILDER, KEY_PASSIVE_MODE), settings.builderConfig().passiveMode());
         validate(config);
         return config;
+    }
+
+    private static List<Transformer> readLegacyPresets(Config config) {
+        var presets = config.get(List.of(KEY_PATTERN, KEY_TRANSFORMER_PRESETS));
+        if (!(presets instanceof List<?> list)) {
+            return List.of();
+        }
+        var transformers = new ArrayList<Transformer>();
+        for (var preset : list) {
+            try {
+                transformers.add(TransformerConfigSerializer.INSTANCE.deserialize((Config) preset));
+            } catch (Exception e) {
+                Effortless.LOGGER.warn("Cannot read a transformer preset from the client config, skipping it", e);
+            }
+        }
+        return transformers;
     }
 
     @Override

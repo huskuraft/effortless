@@ -32,11 +32,7 @@ import dev.huskuraft.universal.api.plugin.openpac.OpenPacChunkClaimsManager;
 import dev.huskuraft.universal.api.plugin.openpac.OpenPacClientPlugin;
 import dev.huskuraft.universal.api.plugin.openpac.OpenPacPlugin;
 
-/**
- * The claim interceptors are where an FTB Chunks or Open PAC claim turns into "may this player build
- * here", through the plugin API. The bridges behind that API are checked against the real mods by
- * checkPluginApis; this covers the decision and the wiring on top.
- */
+// the bridges are checked by checkPluginApis; this covers the decisions on top
 class ClaimInterceptorTest {
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-000000000001");
@@ -54,8 +50,6 @@ class ClaimInterceptorTest {
         return Fakes.of(Player.class, Map.of("getId", id));
     }
 
-    // --- FTB Chunks: members of the claiming team may build ------------------------------------
-
     private record FtbClaim(Set<UUID> team) implements FtbClaimedChunk {
 
         @Override
@@ -69,7 +63,6 @@ class ClaimInterceptorTest {
         }
     }
 
-    /** Claims CLAIMED for OWNER's team and records every lookup. */
     private static final class FtbClaims implements FtbChunkClaimsManager {
 
         final List<Object[]> lookups = new ArrayList<>();
@@ -108,9 +101,7 @@ class ClaimInterceptorTest {
         assertEquals(CLAIMED, claims.lookups.get(0)[1]);
     }
 
-    // --- Open PAC: the mod's own protection decides ------------------------------------------
-
-    /** Protects CLAIMED from everyone but OWNER and TEAMMATE, as a claim with a party would, and records every question. */
+    // protects CLAIMED from everyone but OWNER and TEAMMATE, as a claim with a party would
     private static final class OpenPacProtection implements OpenPacInterceptor.Protection {
 
         final List<Object[]> questions = new ArrayList<>();
@@ -147,8 +138,6 @@ class ClaimInterceptorTest {
         assertEquals(CLAIMED, protection.questions.get(0)[2]);
     }
 
-    // --- without the mod, nothing is blocked ----------------------------------------------------
-
     @Test
     void missingIntegrationsBlockNothing() {
         for (var interceptor : List.<BuildInterceptor>of(new FtbChunksInterceptor((FtbChunkClaimsManager) null), new OpenPacInterceptor((OpenPacInterceptor.Protection) null))) {
@@ -157,10 +146,7 @@ class ClaimInterceptorTest {
         }
     }
 
-    /**
-     * With no bridge on the classpath (this test's: only the plugin API is on it), the real
-     * findPlugin finds nothing and both interceptors switch off, on either side.
-     */
+    // no bridge on this test's classpath, so findPlugin finds nothing
     @Test
     void entranceWithoutBridgesDisablesBoth() {
         for (var entrance : List.of(Fakes.of(Entrance.class, Map.of()), Fakes.of(ClientEntrance.class, Map.of()))) {
@@ -169,9 +155,6 @@ class ClaimInterceptorTest {
         }
     }
 
-    // --- which plugin each side asks ------------------------------------------------------------
-
-    /** An Open PAC server plugin protecting nothing, and recording the server each question names. */
     private static final class OpenPacServerPlugin implements OpenPacPlugin {
 
         final List<Server> servers = new ArrayList<>();
@@ -197,10 +180,7 @@ class ClaimInterceptorTest {
         }
     }
 
-    /**
-     * #226: a server claim whose protection is turned off belongs to nobody who builds there, yet
-     * Open PAC allows building, so the server must follow Open PAC rather than the claim's owner.
-     */
+    // #226: a server claim with protection off allows building, whoever owns it
     @Test
     void serverFollowsOpenPacsDecisionForTheRunningServer() {
         var server = Fakes.of(Server.class, Map.of());
@@ -211,7 +191,7 @@ class ClaimInterceptorTest {
         assertEquals(List.of(server), plugin.servers);
     }
 
-    /** The client cannot see what Open PAC allows, so it never refuses; the server checks again. */
+    // the client cannot see what Open PAC allows; the server checks again
     @Test
     void clientLeavesOpenPacToTheServer() {
         var plugin = new OpenPacClientPlugin() {
@@ -255,7 +235,6 @@ class ClaimInterceptorTest {
         assertSame(claims, new FtbChunksInterceptor(entrance(Entrance.class, Map.of(FtbChunksPlugin.class, plugin))).getChunkClaimsManager());
     }
 
-    /** An entrance whose findPlugin answers from {@code plugins}, plus any extra method answers. */
     private static <T extends Entrance> T entrance(Class<T> type, Map<Class<?>, Plugin> plugins, Object... answers) {
         var map = new java.util.HashMap<String, Object>();
         for (var i = 0; i < answers.length; i += 2) {

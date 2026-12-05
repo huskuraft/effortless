@@ -21,7 +21,7 @@ import dev.huskuraft.universal.api.core.ItemStack;
 
 class OperationResultStackTest {
 
-    /** A world reduced to a log of applied steps: "+a" adds a, "-a" takes it back. */
+    // "+a" adds a, "-a" takes it back
     private final List<String> world = new ArrayList<>();
 
     private record Step(List<String> world, String name, boolean forward) implements Operation {
@@ -123,7 +123,7 @@ class OperationResultStackTest {
         assertEquals(1, stack.undoSize());
     }
 
-    /** Callers check undoSize/redoSize first; an empty stack throws rather than doing nothing. */
+    // callers check undoSize/redoSize first
     @Test
     void emptyStacksThrow() {
         var stack = new OperationResultStack();

@@ -14,12 +14,7 @@ public final class ConfigRanges {
     private ConfigRanges() {
     }
 
-    /**
-     * night-config replaces a number outside a {@code defineInRange} range with the default rather
-     * than clamping it, so asking for a limit above the maximum silently gave back 10,000 (#258).
-     * Call this before validating: it clamps the value to the range and logs that it did. It also
-     * turns a Long, TOML's type for numbers past int, into the Integer the range expects.
-     */
+    // night-config resets an out-of-range number to the default instead of clamping it (#258)
     public static void clamp(Config config, List<String> path, int min, int max) {
         if (!(config.get(path) instanceof Number number)) {
             return;

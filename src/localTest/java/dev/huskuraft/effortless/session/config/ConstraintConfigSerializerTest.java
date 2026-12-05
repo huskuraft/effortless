@@ -16,7 +16,7 @@ class ConstraintConfigSerializerTest {
         return GlobalConstraintConfigSerializer.INSTANCE.deserialize(config);
     }
 
-    /** #258: asking for more than the maximum used to give back the default, 10,000. */
+    // #258: more than the maximum used to give back the default, 10,000
     @Test
     void limitAboveTheMaximumIsClampedNotReset() {
         assertEquals(ConstraintConfig.MAX_BLOCK_PLACE_VOLUME_RANGE_END, loadGlobal("maxBlockPlaceVolume", 1_000_000_000).maxBlockPlaceVolume());
@@ -24,7 +24,7 @@ class ConstraintConfigSerializerTest {
         assertEquals(ConstraintConfig.MAX_REACH_DISTANCE_RANGE_END, loadGlobal("maxReachDistance", 99_999).maxReachDistance());
     }
 
-    /** TOML hands numbers past int over as a Long. */
+    // TOML hands numbers past int over as a Long
     @Test
     void longValuesAreClamped() {
         assertEquals(ConstraintConfig.MAX_BLOCK_PLACE_VOLUME_RANGE_END, loadGlobal("maxBlockPlaceVolume", 5_000_000_000L).maxBlockPlaceVolume());

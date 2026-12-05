@@ -386,7 +386,7 @@ public class TransformerConfigSerializer implements ConfigSerializer<Transformer
 
         private static final String KEY_CONTENT = "content";
         private static final String KEY_CHANCE = "chance";
-        /** The picked stack's data as Base64 of compressed NBT; empty for a plain item. */
+        // Base64 of compressed NBT; empty for a plain item
         private static final String KEY_DATA = "data";
         public static ItemChanceConfigSerializer INSTANCE = new ItemChanceConfigSerializer();
 
@@ -436,7 +436,7 @@ public class TransformerConfigSerializer implements ConfigSerializer<Transformer
             return Base64.getEncoder().encodeToString(output.toByteArray());
         }
 
-        /** Null for none; a damaged value also gives null, so the entry places the plain item. */
+        // null for none or a damaged value, so the entry places the plain item
         static RecordTag decodeData(String data) {
             if (data == null || data.isEmpty()) {
                 return null;

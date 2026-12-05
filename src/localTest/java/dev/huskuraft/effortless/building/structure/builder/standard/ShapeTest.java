@@ -137,7 +137,7 @@ class ShapeTest {
         }
     }
 
-    /** The radius thickens the line into a tube and hollow empties it; both used to be ignored. */
+    // radius and hollow used to be ignored
     @Test
     void diagonalLineHonoursRadiusAndHollow() {
         var line = set(DiagonalLine.collectDiagonalLine(at(0, 0, 0), at(8, 0, 0), 0, false));

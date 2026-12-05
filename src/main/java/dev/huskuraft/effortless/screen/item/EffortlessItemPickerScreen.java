@@ -25,7 +25,6 @@ public class EffortlessItemPickerScreen extends AbstractPanelScreen {
 
     private final Predicate<Item> filter;
     protected final Consumer<ItemStack> consumer;
-    /** Whether the player may pick a stack from their inventory, data included, besides an item. */
     private final boolean inventoryEnabled;
     private boolean showingInventory;
     protected TextWidget titleTextWidget;
@@ -35,7 +34,7 @@ public class EffortlessItemPickerScreen extends AbstractPanelScreen {
     protected Button cancelButton;
     protected Button sourceButton;
 
-    /** Picks an item (the creative list only): for rules that go by item, such as the whitelist. */
+    // the creative list only: for rules that go by item, such as the whitelist
     public EffortlessItemPickerScreen(Entrance entrance, Predicate<Item> filter, Consumer<Item> consumer) {
         this(entrance, filter, itemStack -> consumer.accept(itemStack.getItem()), false);
     }
@@ -47,10 +46,7 @@ public class EffortlessItemPickerScreen extends AbstractPanelScreen {
         this.inventoryEnabled = inventoryEnabled;
     }
 
-    /**
-     * Picks a stack: from the creative list as a plain item, or from the player's inventory as it is,
-     * data included (a filled shulker box, a named block), so a build can place exactly that.
-     */
+    // from the inventory a stack keeps its data, from the creative list it is the plain item
     public static EffortlessItemPickerScreen withInventory(Entrance entrance, Predicate<Item> filter, Consumer<ItemStack> consumer) {
         return new EffortlessItemPickerScreen(entrance, filter, consumer, true);
     }
@@ -98,12 +94,11 @@ public class EffortlessItemPickerScreen extends AbstractPanelScreen {
         }
     }
 
-    /** Names the list the button switches to. */
     private Text sourceButtonText() {
         return Text.translate(showingInventory ? "effortless.item.picker.all_items" : "effortless.item.picker.inventory");
     }
 
-    /** The inventory's stacks, one of each item with the same data, matching the search by name. */
+    // one of each item with the same data
     private List<ItemStack> inventoryStacks(String query) {
         var player = getEntrance().getClient().getPlayer();
         var stacks = new ArrayList<ItemStack>();

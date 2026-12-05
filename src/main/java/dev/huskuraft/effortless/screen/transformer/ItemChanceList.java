@@ -38,20 +38,16 @@ public final class ItemChanceList extends EditableEntryList<Chance<ItemTemplate>
             super(entrance, itemChanceList, chance);
         }
 
-        /** One of the entry, data included, so the slot and tooltip show a box's contents. */
+        // data included, so the slot and tooltip show a box's contents
         static ItemStack displayStack(Player player, ItemTemplate template) {
             return player == null ? template.item().getDefaultStack() : template.toStack(player.getWorld());
         }
 
-        /** Whether builds here can use the entry; outside a world nothing can be checked. */
+        // outside a world nothing can be checked
         static boolean isSupported(Player player, ItemTemplate template) {
             return player == null || template.isSupported(player.getWorld());
         }
 
-        /**
-         * Why an entry is unsupported (saved by a newer Minecraft, or its data no longer reads), and
-         * that it makes the whole randomizer unsupported.
-         */
         static List<Text> getUnsupportedTooltip(Player player, ItemTemplate template) {
             var reason = template.isFromNewerVersion(player.getWorld())
                     ? Text.translate("effortless.transformer.randomizer.unsupported.newer_version")
