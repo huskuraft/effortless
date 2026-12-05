@@ -34,8 +34,9 @@ public abstract class AbstractWheelScreen<S, B> extends AbstractScreen {
     private static final int WATERMARK_TEXT_COLOR = 0x8d7f7f7f;
     private static final int DEFAULT_RADIAL_SLOTS = 12;
     private static final ColorState RADIAL_SLOT_COLOR_STATE = new ColorState(new Color(0f, 0f, 0f, 0.42f), new Color(0f, 0f, 0f, 0.42f), new Color(0.24f, 0.24f, 0.24f, 0.50f), new Color(0.36f, 0.36f, 0.36f, 0.64f), new Color(0.42f, 0.42f, 0.42f, 0.64f));
+    private static final Color RADIAL_SLOT_CATEGORY_COLOR = new Color(0.78f, 0.78f, 0.78f, 0.22f);
     private static final ColorState RADIAL_BUTTON_COLOR_STATE = RADIAL_SLOT_COLOR_STATE;
-    private static final int WHITE_TEXT_COLOR = 0xFFFFFF;
+    private static final int WHITE_TEXT_COLOR = 0xFFFFFFFF;
     private static final double RING_INNER_EDGE = 32;
     private static final double RING_OUTER_EDGE = 67;
     private static final double CATEGORY_LINE_OUTER_EDGE = 36;
@@ -295,6 +296,7 @@ public abstract class AbstractWheelScreen<S, B> extends AbstractScreen {
         renderRadialButtonSets(renderer, mouseX, mouseY, leftButtons, AxisDirection.NEGATIVE);
         renderRadialButtonSets(renderer, mouseX, mouseY, rightButtons, AxisDirection.POSITIVE);
         renderRadialSlots(renderer, mouseX, mouseY, radialSlots);
+        renderer.setRsShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         renderer.popPose();
     }
 
@@ -399,18 +401,22 @@ public abstract class AbstractWheelScreen<S, B> extends AbstractScreen {
 
         var innerGap = MathUtils.PI * 0.007; // gap between buttons in radians at inner edge
         var outerGap = innerGap * ringInnerEdge / ringOuterEdge; // gap between buttons in radians at outer edge
+        // the category line is a strip cut out of the slice, so its outer corners are taken on the
+        // slice edges rather than on their own radial lines, or its gaps end up wider than the ones
+        // of the slice it sits on
+        var categoryFactor = (categoryOuterEdge - ringInnerEdge) / (ringOuterEdge - ringInnerEdge);
         var rad = 2.0 * MathUtils.PI / MathUtils.max(MIN_RADIAL_SIZE, slots.size());
 
         for (int i = 0; i < slots.size(); i++) {
 
             var slot = slots.get(i);
-            var lRad = (i - 0.5) * rad - MathUtils.PI / 2.0;
-            var rRad = (i + 0.5) * rad - MathUtils.PI / 2.0;
+            var mRad = i * rad - MathUtils.PI / 2.0;
+            var lRad = mRad - rad / 2.0;
+            var rRad = mRad + rad / 2.0;
 
-            var x1 = MathUtils.cos(lRad);
-            var x2 = MathUtils.cos(rRad);
-            var y1 = MathUtils.sin(lRad);
-            var y2 = MathUtils.sin(rRad);
+            // direction of the slice center, used to place its icon and label
+            var mx = MathUtils.cos(mRad);
+            var my = MathUtils.sin(mRad);
 
             var x1m1 = MathUtils.cos(lRad + innerGap) * ringInnerEdge;
             var x2m1 = MathUtils.cos(rRad - innerGap) * ringInnerEdge;
@@ -433,17 +439,15 @@ public abstract class AbstractWheelScreen<S, B> extends AbstractScreen {
 
             if (isHovered) {
                 hoveredSlot = slot;
-                var x = (x1 + x2) * 0.5;
-                var y = (y1 + y2) * 0.5;
 
-                int textX = (int) (x * TEXT_DISTANCE);
-                int textY = (int) (y * TEXT_DISTANCE) - getTypeface().getLineHeight() / 2;
+                int textX = (int) MathUtils.round(mx * TEXT_DISTANCE);
+                int textY = (int) MathUtils.round(my * TEXT_DISTANCE) - getTypeface().getLineHeight() / 2;
 
                 var text = slot.getDisplayName();
 
-                if (x <= -0.2) {
+                if (mx <= -0.2) {
                     textX -= getTypeface().measureWidth(text);
-                } else if (-0.2 <= x && x <= 0.2) {
+                } else if (-0.2 <= mx && mx <= 0.2) {
                     textX -= getTypeface().measureWidth(text) / 2;
                 }
                 // FIXME: 27/9/23
@@ -451,22 +455,23 @@ public abstract class AbstractWheelScreen<S, B> extends AbstractScreen {
             }
 
             // background tint
-            renderer.renderQuad((int) (middleX + x1m1), (int) (middleY + y1m1), (int) (middleX + x2m1), (int) (middleY + y2m1), (int) (middleX + x2m2), (int) (middleY + y2m2), (int) (middleX + x1m2), (int) (middleY + y1m2), 100, color.getRGB());
+            renderer.renderQuad(middleX + x1m1, middleY + y1m1, middleX + x2m1, middleY + y2m1, middleX + x2m2, middleY + y2m2, middleX + x1m2, middleY + y1m2, 100, color.getRGB());
 
             // category line
-            color = slot.getTintColor();
+            color = RADIAL_SLOT_CATEGORY_COLOR;
 
-            var x1m3 = MathUtils.cos(lRad + innerGap) * categoryOuterEdge;
-            var x2m3 = MathUtils.cos(rRad - innerGap) * categoryOuterEdge;
-            var y1m3 = MathUtils.sin(lRad + innerGap) * categoryOuterEdge;
-            var y2m3 = MathUtils.sin(rRad - innerGap) * categoryOuterEdge;
+            var x1m3 = MathUtils.lerp(categoryFactor, x1m1, x1m2);
+            var x2m3 = MathUtils.lerp(categoryFactor, x2m1, x2m2);
+            var y1m3 = MathUtils.lerp(categoryFactor, y1m1, y1m2);
+            var y2m3 = MathUtils.lerp(categoryFactor, y2m1, y2m2);
 
-            renderer.renderQuad((int) (middleX + x1m1), (int) (middleY + y1m1), (int) (middleX + x2m1), (int) (middleY + y2m1), (int) (middleX + x2m3), (int) (middleY + y2m3), (int) (middleX + x1m3), (int) (middleY + y1m3), 200, color.getRGB());
+            renderer.renderQuad(middleX + x1m1, middleY + y1m1, middleX + x2m1, middleY + y2m1, middleX + x2m3, middleY + y2m3, middleX + x1m3, middleY + y1m3, 200, color.getRGB());
 
             // icon
             if (slot.getIcon() != null) {
-                var iconX = (x1 + x2) * 0.5 * (ringOuterEdge * 0.55 + 0.45 * ringInnerEdge);
-                var iconY = (y1 + y2) * 0.5 * (ringOuterEdge * 0.55 + 0.45 * ringInnerEdge);
+                var iconEdge = (ringInnerEdge + ringOuterEdge) / 2.0;
+                var iconX = mx * iconEdge;
+                var iconY = my * iconEdge;
 
                 renderer.pushPose();
                 renderer.translate(0, 0, 300);
@@ -644,4 +649,3 @@ public abstract class AbstractWheelScreen<S, B> extends AbstractScreen {
     }
 
 }
-

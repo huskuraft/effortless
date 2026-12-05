@@ -24,6 +24,7 @@ import dev.huskuraft.universal.api.renderer.Shaders;
 import dev.huskuraft.universal.api.text.ChatFormatting;
 import dev.huskuraft.universal.api.text.Text;
 import dev.huskuraft.effortless.building.clipboard.SnapshotTransform;
+import dev.huskuraft.effortless.renderer.message.BuildMessageRenderer;
 import dev.huskuraft.effortless.renderer.opertaion.OperationsRenderer;
 import dev.huskuraft.effortless.renderer.outliner.OutlineRenderer;
 import dev.huskuraft.effortless.renderer.pattern.PatternRenderer;
@@ -40,6 +41,7 @@ public final class EffortlessClientManager implements ClientManager {
 
     private final EffortlessClient entrance;
     private final TooltipRenderer tooltipRenderer;
+    private final BuildMessageRenderer buildMessageRenderer;
 
     private final OperationsRenderer operationsRenderer;
     private final OutlineRenderer outlineRenderer;
@@ -52,6 +54,7 @@ public final class EffortlessClientManager implements ClientManager {
     public EffortlessClientManager(EffortlessClient entrance) {
         this.entrance = entrance;
         this.tooltipRenderer = new TooltipRenderer(entrance);
+        this.buildMessageRenderer = new BuildMessageRenderer(entrance);
 
         this.operationsRenderer = new OperationsRenderer(entrance);
         this.outlineRenderer = new OutlineRenderer();
@@ -120,6 +123,10 @@ public final class EffortlessClientManager implements ClientManager {
         } else {
             getRunningClient().setPanel(screenStack.pop());
         }
+    }
+
+    public BuildMessageRenderer getBuildMessageRenderer() {
+        return buildMessageRenderer;
     }
 
     public TooltipRenderer getTooltipRenderer() {
@@ -353,6 +360,7 @@ public final class EffortlessClientManager implements ClientManager {
                 tickCooldown();
 
                 tooltipRenderer.tick();
+                buildMessageRenderer.tick();
 
                 operationsRenderer.tick();
                 outlineRenderer.tick();
@@ -369,12 +377,14 @@ public final class EffortlessClientManager implements ClientManager {
         }
 
         getTooltipRenderer().renderGuiOverlay(renderer, deltaTick);
+        getBuildMessageRenderer().renderGuiOverlay(renderer, deltaTick);
     }
 
     public void onRenderEnd(Renderer renderer, float deltaTick) {
         patternRenderer.render(renderer, deltaTick);
         outlineRenderer.render(renderer, deltaTick);
         operationsRenderer.render(renderer, deltaTick);
+        outlineRenderer.renderOverlay(renderer, deltaTick);
     }
 
     public void onRegisterShader(RegisterShader.ShadersSink sink) {
