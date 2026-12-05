@@ -3,6 +3,7 @@ package dev.huskuraft.effortless.building.config.universal;
 import java.util.List;
 import java.util.Objects;
 
+import dev.huskuraft.effortless.building.config.BuilderConfig;
 import dev.huskuraft.effortless.building.config.ClientConfig;
 import dev.huskuraft.effortless.building.config.ClipboardConfig;
 import dev.huskuraft.effortless.building.config.PatternConfig;
@@ -27,7 +28,16 @@ public class ClientConfigConfigSerializer implements ConfigSerializer<ClientConf
     private static final String KEY_COLLECTIONS = "collections";
 
     private static final String KEY_RESERVED_TOOL_DURABILITY = "reservedToolDurability";
+    private static final String KEY_PASSIVE_MODE = "passiveMode";
 
+
+    /** Out-of-range values are clamped, not reset to their defaults (#258). */
+    @Override
+    public void validate(Config config) {
+        ConfigRanges.clamp(config, List.of(KEY_RENDER, KEY_MAX_RENDER_VOLUME), RenderConfig.MAX_RENDER_VOLUME_MIN, RenderConfig.MAX_RENDER_VOLUME_MAX);
+        ConfigRanges.clamp(config, List.of(KEY_BUILDER, KEY_RESERVED_TOOL_DURABILITY), BuilderConfig.RESERVED_TOOL_DURABILITY_RANGE.min(), BuilderConfig.RESERVED_TOOL_DURABILITY_RANGE.max());
+        ConfigSerializer.super.validate(config);
+    }
 
     @Override
     public ConfigSpec getSpec(Config config) {
@@ -40,8 +50,8 @@ public class ClientConfigConfigSerializer implements ConfigSerializer<ClientConf
 //        spec.defineInRange(List.of(KEY_RENDER, KEY_MAX_RENDER_DISTANCE), () -> getDefault().renderConfig().maxRenderDistance(), RenderConfig.MIN_MAX_RENDER_DISTANCE, RenderConfig.MAX_MAX_RENDER_DISTANCE);
         spec.defineList(List.of(KEY_PATTERN, KEY_TRANSFORMER_PRESETS), () -> getDefault().patternConfig().itemRandomizers().stream().map(TransformerConfigSerializer.INSTANCE::serialize).toList(), Config.class::isInstance);
         spec.defineList(List.of(KEY_CLIPBOARD, KEY_COLLECTIONS), () -> getDefault().clipboardConfig().collections().stream().map(SnapshotConfigSerializer.INSTANCE::serialize).toList(), Config.class::isInstance);
-//        spec.define(KEY_PASSIVE_MODE, () -> getDefault().passiveMode(), Boolean.class::isInstance);
-        spec.defineInRange(List.of(KEY_BUILDER, KEY_RESERVED_TOOL_DURABILITY), getDefault().builderConfig().reservedToolDurability(), 0, 32);
+        spec.defineInRange(List.of(KEY_BUILDER, KEY_RESERVED_TOOL_DURABILITY), getDefault().builderConfig().reservedToolDurability(), BuilderConfig.RESERVED_TOOL_DURABILITY_RANGE.min(), BuilderConfig.RESERVED_TOOL_DURABILITY_RANGE.max());
+        spec.define(List.of(KEY_BUILDER, KEY_PASSIVE_MODE), () -> getDefault().builderConfig().passiveMode(), Boolean.class::isInstance);
 
         return spec;
     }
@@ -49,7 +59,12 @@ public class ClientConfigConfigSerializer implements ConfigSerializer<ClientConf
     @Override
     public ClientConfig deserialize(Config config) {
         validate(config);
+        // The builder settings were neither written nor read, so they reset on every load (#218).
         return new ClientConfig(
+                new BuilderConfig(
+                        config.<Integer>get(List.of(KEY_BUILDER, KEY_RESERVED_TOOL_DURABILITY)),
+                        config.<Boolean>get(List.of(KEY_BUILDER, KEY_PASSIVE_MODE))
+                ),
                 new RenderConfig(
                         config.get(List.of(KEY_RENDER, KEY_SHOW_BLOCK_PREVIEW)),
                         config.get(List.of(KEY_RENDER, KEY_SHOW_OTHER_PLAYERS_BUILD)),
@@ -64,7 +79,8 @@ public class ClientConfigConfigSerializer implements ConfigSerializer<ClientConf
                 new ClipboardConfig(
                         config.<List<Config>>get(List.of(KEY_CLIPBOARD, KEY_COLLECTIONS)).stream().map(SnapshotConfigSerializer.INSTANCE::deserialize).toList(),
                         List.of()
-                )
+                ),
+                getDefault().structureMap()
         );
     }
 
@@ -77,6 +93,8 @@ public class ClientConfigConfigSerializer implements ConfigSerializer<ClientConf
         config.set(List.of(KEY_RENDER, KEY_MAX_RENDER_VOLUME), settings.renderConfig().maxRenderVolume());
         config.set(List.of(KEY_PATTERN, KEY_TRANSFORMER_PRESETS), settings.patternConfig().itemRandomizers().stream().map(TransformerConfigSerializer.INSTANCE::serialize).filter(Objects::nonNull).toList());
         config.set(List.of(KEY_CLIPBOARD, KEY_COLLECTIONS), settings.clipboardConfig().collections().stream().map(SnapshotConfigSerializer.INSTANCE::serialize).filter(Objects::nonNull).toList());
+        config.set(List.of(KEY_BUILDER, KEY_RESERVED_TOOL_DURABILITY), settings.builderConfig().reservedToolDurability());
+        config.set(List.of(KEY_BUILDER, KEY_PASSIVE_MODE), settings.builderConfig().passiveMode());
         validate(config);
         return config;
     }

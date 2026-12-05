@@ -355,6 +355,11 @@ public final class EffortlessClientManager implements ClientManager {
     }
 
     public void onClientTick(Client client, ClientTick.Phase phase) {
+        // Ticks can arrive before onClientStart: Placebo starts NeoForge's game bus early, and
+        // tickCooldown() reads key bindings through the running client.
+        if (getRunningClient() == null) {
+            return;
+        }
         switch (phase) {
             case START -> {
                 tickCooldown();

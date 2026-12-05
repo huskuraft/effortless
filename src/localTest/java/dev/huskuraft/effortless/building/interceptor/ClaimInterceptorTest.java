@@ -17,7 +17,6 @@ import javax.annotation.Nonnull;
 import org.junit.jupiter.api.Test;
 
 import dev.huskuraft.universal.api.core.BlockPosition;
-import dev.huskuraft.universal.api.core.ChunkPosition;
 import dev.huskuraft.universal.api.core.Player;
 import dev.huskuraft.universal.api.core.ResourceKey;
 import dev.huskuraft.universal.api.core.ResourceLocation;
@@ -29,7 +28,6 @@ import dev.huskuraft.universal.api.platform.Server;
 import dev.huskuraft.universal.api.plugin.ftbchunks.FtbChunkClaimsManager;
 import dev.huskuraft.universal.api.plugin.ftbchunks.FtbChunksPlugin;
 import dev.huskuraft.universal.api.plugin.ftbchunks.FtbClaimedChunk;
-import dev.huskuraft.universal.api.plugin.openpac.OpenPacChunkClaim;
 import dev.huskuraft.universal.api.plugin.openpac.OpenPacChunkClaimsManager;
 import dev.huskuraft.universal.api.plugin.openpac.OpenPacClientPlugin;
 import dev.huskuraft.universal.api.plugin.openpac.OpenPacPlugin;
@@ -110,72 +108,50 @@ class ClaimInterceptorTest {
         assertEquals(CLAIMED, claims.lookups.get(0)[1]);
     }
 
-    // --- Open PAC: only the claim's owner may build -------------------------------------------
+    // --- Open PAC: the mod's own protection decides ------------------------------------------
 
-    /**
-     * Claims CLAIMED in the overworld for OWNER and records every lookup. Turning a block into its
-     * chunk is the bridge's job, so the interceptor must use the block overload.
-     */
-    private static final class OpenPacClaims implements OpenPacChunkClaimsManager {
+    /** Protects CLAIMED from everyone but OWNER and TEAMMATE, as a claim with a party would, and records every question. */
+    private static final class OpenPacProtection implements OpenPacInterceptor.Protection {
 
-        final List<Object[]> lookups = new ArrayList<>();
+        final List<Object[]> questions = new ArrayList<>();
 
         @Override
-        public OpenPacChunkClaim get(@Nonnull ResourceLocation dimension, int x, int z) {
-            throw new AssertionError("chunk coordinates are the bridge's to compute");
-        }
-
-        @Override
-        public OpenPacChunkClaim get(@Nonnull ResourceLocation dimension, @Nonnull ChunkPosition chunkPosition) {
-            throw new AssertionError("chunk coordinates are the bridge's to compute");
-        }
-
-        @Override
-        public OpenPacChunkClaim get(@Nonnull ResourceLocation dimension, @Nonnull BlockPosition blockPosition) {
-            lookups.add(new Object[]{dimension, blockPosition});
-            return dimension == OVERWORLD && blockPosition.equals(CLAIMED) ? claim(OWNER) : null;
-        }
-
-        private static OpenPacChunkClaim claim(UUID owner) {
-            return Fakes.of(OpenPacChunkClaim.class, Map.of("getPlayerId", owner));
+        public boolean isBlockProtected(Player player, World world, BlockPosition blockPosition) {
+            questions.add(new Object[]{player, world, blockPosition});
+            return blockPosition.equals(CLAIMED) && !Set.of(OWNER, TEAMMATE).contains(player.getId());
         }
     }
 
     @Test
-    void openPacLetsTheOwnerBuild() {
-        var interceptor = new OpenPacInterceptor(new OpenPacClaims());
+    void openPacLetsThroughWhomItAllows() {
+        var interceptor = new OpenPacInterceptor(new OpenPacProtection());
         assertTrue(interceptor.isEnabled());
         assertTrue(interceptor.allowInteraction(player(OWNER), WORLD, CLAIMED));
-    }
-
-    /** Open PAC claims belong to one player: a party member is not the owner. */
-    @Test
-    void openPacStopsEveryoneElseInAClaim() {
-        var interceptor = new OpenPacInterceptor(new OpenPacClaims());
-        assertFalse(interceptor.allowInteraction(player(TEAMMATE), WORLD, CLAIMED));
-        assertFalse(interceptor.allowInteraction(player(STRANGER), WORLD, CLAIMED));
+        assertTrue(interceptor.allowInteraction(player(TEAMMATE), WORLD, CLAIMED));
+        assertTrue(interceptor.allowInteraction(player(STRANGER), WORLD, WILD));
     }
 
     @Test
-    void openPacAllowsUnclaimedLand() {
-        assertTrue(new OpenPacInterceptor(new OpenPacClaims()).allowInteraction(player(STRANGER), WORLD, WILD));
+    void openPacStopsWhomItProtectsAgainst() {
+        assertFalse(new OpenPacInterceptor(new OpenPacProtection()).allowInteraction(player(STRANGER), WORLD, CLAIMED));
     }
 
-    /** Open PAC keys claims by dimension id: the world's location, not its registry. */
     @Test
-    void openPacAsksAboutTheWorldsDimensionAndBlock() {
-        var claims = new OpenPacClaims();
-        new OpenPacInterceptor(claims).allowInteraction(player(STRANGER), WORLD, CLAIMED);
-        assertEquals(1, claims.lookups.size());
-        assertSame(OVERWORLD, claims.lookups.get(0)[0]);
-        assertEquals(CLAIMED, claims.lookups.get(0)[1]);
+    void openPacAsksAboutTheExactPlayerWorldAndBlock() {
+        var protection = new OpenPacProtection();
+        var stranger = player(STRANGER);
+        new OpenPacInterceptor(protection).allowInteraction(stranger, WORLD, CLAIMED);
+        assertEquals(1, protection.questions.size());
+        assertSame(stranger, protection.questions.get(0)[0]);
+        assertSame(WORLD, protection.questions.get(0)[1]);
+        assertEquals(CLAIMED, protection.questions.get(0)[2]);
     }
 
     // --- without the mod, nothing is blocked ----------------------------------------------------
 
     @Test
     void missingIntegrationsBlockNothing() {
-        for (var interceptor : List.<BuildInterceptor>of(new FtbChunksInterceptor((FtbChunkClaimsManager) null), new OpenPacInterceptor((OpenPacChunkClaimsManager) null))) {
+        for (var interceptor : List.<BuildInterceptor>of(new FtbChunksInterceptor((FtbChunkClaimsManager) null), new OpenPacInterceptor((OpenPacInterceptor.Protection) null))) {
             assertFalse(interceptor.isEnabled());
             assertTrue(interceptor.allowInteraction(player(STRANGER), WORLD, CLAIMED));
         }
@@ -195,39 +171,53 @@ class ClaimInterceptorTest {
 
     // --- which plugin each side asks ------------------------------------------------------------
 
-    @Test
-    void serverUsesTheServersOpenPacClaims() {
-        var claims = new OpenPacClaims();
-        var server = Fakes.of(Server.class, Map.of());
-        var asked = new ArrayList<Server>();
-        var plugin = new OpenPacPlugin() {
-            @Override
-            public OpenPacChunkClaimsManager getServerClaimManager(@Nonnull Server target) {
-                asked.add(target);
-                return claims;
-            }
+    /** An Open PAC server plugin protecting nothing, and recording the server each question names. */
+    private static final class OpenPacServerPlugin implements OpenPacPlugin {
 
-            @Override
-            public String getId() {
-                return "openpartiesandclaims";
-            }
+        final List<Server> servers = new ArrayList<>();
 
-            @Override
-            public void init() {
-            }
-        };
-        var entrance = entrance(Entrance.class, Map.of(OpenPacPlugin.class, plugin), "getServer", server);
-        assertSame(claims, new OpenPacInterceptor(entrance).getChunkClaimsManager());
-        assertEquals(List.of(server), asked);
+        @Override
+        public boolean isBlockProtected(@Nonnull Server server, @Nonnull Player player, @Nonnull World world, @Nonnull BlockPosition blockPosition) {
+            servers.add(server);
+            return false;
+        }
+
+        @Override
+        public OpenPacChunkClaimsManager getServerClaimManager(@Nonnull Server server) {
+            throw new AssertionError("the claim owner alone does not decide (#226)");
+        }
+
+        @Override
+        public String getId() {
+            return "openpartiesandclaims";
+        }
+
+        @Override
+        public void init() {
+        }
     }
 
+    /**
+     * #226: a server claim whose protection is turned off belongs to nobody who builds there, yet
+     * Open PAC allows building, so the server must follow Open PAC rather than the claim's owner.
+     */
     @Test
-    void clientUsesTheClientsOpenPacClaims() {
-        var claims = new OpenPacClaims();
+    void serverFollowsOpenPacsDecisionForTheRunningServer() {
+        var server = Fakes.of(Server.class, Map.of());
+        var plugin = new OpenPacServerPlugin();
+        var interceptor = new OpenPacInterceptor(entrance(Entrance.class, Map.of(OpenPacPlugin.class, plugin), "getServer", server));
+        assertTrue(interceptor.isEnabled());
+        assertTrue(interceptor.allowInteraction(player(STRANGER), WORLD, CLAIMED));
+        assertEquals(List.of(server), plugin.servers);
+    }
+
+    /** The client cannot see what Open PAC allows, so it never refuses; the server checks again. */
+    @Test
+    void clientLeavesOpenPacToTheServer() {
         var plugin = new OpenPacClientPlugin() {
             @Override
             public OpenPacChunkClaimsManager getClaimManager() {
-                return claims;
+                throw new AssertionError("a claim's owner is not enough to judge on the client");
             }
 
             @Override
@@ -239,8 +229,9 @@ class ClaimInterceptorTest {
             public void init() {
             }
         };
-        var entrance = entrance(ClientEntrance.class, Map.of(OpenPacClientPlugin.class, plugin));
-        assertSame(claims, new OpenPacInterceptor(entrance).getChunkClaimsManager());
+        var interceptor = new OpenPacInterceptor(entrance(ClientEntrance.class, Map.of(OpenPacClientPlugin.class, plugin, OpenPacPlugin.class, new OpenPacServerPlugin())));
+        assertFalse(interceptor.isEnabled());
+        assertTrue(interceptor.allowInteraction(player(STRANGER), WORLD, CLAIMED));
     }
 
     @Test

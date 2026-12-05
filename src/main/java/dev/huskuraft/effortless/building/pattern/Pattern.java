@@ -36,10 +36,19 @@ public record Pattern(
         );
     }
 
+    /**
+     * Counts only what BatchBuildSession applies, enabled patterns and valid transformers, or a
+     * disabled pattern still multiplies the volume and can trip the block limit (#227).
+     */
     public float volumeMultiplier() {
         var multiplier = 1f;
+        if (!enabled) {
+            return multiplier;
+        }
         for (var transformer : transformers()) {
-            multiplier = multiplier * transformer.volumeMultiplier();
+            if (transformer.isValid()) {
+                multiplier = multiplier * transformer.volumeMultiplier();
+            }
         }
         return multiplier;
     }
