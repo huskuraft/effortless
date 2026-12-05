@@ -50,7 +50,7 @@ universal {
         ['1.19.3']                  : ['fabric-api', 'quilt-api', 'forge-api'],
         ['1.19.4']                  : ['fabric-api', 'quilt-api', 'forge-api'],
         ['1.20.1', '1.20']          : ['fabric-api', 'quilt-api', 'forge-api'],
-        ['1.20.2', '1.20.1']        : ['fabric-api', 'quilt-api', 'forge-api'],
+        ['1.20.2']                  : ['fabric-api', 'quilt-api', 'forge-api'],
         ['1.20.4', '1.20.3']        : ['fabric-api', 'quilt-api', 'forge-api'],
         ['1.20.6', '1.20.5']        : ['fabric-api', 'quilt-api', 'forge-api', 'neoforge-api'],
         ['1.21.1', '1.21']          : ['fabric-api', 'quilt-api', 'forge-api', 'neoforge-api'],
