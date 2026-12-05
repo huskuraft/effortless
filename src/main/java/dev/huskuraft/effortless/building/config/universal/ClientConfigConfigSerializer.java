@@ -107,11 +107,18 @@ public class ClientConfigConfigSerializer implements ConfigSerializer<ClientConf
         }
         var transformers = new ArrayList<Transformer>();
         for (var preset : list) {
+            Transformer transformer;
             try {
-                transformers.add(TransformerConfigSerializer.INSTANCE.deserialize((Config) preset));
+                transformer = TransformerConfigSerializer.INSTANCE.deserialize((Config) preset);
             } catch (Exception e) {
-                Effortless.LOGGER.warn("Cannot read a transformer preset from the client config, skipping it", e);
+                transformer = null;
             }
+            // an unknown type reads as null; saving it would fail the whole config
+            if (transformer == null) {
+                Effortless.LOGGER.warn("Cannot read a transformer preset from the client config, skipping it");
+                continue;
+            }
+            transformers.add(transformer);
         }
         return transformers;
     }

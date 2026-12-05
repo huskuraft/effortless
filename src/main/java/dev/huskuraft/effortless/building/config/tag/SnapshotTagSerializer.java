@@ -35,13 +35,10 @@ public class SnapshotTagSerializer implements TagSerializer<Snapshot> {
             throw new IllegalStateException("Saved by a newer Minecraft (data version " + dataVersion + ")");
         }
 
-        var palette = new ArrayList<BlockState>();
-        for (var state : record.getTag(TAG_PALETTE).asList()) {
-            palette.add(contentFactory.loadBlockState(state.asRecord(), dataVersion));
-        }
+        var palette = record.getTag(TAG_PALETTE).asList().stream().map(state -> contentFactory.loadBlockState(state.asRecord(), dataVersion)).toList();
 
         var blockData = new ArrayList<BlockData>();
-        for (var block : record.getTag(TAG_BLOCKS).asList()) {
+        for (var block : record.getTag(TAG_BLOCKS).asList().stream().toList()) {
             var entry = block.asRecord();
             var index = entry.getInt(TAG_STATE);
             var blockState = index == NO_STATE ? null : palette.get(index);

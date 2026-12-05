@@ -27,7 +27,6 @@ import dev.huskuraft.universal.api.platform.Plugin;
 import dev.huskuraft.universal.api.platform.Server;
 import dev.huskuraft.universal.api.plugin.ftbchunks.FtbChunkClaimsManager;
 import dev.huskuraft.universal.api.plugin.ftbchunks.FtbChunksPlugin;
-import dev.huskuraft.universal.api.plugin.ftbchunks.FtbClaimedChunk;
 import dev.huskuraft.universal.api.plugin.openpac.OpenPacChunkClaimsManager;
 import dev.huskuraft.universal.api.plugin.openpac.OpenPacClientPlugin;
 import dev.huskuraft.universal.api.plugin.openpac.OpenPacPlugin;
@@ -50,55 +49,40 @@ class ClaimInterceptorTest {
         return Fakes.of(Player.class, Map.of("getId", id));
     }
 
-    private record FtbClaim(Set<UUID> team) implements FtbClaimedChunk {
+    // protects CLAIMED from everyone but OWNER and TEAMMATE, as FTB Chunks would for a team and its allies
+    private static final class FtbProtection implements FtbChunksInterceptor.Protection {
+
+        final List<Object[]> questions = new ArrayList<>();
 
         @Override
-        public boolean isTeamMember(UUID uuid) {
-            return team.contains(uuid);
-        }
-
-        @Override
-        public Object refs() {
-            return this;
-        }
-    }
-
-    private static final class FtbClaims implements FtbChunkClaimsManager {
-
-        final List<Object[]> lookups = new ArrayList<>();
-
-        @Override
-        public FtbClaimedChunk get(@Nonnull World world, @Nonnull BlockPosition blockPosition) {
-            lookups.add(new Object[]{world, blockPosition});
-            return blockPosition.equals(CLAIMED) ? new FtbClaim(Set.of(OWNER, TEAMMATE)) : null;
+        public boolean isBlockProtected(Player player, BlockPosition blockPosition) {
+            questions.add(new Object[]{player, blockPosition});
+            return blockPosition.equals(CLAIMED) && !Set.of(OWNER, TEAMMATE).contains(player.getId());
         }
     }
 
     @Test
-    void ftbChunksLetsTheClaimingTeamBuild() {
-        var interceptor = new FtbChunksInterceptor(new FtbClaims());
+    void ftbChunksLetsThroughWhomItAllows() {
+        var interceptor = new FtbChunksInterceptor(new FtbProtection());
         assertTrue(interceptor.isEnabled());
         assertTrue(interceptor.allowInteraction(player(OWNER), WORLD, CLAIMED));
         assertTrue(interceptor.allowInteraction(player(TEAMMATE), WORLD, CLAIMED));
+        assertTrue(interceptor.allowInteraction(player(STRANGER), WORLD, WILD));
     }
 
     @Test
-    void ftbChunksStopsOthersInAClaim() {
-        assertFalse(new FtbChunksInterceptor(new FtbClaims()).allowInteraction(player(STRANGER), WORLD, CLAIMED));
+    void ftbChunksStopsWhomItProtectsAgainst() {
+        assertFalse(new FtbChunksInterceptor(new FtbProtection()).allowInteraction(player(STRANGER), WORLD, CLAIMED));
     }
 
     @Test
-    void ftbChunksAllowsUnclaimedLand() {
-        assertTrue(new FtbChunksInterceptor(new FtbClaims()).allowInteraction(player(STRANGER), WORLD, WILD));
-    }
-
-    @Test
-    void ftbChunksAsksAboutTheExactWorldAndBlock() {
-        var claims = new FtbClaims();
-        new FtbChunksInterceptor(claims).allowInteraction(player(STRANGER), WORLD, CLAIMED);
-        assertEquals(1, claims.lookups.size());
-        assertSame(WORLD, claims.lookups.get(0)[0]);
-        assertEquals(CLAIMED, claims.lookups.get(0)[1]);
+    void ftbChunksAsksAboutTheExactPlayerAndBlock() {
+        var protection = new FtbProtection();
+        var stranger = player(STRANGER);
+        new FtbChunksInterceptor(protection).allowInteraction(stranger, WORLD, CLAIMED);
+        assertEquals(1, protection.questions.size());
+        assertSame(stranger, protection.questions.get(0)[0]);
+        assertEquals(CLAIMED, protection.questions.get(0)[1]);
     }
 
     // protects CLAIMED from everyone but OWNER and TEAMMATE, as a claim with a party would
@@ -140,7 +124,7 @@ class ClaimInterceptorTest {
 
     @Test
     void missingIntegrationsBlockNothing() {
-        for (var interceptor : List.<BuildInterceptor>of(new FtbChunksInterceptor((FtbChunkClaimsManager) null), new OpenPacInterceptor((OpenPacInterceptor.Protection) null))) {
+        for (var interceptor : List.<BuildInterceptor>of(new FtbChunksInterceptor((FtbChunksInterceptor.Protection) null), new OpenPacInterceptor((OpenPacInterceptor.Protection) null))) {
             assertFalse(interceptor.isEnabled());
             assertTrue(interceptor.allowInteraction(player(STRANGER), WORLD, CLAIMED));
         }
@@ -214,25 +198,47 @@ class ClaimInterceptorTest {
         assertTrue(interceptor.allowInteraction(player(STRANGER), WORLD, CLAIMED));
     }
 
+    private static final class FtbChunksServerPlugin implements FtbChunksPlugin {
+
+        final List<Object[]> questions = new ArrayList<>();
+
+        @Override
+        public boolean isBlockProtected(Player player, BlockPosition blockPosition) {
+            questions.add(new Object[]{player, blockPosition});
+            return false;
+        }
+
+        @Override
+        public FtbChunkClaimsManager getClaimManager() {
+            throw new AssertionError("the claiming team alone does not decide");
+        }
+
+        @Override
+        public String getId() {
+            return "ftbchunks";
+        }
+
+        @Override
+        public void init() {
+        }
+    }
+
+    // allies and a claim's protection settings decide too, so the server asks FTB Chunks itself
     @Test
-    void ftbChunksUsesThePluginsClaims() {
-        var claims = new FtbClaims();
-        var plugin = new FtbChunksPlugin() {
-            @Override
-            public FtbChunkClaimsManager getClaimManager() {
-                return claims;
-            }
+    void serverFollowsFtbChunksDecision() {
+        var plugin = new FtbChunksServerPlugin();
+        var interceptor = new FtbChunksInterceptor(entrance(Entrance.class, Map.of(FtbChunksPlugin.class, plugin)));
+        assertTrue(interceptor.isEnabled());
+        assertTrue(interceptor.allowInteraction(player(STRANGER), WORLD, CLAIMED));
+        assertEquals(1, plugin.questions.size());
+        assertEquals(CLAIMED, plugin.questions.get(0)[1]);
+    }
 
-            @Override
-            public String getId() {
-                return "ftbchunks";
-            }
-
-            @Override
-            public void init() {
-            }
-        };
-        assertSame(claims, new FtbChunksInterceptor(entrance(Entrance.class, Map.of(FtbChunksPlugin.class, plugin))).getChunkClaimsManager());
+    @Test
+    void clientLeavesFtbChunksToTheServer() {
+        var interceptor = new FtbChunksInterceptor(entrance(ClientEntrance.class, Map.of(FtbChunksPlugin.class, new FtbChunksServerPlugin())));
+        assertFalse(interceptor.isEnabled());
+        assertTrue(interceptor.allowInteraction(player(STRANGER), WORLD, CLAIMED));
     }
 
     private static <T extends Entrance> T entrance(Class<T> type, Map<Class<?>, Plugin> plugins, Object... answers) {
