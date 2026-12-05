@@ -36,10 +36,17 @@ jobs:
         id: version
         run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
+      # the version's section of CHANGELOG.md, from its heading to the next one
+      - name: Notes
+        run: |
+          awk -v heading="## ${{ steps.version.outputs.version }} (" 'index($0, heading) == 1 { found = 1; next } found && /^## / { exit } found' CHANGELOG.md | sed '/./,$!d' > notes.md
+          test -s notes.md || echo "::warning::No CHANGELOG.md section for ${{ steps.version.outputs.version }}"
+
       # one jar per Minecraft version, effortless-<minecraft>-<version>.jar; build/libs also holds
       # effortless-<version>.jar, the unfused build, which this pattern leaves out
       - name: Release
         uses: softprops/action-gh-release@v1
         with:
+          body_path: notes.md
           files: build/libs/effortless-*-${{ steps.version.outputs.version }}.jar
           fail_on_unmatched_files: true
