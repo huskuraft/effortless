@@ -5,7 +5,7 @@ Every Effortless Structure release with notes, newest first. Numbers link to the
 ## 4.0.0-alpha.1 (2026-12-05)
 
 - Ported to 1.21.4 ([#282](https://github.com/huskuraft/effortless/pull/282))
-- Ported to every Minecraft version from 1.21.5 to 26.3 ([#291](https://github.com/huskuraft/effortless/pull/291))
+- Ported to 1.21.5 through 26.3 ([#291](https://github.com/huskuraft/effortless/pull/291))
 - Added picking items with their data from the inventory for the item randomizer ([#286](https://github.com/huskuraft/effortless/pull/286))
 - Added saving pattern presets and the clipboard history as files ([#287](https://github.com/huskuraft/effortless/pull/287))
 - Added a chat hint when a newer version is available ([#289](https://github.com/huskuraft/effortless/pull/289))
@@ -13,7 +13,7 @@ Every Effortless Structure release with notes, newest first. Numbers link to the
 - Added translations for 13 more languages ([#290](https://github.com/huskuraft/effortless/pull/290))
 - Added the jars and notes to GitHub releases ([#291](https://github.com/huskuraft/effortless/pull/291), [#293](https://github.com/huskuraft/effortless/pull/293))
 - Revamped the build message and the radial menu ([#283](https://github.com/huskuraft/effortless/pull/283))
-- Changed to Universal API for every Minecraft version and loader ([#212](https://github.com/huskuraft/effortless/pull/212))
+- Changed to Universal API ([#212](https://github.com/huskuraft/effortless/pull/212))
 - Fixed a crash when the client ticks before it has started ([#285](https://github.com/huskuraft/effortless/pull/285))
 - Fixed builds ignoring Open PAC protection settings ([#285](https://github.com/huskuraft/effortless/pull/285))
 - Fixed builds ignoring FTB Chunks allies and protection settings ([#288](https://github.com/huskuraft/effortless/pull/288))
