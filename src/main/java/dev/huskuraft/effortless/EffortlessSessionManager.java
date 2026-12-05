@@ -42,7 +42,7 @@ public final class EffortlessSessionManager implements SessionManager {
     @Override
     public void onSessionConfig(SessionConfig sessionConfig, Player player) {
         if (!player.isOperator() && !player.isSinglePlayerOwner()) {
-            player.sendMessage(Effortless.getSystemMessage(Text.text("You do not have permission to set server config.")));
+            player.sendMessage(Effortless.getSystemMessage(Text.translate("effortless.message.session.server.no_config_permission")));
             Effortless.LOGGER.warn("%s has no permission to set server config.".formatted(player.getProfile().getName()));
             return;
         }

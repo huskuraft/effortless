@@ -110,6 +110,9 @@ public record ArrayTransformer(UUID id, Text name, Vector3i offset, int count) i
 
     @Override
     public List<Text> getDescriptions() {
-        return List.of(Text.text("Offset " + offset.x() + " " + offset.y() + " " + offset.z()), Text.text("Count " + count));
+        return List.of(
+                Text.translate("effortless.transformer.array.offset").append(" " + offset.x() + " " + offset.y() + " " + offset.z()),
+                Text.translate("effortless.transformer.array.count").append(" " + count)
+        );
     }
 }

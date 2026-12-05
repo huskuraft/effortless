@@ -122,6 +122,11 @@ public record RadialTransformer(UUID id, Text name, Vector3d position, Axis axis
 
     @Override
     public List<Text> getDescriptions() {
-        return List.of(Text.text("Position " + position.x() + " " + position.y() + " " + position.z()), Text.text("Slices " + slices), Text.text("Radius " + radius), Text.text("Length " + length));
+        return List.of(
+                Text.translate("effortless.position", position.x() + " " + position.y() + " " + position.z()),
+                Text.translate("effortless.transformer.radial.slices").append(" " + slices),
+                Text.translate("effortless.transformer.radial.radius").append(" " + radius),
+                Text.translate("effortless.transformer.radial.length").append(" " + length)
+        );
     }
 }

@@ -111,7 +111,7 @@ public final class EffortlessStructureBuilder extends StructureBuilder {
     public void onContextReceived(Player player, Context context) {
         if (!checkPermission(player, context)) {
             if (context.isBuildType()) {
-                player.sendMessage(Effortless.getSystemMessage(Text.text("Your session config is outdated. Please try to rejoin the server!")));
+                player.sendMessage(Effortless.getSystemMessage(Text.translate("effortless.message.building.server.session_config_outdated")));
                 Effortless.LOGGER.warn("%s has an outdated session config".formatted(player.getProfile().getName()));
             }
             return;

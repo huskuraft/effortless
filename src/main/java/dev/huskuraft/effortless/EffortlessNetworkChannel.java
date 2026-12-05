@@ -137,17 +137,17 @@ public final class EffortlessNetworkChannel extends NetworkChannel<AllPacketList
             server.execute(() -> {
                 var toPlayer = server.getPlayerList().getPlayer(packet.to());
                 if (toPlayer == null) {
-                    player.sendMessage(Effortless.getSystemMessage(Text.text("Cannot share this snapshot. Player is offline.")));
+                    player.sendMessage(Effortless.getSystemMessage(Text.translate("effortless.message.clipboard.server.cannot_share_snapshot_player_is_offline")));
                     return;
                 }
                 var blockCount = packet.snapshot().blockData().size();
                 var maxVolume = getEntrance().getSessionManager().getLastSessionConfig().getByPlayer(player).maxStructureCopyPasteVolume();
                 if (blockCount > maxVolume) {
-                    player.sendMessage(Effortless.getSystemMessage(Text.text("Cannot share this snapshot. It is too large (%d/%d).".formatted(blockCount, maxVolume))));
+                    player.sendMessage(Effortless.getSystemMessage(Text.translate("effortless.message.clipboard.server.cannot_share_snapshot_too_large", blockCount, maxVolume)));
                     return;
                 }
-                player.sendMessage(Effortless.getSystemMessage(Text.text("Snapshot shared to player %s.".formatted(toPlayer.getProfile().getName()))));
-                toPlayer.sendMessage(Effortless.getSystemMessage(Text.text("Player %s shared you a snapshot. Go to clipboard to import it.".formatted(player.getProfile().getName()))));
+                player.sendMessage(Effortless.getSystemMessage(Text.translate("effortless.message.clipboard.server.snapshot_shared_with_player", toPlayer.getProfile().getName())));
+                toPlayer.sendMessage(Effortless.getSystemMessage(Text.translate("effortless.message.clipboard.server.player_shared_snapshot", player.getProfile().getName())));
                 getEntrance().getChannel().sendPacket(new PlayerSnapshotSharePacket(player.getId(), toPlayer.getId(), packet.snapshot()), toPlayer);
             });
         }

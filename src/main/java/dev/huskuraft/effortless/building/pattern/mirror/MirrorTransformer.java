@@ -124,6 +124,10 @@ public record MirrorTransformer(UUID id, Text name, Vector3d position, Axis axis
 
     @Override
     public List<Text> getDescriptions() {
-        return List.of(Text.text("Position " +  position.x() + " " + position.y() + " " + position.z()), Text.text("Axis ").append(axis.getDisplayName()), Text.text("Size " + size));
+        return List.of(
+                Text.translate("effortless.position", position.x() + " " + position.y() + " " + position.z()),
+                Text.translate("effortless.transformer.mirror.axis").append(" ").append(axis.getDisplayName()),
+                Text.translate("effortless.transformer.mirror.size").append(" " + size)
+        );
     }
 }
