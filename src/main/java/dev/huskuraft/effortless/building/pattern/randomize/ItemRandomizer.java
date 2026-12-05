@@ -13,15 +13,17 @@ import dev.huskuraft.universal.api.core.Item;
 import dev.huskuraft.universal.api.core.ItemStack;
 import dev.huskuraft.universal.api.core.Items;
 import dev.huskuraft.universal.api.core.Player;
+import dev.huskuraft.universal.api.core.World;
 import dev.huskuraft.universal.api.text.Text;
 import dev.huskuraft.effortless.building.BuildStage;
 import dev.huskuraft.effortless.building.BuildState;
 import dev.huskuraft.effortless.building.operation.Operation;
 import dev.huskuraft.effortless.building.operation.batch.DeferredBatchOperation;
+import dev.huskuraft.effortless.building.ItemTemplate;
 import dev.huskuraft.effortless.building.pattern.RefactorContext;
 import dev.huskuraft.effortless.building.pattern.Transformers;
 
-public record ItemRandomizer(UUID id, Text name, Order order, Target target, Source source, Collection<Chance<Item>> chances) implements Randomizer<Item> {
+public record ItemRandomizer(UUID id, Text name, Order order, Target target, Source source, Collection<Chance<ItemTemplate>> chances) implements Randomizer<ItemTemplate> {
 
     public static final int MAX_CHANCE_SIZE = 36; // Inventory.INVENTORY_SIZE // FIXME: 23/10/23 move
 
@@ -35,16 +37,20 @@ public record ItemRandomizer(UUID id, Text name, Order order, Target target, Sou
 
     public static final ItemRandomizer EMPTY = ItemRandomizer.create(Text.empty(), Order.SEQUENCE, Target.SINGLE,  Source.CUSTOMIZE, Collections.emptyList());
 
-    public static ItemRandomizer customize(Text name, Order order, Target target, Collection<Chance<Item>> chances) {
+    public static ItemRandomizer customize(Text name, Order order, Target target, Collection<Chance<ItemTemplate>> chances) {
         return create(name, order, target, Source.CUSTOMIZE, chances);
     }
 
     public static ItemRandomizer single(Text name, Item content) {
+        return single(name, ItemTemplate.of(content));
+    }
+
+    public static ItemRandomizer single(Text name, ItemTemplate content) {
         return customize(name, Order.SEQUENCE, Target.SINGLE, List.of(Chance.of(content)));
     }
 
-    public static ItemRandomizer create(Text name, Order order, Target target, Source source, Collection<Chance<Item>> chances) {
-        var filtered = chances.stream().filter(chance -> chance.content() instanceof BlockItem).toList();
+    public static ItemRandomizer create(Text name, Order order, Target target, Source source, Collection<Chance<ItemTemplate>> chances) {
+        var filtered = chances.stream().filter(chance -> chance.content() != null && chance.content().item() instanceof BlockItem).toList();
         return new ItemRandomizer(UUID.randomUUID(), name, order, target, source, filtered);
     }
 
@@ -57,245 +63,245 @@ public record ItemRandomizer(UUID id, Text name, Order order, Target target, Sou
         var variantCobblestone = ItemRandomizer.customize(
                 name("variant_cobblestone"), Order.RANDOM, Target.SINGLE,
                 List.of(
-                        Chance.of(Items.COBBLESTONE.item(), (byte) 1),
-                        Chance.of(Items.MOSSY_COBBLESTONE.item(), (byte) 1)));
+                        Chance.item(Items.COBBLESTONE.item(), 1),
+                        Chance.item(Items.MOSSY_COBBLESTONE.item(), 1)));
         var variantStoneBrick = ItemRandomizer.customize(
                 name("variant_stone_brick"), Order.RANDOM, Target.SINGLE,
                 List.of(
-                        Chance.of(Items.STONE_BRICKS.item(), (byte) 1),
-                        Chance.of(Items.MOSSY_STONE_BRICKS.item(), (byte) 1),
-                        Chance.of(Items.CRACKED_STONE_BRICKS.item(), (byte) 1)));
+                        Chance.item(Items.STONE_BRICKS.item(), 1),
+                        Chance.item(Items.MOSSY_STONE_BRICKS.item(), 1),
+                        Chance.item(Items.CRACKED_STONE_BRICKS.item(), 1)));
         var allOres = ItemRandomizer.customize(
                 name("all_ores"), Order.RANDOM, Target.SINGLE,
                 List.of(
-                        Chance.of(Items.COAL_ORE.item(), (byte) 1),
-                        Chance.of(Items.COPPER_ORE.item(), (byte) 1),
-                        Chance.of(Items.LAPIS_ORE.item(), (byte) 1),
-                        Chance.of(Items.IRON_ORE.item(), (byte) 1),
-                        Chance.of(Items.REDSTONE_ORE.item(), (byte) 1),
-                        Chance.of(Items.GOLD_ORE.item(), (byte) 1),
-                        Chance.of(Items.DIAMOND_ORE.item(), (byte) 1),
-                        Chance.of(Items.EMERALD_ORE.item(), (byte) 1)));
+                        Chance.item(Items.COAL_ORE.item(), 1),
+                        Chance.item(Items.COPPER_ORE.item(), 1),
+                        Chance.item(Items.LAPIS_ORE.item(), 1),
+                        Chance.item(Items.IRON_ORE.item(), 1),
+                        Chance.item(Items.REDSTONE_ORE.item(), 1),
+                        Chance.item(Items.GOLD_ORE.item(), 1),
+                        Chance.item(Items.DIAMOND_ORE.item(), 1),
+                        Chance.item(Items.EMERALD_ORE.item(), 1)));
         var allDeepslateOres = ItemRandomizer.customize(
                 name("all_deepslate_ores"), Order.RANDOM, Target.SINGLE,
                 List.of(
-                        Chance.of(Items.DEEPSLATE_COAL_ORE.item(), (byte) 1),
-                        Chance.of(Items.DEEPSLATE_COPPER_ORE.item(), (byte) 1),
-                        Chance.of(Items.DEEPSLATE_LAPIS_ORE.item(), (byte) 1),
-                        Chance.of(Items.DEEPSLATE_IRON_ORE.item(), (byte) 1),
-                        Chance.of(Items.DEEPSLATE_REDSTONE_ORE.item(), (byte) 1),
-                        Chance.of(Items.DEEPSLATE_GOLD_ORE.item(), (byte) 1),
-                        Chance.of(Items.DEEPSLATE_DIAMOND_ORE.item(), (byte) 1),
-                        Chance.of(Items.DEEPSLATE_EMERALD_ORE.item(), (byte) 1)));
+                        Chance.item(Items.DEEPSLATE_COAL_ORE.item(), 1),
+                        Chance.item(Items.DEEPSLATE_COPPER_ORE.item(), 1),
+                        Chance.item(Items.DEEPSLATE_LAPIS_ORE.item(), 1),
+                        Chance.item(Items.DEEPSLATE_IRON_ORE.item(), 1),
+                        Chance.item(Items.DEEPSLATE_REDSTONE_ORE.item(), 1),
+                        Chance.item(Items.DEEPSLATE_GOLD_ORE.item(), 1),
+                        Chance.item(Items.DEEPSLATE_DIAMOND_ORE.item(), 1),
+                        Chance.item(Items.DEEPSLATE_EMERALD_ORE.item(), 1)));
         var colorfulCarpet = ItemRandomizer.customize(
                 name("colorful_carpet"), Order.SEQUENCE, Target.SINGLE,
                 List.of(
-                        Chance.of(Items.WHITE_CARPET.item(), (byte) 1),
-                        Chance.of(Items.LIGHT_GRAY_CARPET.item(), (byte) 1),
-                        Chance.of(Items.GRAY_CARPET.item(), (byte) 1),
-                        Chance.of(Items.BLACK_CARPET.item(), (byte) 1),
-                        Chance.of(Items.BROWN_CARPET.item(), (byte) 1),
-                        Chance.of(Items.RED_CARPET.item(), (byte) 1),
-                        Chance.of(Items.ORANGE_CARPET.item(), (byte) 1),
-                        Chance.of(Items.YELLOW_CARPET.item(), (byte) 1),
-                        Chance.of(Items.LIME_CARPET.item(), (byte) 1),
-                        Chance.of(Items.GREEN_CARPET.item(), (byte) 1),
-                        Chance.of(Items.CYAN_CARPET.item(), (byte) 1),
-                        Chance.of(Items.LIGHT_BLUE_CARPET.item(), (byte) 1),
-                        Chance.of(Items.BLUE_CARPET.item(), (byte) 1),
-                        Chance.of(Items.PURPLE_CARPET.item(), (byte) 1),
-                        Chance.of(Items.MAGENTA_CARPET.item(), (byte) 1),
-                        Chance.of(Items.PINK_CARPET.item(), (byte) 1)));
+                        Chance.item(Items.WHITE_CARPET.item(), 1),
+                        Chance.item(Items.LIGHT_GRAY_CARPET.item(), 1),
+                        Chance.item(Items.GRAY_CARPET.item(), 1),
+                        Chance.item(Items.BLACK_CARPET.item(), 1),
+                        Chance.item(Items.BROWN_CARPET.item(), 1),
+                        Chance.item(Items.RED_CARPET.item(), 1),
+                        Chance.item(Items.ORANGE_CARPET.item(), 1),
+                        Chance.item(Items.YELLOW_CARPET.item(), 1),
+                        Chance.item(Items.LIME_CARPET.item(), 1),
+                        Chance.item(Items.GREEN_CARPET.item(), 1),
+                        Chance.item(Items.CYAN_CARPET.item(), 1),
+                        Chance.item(Items.LIGHT_BLUE_CARPET.item(), 1),
+                        Chance.item(Items.BLUE_CARPET.item(), 1),
+                        Chance.item(Items.PURPLE_CARPET.item(), 1),
+                        Chance.item(Items.MAGENTA_CARPET.item(), 1),
+                        Chance.item(Items.PINK_CARPET.item(), 1)));
         var colorfulConcrete = ItemRandomizer.customize(
                 name("colorful_concrete"), Order.SEQUENCE, Target.SINGLE,
                 List.of(
-                        Chance.of(Items.WHITE_CONCRETE.item(), (byte) 1),
-                        Chance.of(Items.LIGHT_GRAY_CONCRETE.item(), (byte) 1),
-                        Chance.of(Items.GRAY_CONCRETE.item(), (byte) 1),
-                        Chance.of(Items.BLACK_CONCRETE.item(), (byte) 1),
-                        Chance.of(Items.BROWN_CONCRETE.item(), (byte) 1),
-                        Chance.of(Items.RED_CONCRETE.item(), (byte) 1),
-                        Chance.of(Items.ORANGE_CONCRETE.item(), (byte) 1),
-                        Chance.of(Items.YELLOW_CONCRETE.item(), (byte) 1),
-                        Chance.of(Items.LIME_CONCRETE.item(), (byte) 1),
-                        Chance.of(Items.GREEN_CONCRETE.item(), (byte) 1),
-                        Chance.of(Items.CYAN_CONCRETE.item(), (byte) 1),
-                        Chance.of(Items.LIGHT_BLUE_CONCRETE.item(), (byte) 1),
-                        Chance.of(Items.BLUE_CONCRETE.item(), (byte) 1),
-                        Chance.of(Items.PURPLE_CONCRETE.item(), (byte) 1),
-                        Chance.of(Items.MAGENTA_CONCRETE.item(), (byte) 1),
-                        Chance.of(Items.PINK_CONCRETE.item(), (byte) 1)));
+                        Chance.item(Items.WHITE_CONCRETE.item(), 1),
+                        Chance.item(Items.LIGHT_GRAY_CONCRETE.item(), 1),
+                        Chance.item(Items.GRAY_CONCRETE.item(), 1),
+                        Chance.item(Items.BLACK_CONCRETE.item(), 1),
+                        Chance.item(Items.BROWN_CONCRETE.item(), 1),
+                        Chance.item(Items.RED_CONCRETE.item(), 1),
+                        Chance.item(Items.ORANGE_CONCRETE.item(), 1),
+                        Chance.item(Items.YELLOW_CONCRETE.item(), 1),
+                        Chance.item(Items.LIME_CONCRETE.item(), 1),
+                        Chance.item(Items.GREEN_CONCRETE.item(), 1),
+                        Chance.item(Items.CYAN_CONCRETE.item(), 1),
+                        Chance.item(Items.LIGHT_BLUE_CONCRETE.item(), 1),
+                        Chance.item(Items.BLUE_CONCRETE.item(), 1),
+                        Chance.item(Items.PURPLE_CONCRETE.item(), 1),
+                        Chance.item(Items.MAGENTA_CONCRETE.item(), 1),
+                        Chance.item(Items.PINK_CONCRETE.item(), 1)));
         var colorfulConcretePowder = ItemRandomizer.customize(
                 name("colorful_concrete_powder"), Order.SEQUENCE, Target.SINGLE,
                 List.of(
-                        Chance.of(Items.WHITE_CONCRETE_POWDER.item(), (byte) 1),
-                        Chance.of(Items.LIGHT_GRAY_CONCRETE_POWDER.item(), (byte) 1),
-                        Chance.of(Items.GRAY_CONCRETE_POWDER.item(), (byte) 1),
-                        Chance.of(Items.BLACK_CONCRETE_POWDER.item(), (byte) 1),
-                        Chance.of(Items.BROWN_CONCRETE_POWDER.item(), (byte) 1),
-                        Chance.of(Items.RED_CONCRETE_POWDER.item(), (byte) 1),
-                        Chance.of(Items.ORANGE_CONCRETE_POWDER.item(), (byte) 1),
-                        Chance.of(Items.YELLOW_CONCRETE_POWDER.item(), (byte) 1),
-                        Chance.of(Items.LIME_CONCRETE_POWDER.item(), (byte) 1),
-                        Chance.of(Items.GREEN_CONCRETE_POWDER.item(), (byte) 1),
-                        Chance.of(Items.CYAN_CONCRETE_POWDER.item(), (byte) 1),
-                        Chance.of(Items.LIGHT_BLUE_CONCRETE_POWDER.item(), (byte) 1),
-                        Chance.of(Items.BLUE_CONCRETE_POWDER.item(), (byte) 1),
-                        Chance.of(Items.PURPLE_CONCRETE_POWDER.item(), (byte) 1),
-                        Chance.of(Items.MAGENTA_CONCRETE_POWDER.item(), (byte) 1),
-                        Chance.of(Items.PINK_CONCRETE_POWDER.item(), (byte) 1)));
+                        Chance.item(Items.WHITE_CONCRETE_POWDER.item(), 1),
+                        Chance.item(Items.LIGHT_GRAY_CONCRETE_POWDER.item(), 1),
+                        Chance.item(Items.GRAY_CONCRETE_POWDER.item(), 1),
+                        Chance.item(Items.BLACK_CONCRETE_POWDER.item(), 1),
+                        Chance.item(Items.BROWN_CONCRETE_POWDER.item(), 1),
+                        Chance.item(Items.RED_CONCRETE_POWDER.item(), 1),
+                        Chance.item(Items.ORANGE_CONCRETE_POWDER.item(), 1),
+                        Chance.item(Items.YELLOW_CONCRETE_POWDER.item(), 1),
+                        Chance.item(Items.LIME_CONCRETE_POWDER.item(), 1),
+                        Chance.item(Items.GREEN_CONCRETE_POWDER.item(), 1),
+                        Chance.item(Items.CYAN_CONCRETE_POWDER.item(), 1),
+                        Chance.item(Items.LIGHT_BLUE_CONCRETE_POWDER.item(), 1),
+                        Chance.item(Items.BLUE_CONCRETE_POWDER.item(), 1),
+                        Chance.item(Items.PURPLE_CONCRETE_POWDER.item(), 1),
+                        Chance.item(Items.MAGENTA_CONCRETE_POWDER.item(), 1),
+                        Chance.item(Items.PINK_CONCRETE_POWDER.item(), 1)));
         var colorfulWool = ItemRandomizer.customize(
                 name("colorful_wool"), Order.SEQUENCE, Target.SINGLE,
                 List.of(
-                        Chance.of(Items.WHITE_WOOL.item(), (byte) 1),
-                        Chance.of(Items.LIGHT_GRAY_WOOL.item(), (byte) 1),
-                        Chance.of(Items.GRAY_WOOL.item(), (byte) 1),
-                        Chance.of(Items.BLACK_WOOL.item(), (byte) 1),
-                        Chance.of(Items.BROWN_WOOL.item(), (byte) 1),
-                        Chance.of(Items.RED_WOOL.item(), (byte) 1),
-                        Chance.of(Items.ORANGE_WOOL.item(), (byte) 1),
-                        Chance.of(Items.YELLOW_WOOL.item(), (byte) 1),
-                        Chance.of(Items.LIME_WOOL.item(), (byte) 1),
-                        Chance.of(Items.GREEN_WOOL.item(), (byte) 1),
-                        Chance.of(Items.CYAN_WOOL.item(), (byte) 1),
-                        Chance.of(Items.LIGHT_BLUE_WOOL.item(), (byte) 1),
-                        Chance.of(Items.BLUE_WOOL.item(), (byte) 1),
-                        Chance.of(Items.PURPLE_WOOL.item(), (byte) 1),
-                        Chance.of(Items.MAGENTA_WOOL.item(), (byte) 1),
-                        Chance.of(Items.PINK_WOOL.item(), (byte) 1)));
+                        Chance.item(Items.WHITE_WOOL.item(), 1),
+                        Chance.item(Items.LIGHT_GRAY_WOOL.item(), 1),
+                        Chance.item(Items.GRAY_WOOL.item(), 1),
+                        Chance.item(Items.BLACK_WOOL.item(), 1),
+                        Chance.item(Items.BROWN_WOOL.item(), 1),
+                        Chance.item(Items.RED_WOOL.item(), 1),
+                        Chance.item(Items.ORANGE_WOOL.item(), 1),
+                        Chance.item(Items.YELLOW_WOOL.item(), 1),
+                        Chance.item(Items.LIME_WOOL.item(), 1),
+                        Chance.item(Items.GREEN_WOOL.item(), 1),
+                        Chance.item(Items.CYAN_WOOL.item(), 1),
+                        Chance.item(Items.LIGHT_BLUE_WOOL.item(), 1),
+                        Chance.item(Items.BLUE_WOOL.item(), 1),
+                        Chance.item(Items.PURPLE_WOOL.item(), 1),
+                        Chance.item(Items.MAGENTA_WOOL.item(), 1),
+                        Chance.item(Items.PINK_WOOL.item(), 1)));
         var colorfulStainedGlass = ItemRandomizer.customize(
                 name("colorful_stained_glass"), Order.SEQUENCE, Target.SINGLE,
                 List.of(
-                        Chance.of(Items.WHITE_STAINED_GLASS.item(), (byte) 1),
-                        Chance.of(Items.LIGHT_GRAY_STAINED_GLASS.item(), (byte) 1),
-                        Chance.of(Items.GRAY_STAINED_GLASS.item(), (byte) 1),
-                        Chance.of(Items.BLACK_STAINED_GLASS.item(), (byte) 1),
-                        Chance.of(Items.BROWN_STAINED_GLASS.item(), (byte) 1),
-                        Chance.of(Items.RED_STAINED_GLASS.item(), (byte) 1),
-                        Chance.of(Items.ORANGE_STAINED_GLASS.item(), (byte) 1),
-                        Chance.of(Items.YELLOW_STAINED_GLASS.item(), (byte) 1),
-                        Chance.of(Items.LIME_STAINED_GLASS.item(), (byte) 1),
-                        Chance.of(Items.GREEN_STAINED_GLASS.item(), (byte) 1),
-                        Chance.of(Items.CYAN_STAINED_GLASS.item(), (byte) 1),
-                        Chance.of(Items.LIGHT_BLUE_STAINED_GLASS.item(), (byte) 1),
-                        Chance.of(Items.BLUE_STAINED_GLASS.item(), (byte) 1),
-                        Chance.of(Items.PURPLE_STAINED_GLASS.item(), (byte) 1),
-                        Chance.of(Items.MAGENTA_STAINED_GLASS.item(), (byte) 1),
-                        Chance.of(Items.PINK_STAINED_GLASS.item(), (byte) 1)));
+                        Chance.item(Items.WHITE_STAINED_GLASS.item(), 1),
+                        Chance.item(Items.LIGHT_GRAY_STAINED_GLASS.item(), 1),
+                        Chance.item(Items.GRAY_STAINED_GLASS.item(), 1),
+                        Chance.item(Items.BLACK_STAINED_GLASS.item(), 1),
+                        Chance.item(Items.BROWN_STAINED_GLASS.item(), 1),
+                        Chance.item(Items.RED_STAINED_GLASS.item(), 1),
+                        Chance.item(Items.ORANGE_STAINED_GLASS.item(), 1),
+                        Chance.item(Items.YELLOW_STAINED_GLASS.item(), 1),
+                        Chance.item(Items.LIME_STAINED_GLASS.item(), 1),
+                        Chance.item(Items.GREEN_STAINED_GLASS.item(), 1),
+                        Chance.item(Items.CYAN_STAINED_GLASS.item(), 1),
+                        Chance.item(Items.LIGHT_BLUE_STAINED_GLASS.item(), 1),
+                        Chance.item(Items.BLUE_STAINED_GLASS.item(), 1),
+                        Chance.item(Items.PURPLE_STAINED_GLASS.item(), 1),
+                        Chance.item(Items.MAGENTA_STAINED_GLASS.item(), 1),
+                        Chance.item(Items.PINK_STAINED_GLASS.item(), 1)));
         var colorfulStainedGlassPane = ItemRandomizer.customize(
                 name("colorful_stained_glass_pane"), Order.SEQUENCE, Target.SINGLE,
                 List.of(
-                        Chance.of(Items.WHITE_STAINED_GLASS_PANE.item(), (byte) 1),
-                        Chance.of(Items.LIGHT_GRAY_STAINED_GLASS_PANE.item(), (byte) 1),
-                        Chance.of(Items.GRAY_STAINED_GLASS_PANE.item(), (byte) 1),
-                        Chance.of(Items.BLACK_STAINED_GLASS_PANE.item(), (byte) 1),
-                        Chance.of(Items.BROWN_STAINED_GLASS_PANE.item(), (byte) 1),
-                        Chance.of(Items.RED_STAINED_GLASS_PANE.item(), (byte) 1),
-                        Chance.of(Items.ORANGE_STAINED_GLASS_PANE.item(), (byte) 1),
-                        Chance.of(Items.YELLOW_STAINED_GLASS_PANE.item(), (byte) 1),
-                        Chance.of(Items.LIME_STAINED_GLASS_PANE.item(), (byte) 1),
-                        Chance.of(Items.GREEN_STAINED_GLASS_PANE.item(), (byte) 1),
-                        Chance.of(Items.CYAN_STAINED_GLASS_PANE.item(), (byte) 1),
-                        Chance.of(Items.LIGHT_BLUE_STAINED_GLASS_PANE.item(), (byte) 1),
-                        Chance.of(Items.BLUE_STAINED_GLASS_PANE.item(), (byte) 1),
-                        Chance.of(Items.PURPLE_STAINED_GLASS_PANE.item(), (byte) 1),
-                        Chance.of(Items.MAGENTA_STAINED_GLASS_PANE.item(), (byte) 1),
-                        Chance.of(Items.PINK_STAINED_GLASS_PANE.item(), (byte) 1)));
+                        Chance.item(Items.WHITE_STAINED_GLASS_PANE.item(), 1),
+                        Chance.item(Items.LIGHT_GRAY_STAINED_GLASS_PANE.item(), 1),
+                        Chance.item(Items.GRAY_STAINED_GLASS_PANE.item(), 1),
+                        Chance.item(Items.BLACK_STAINED_GLASS_PANE.item(), 1),
+                        Chance.item(Items.BROWN_STAINED_GLASS_PANE.item(), 1),
+                        Chance.item(Items.RED_STAINED_GLASS_PANE.item(), 1),
+                        Chance.item(Items.ORANGE_STAINED_GLASS_PANE.item(), 1),
+                        Chance.item(Items.YELLOW_STAINED_GLASS_PANE.item(), 1),
+                        Chance.item(Items.LIME_STAINED_GLASS_PANE.item(), 1),
+                        Chance.item(Items.GREEN_STAINED_GLASS_PANE.item(), 1),
+                        Chance.item(Items.CYAN_STAINED_GLASS_PANE.item(), 1),
+                        Chance.item(Items.LIGHT_BLUE_STAINED_GLASS_PANE.item(), 1),
+                        Chance.item(Items.BLUE_STAINED_GLASS_PANE.item(), 1),
+                        Chance.item(Items.PURPLE_STAINED_GLASS_PANE.item(), 1),
+                        Chance.item(Items.MAGENTA_STAINED_GLASS_PANE.item(), 1),
+                        Chance.item(Items.PINK_STAINED_GLASS_PANE.item(), 1)));
         var colorfulTerracotta = ItemRandomizer.customize(
                 name("colorful_terracotta"), Order.SEQUENCE, Target.SINGLE,
                 List.of(
-                        Chance.of(Items.WHITE_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.LIGHT_GRAY_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.GRAY_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.BLACK_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.BROWN_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.RED_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.ORANGE_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.YELLOW_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.LIME_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.GREEN_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.CYAN_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.LIGHT_BLUE_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.BLUE_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.PURPLE_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.MAGENTA_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.PINK_TERRACOTTA.item(), (byte) 1)));
+                        Chance.item(Items.WHITE_TERRACOTTA.item(), 1),
+                        Chance.item(Items.LIGHT_GRAY_TERRACOTTA.item(), 1),
+                        Chance.item(Items.GRAY_TERRACOTTA.item(), 1),
+                        Chance.item(Items.BLACK_TERRACOTTA.item(), 1),
+                        Chance.item(Items.BROWN_TERRACOTTA.item(), 1),
+                        Chance.item(Items.RED_TERRACOTTA.item(), 1),
+                        Chance.item(Items.ORANGE_TERRACOTTA.item(), 1),
+                        Chance.item(Items.YELLOW_TERRACOTTA.item(), 1),
+                        Chance.item(Items.LIME_TERRACOTTA.item(), 1),
+                        Chance.item(Items.GREEN_TERRACOTTA.item(), 1),
+                        Chance.item(Items.CYAN_TERRACOTTA.item(), 1),
+                        Chance.item(Items.LIGHT_BLUE_TERRACOTTA.item(), 1),
+                        Chance.item(Items.BLUE_TERRACOTTA.item(), 1),
+                        Chance.item(Items.PURPLE_TERRACOTTA.item(), 1),
+                        Chance.item(Items.MAGENTA_TERRACOTTA.item(), 1),
+                        Chance.item(Items.PINK_TERRACOTTA.item(), 1)));
         var colorfulGlazedTerracotta = ItemRandomizer.customize(
                 name("colorful_glazed_terracotta"), Order.SEQUENCE, Target.SINGLE,
                 List.of(
-                        Chance.of(Items.WHITE_GLAZED_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.LIGHT_GRAY_GLAZED_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.GRAY_GLAZED_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.BLACK_GLAZED_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.BROWN_GLAZED_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.RED_GLAZED_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.ORANGE_GLAZED_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.YELLOW_GLAZED_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.LIME_GLAZED_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.GREEN_GLAZED_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.CYAN_GLAZED_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.LIGHT_BLUE_GLAZED_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.BLUE_GLAZED_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.PURPLE_GLAZED_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.MAGENTA_GLAZED_TERRACOTTA.item(), (byte) 1),
-                        Chance.of(Items.PINK_GLAZED_TERRACOTTA.item(), (byte) 1)));
+                        Chance.item(Items.WHITE_GLAZED_TERRACOTTA.item(), 1),
+                        Chance.item(Items.LIGHT_GRAY_GLAZED_TERRACOTTA.item(), 1),
+                        Chance.item(Items.GRAY_GLAZED_TERRACOTTA.item(), 1),
+                        Chance.item(Items.BLACK_GLAZED_TERRACOTTA.item(), 1),
+                        Chance.item(Items.BROWN_GLAZED_TERRACOTTA.item(), 1),
+                        Chance.item(Items.RED_GLAZED_TERRACOTTA.item(), 1),
+                        Chance.item(Items.ORANGE_GLAZED_TERRACOTTA.item(), 1),
+                        Chance.item(Items.YELLOW_GLAZED_TERRACOTTA.item(), 1),
+                        Chance.item(Items.LIME_GLAZED_TERRACOTTA.item(), 1),
+                        Chance.item(Items.GREEN_GLAZED_TERRACOTTA.item(), 1),
+                        Chance.item(Items.CYAN_GLAZED_TERRACOTTA.item(), 1),
+                        Chance.item(Items.LIGHT_BLUE_GLAZED_TERRACOTTA.item(), 1),
+                        Chance.item(Items.BLUE_GLAZED_TERRACOTTA.item(), 1),
+                        Chance.item(Items.PURPLE_GLAZED_TERRACOTTA.item(), 1),
+                        Chance.item(Items.MAGENTA_GLAZED_TERRACOTTA.item(), 1),
+                        Chance.item(Items.PINK_GLAZED_TERRACOTTA.item(), 1)));
         var colorfulShulkerBox = ItemRandomizer.customize(
                 name("colorful_shulker_box"), Order.SEQUENCE, Target.SINGLE,
                 List.of(
-                        Chance.of(Items.WHITE_SHULKER_BOX.item(), (byte) 1),
-                        Chance.of(Items.LIGHT_GRAY_SHULKER_BOX.item(), (byte) 1),
-                        Chance.of(Items.GRAY_SHULKER_BOX.item(), (byte) 1),
-                        Chance.of(Items.BLACK_SHULKER_BOX.item(), (byte) 1),
-                        Chance.of(Items.BROWN_SHULKER_BOX.item(), (byte) 1),
-                        Chance.of(Items.RED_SHULKER_BOX.item(), (byte) 1),
-                        Chance.of(Items.ORANGE_SHULKER_BOX.item(), (byte) 1),
-                        Chance.of(Items.YELLOW_SHULKER_BOX.item(), (byte) 1),
-                        Chance.of(Items.LIME_SHULKER_BOX.item(), (byte) 1),
-                        Chance.of(Items.GREEN_SHULKER_BOX.item(), (byte) 1),
-                        Chance.of(Items.CYAN_SHULKER_BOX.item(), (byte) 1),
-                        Chance.of(Items.LIGHT_BLUE_SHULKER_BOX.item(), (byte) 1),
-                        Chance.of(Items.BLUE_SHULKER_BOX.item(), (byte) 1),
-                        Chance.of(Items.PURPLE_SHULKER_BOX.item(), (byte) 1),
-                        Chance.of(Items.MAGENTA_SHULKER_BOX.item(), (byte) 1),
-                        Chance.of(Items.PINK_SHULKER_BOX.item(), (byte) 1)));
+                        Chance.item(Items.WHITE_SHULKER_BOX.item(), 1),
+                        Chance.item(Items.LIGHT_GRAY_SHULKER_BOX.item(), 1),
+                        Chance.item(Items.GRAY_SHULKER_BOX.item(), 1),
+                        Chance.item(Items.BLACK_SHULKER_BOX.item(), 1),
+                        Chance.item(Items.BROWN_SHULKER_BOX.item(), 1),
+                        Chance.item(Items.RED_SHULKER_BOX.item(), 1),
+                        Chance.item(Items.ORANGE_SHULKER_BOX.item(), 1),
+                        Chance.item(Items.YELLOW_SHULKER_BOX.item(), 1),
+                        Chance.item(Items.LIME_SHULKER_BOX.item(), 1),
+                        Chance.item(Items.GREEN_SHULKER_BOX.item(), 1),
+                        Chance.item(Items.CYAN_SHULKER_BOX.item(), 1),
+                        Chance.item(Items.LIGHT_BLUE_SHULKER_BOX.item(), 1),
+                        Chance.item(Items.BLUE_SHULKER_BOX.item(), 1),
+                        Chance.item(Items.PURPLE_SHULKER_BOX.item(), 1),
+                        Chance.item(Items.MAGENTA_SHULKER_BOX.item(), 1),
+                        Chance.item(Items.PINK_SHULKER_BOX.item(), 1)));
         var colorfulBed = ItemRandomizer.customize(
                 name("colorful_bed"), Order.SEQUENCE, Target.SINGLE,
                 List.of(
-                        Chance.of(Items.WHITE_BED.item(), (byte) 1),
-                        Chance.of(Items.LIGHT_GRAY_BED.item(), (byte) 1),
-                        Chance.of(Items.GRAY_BED.item(), (byte) 1),
-                        Chance.of(Items.BLACK_BED.item(), (byte) 1),
-                        Chance.of(Items.BROWN_BED.item(), (byte) 1),
-                        Chance.of(Items.RED_BED.item(), (byte) 1),
-                        Chance.of(Items.ORANGE_BED.item(), (byte) 1),
-                        Chance.of(Items.YELLOW_BED.item(), (byte) 1),
-                        Chance.of(Items.LIME_BED.item(), (byte) 1),
-                        Chance.of(Items.GREEN_BED.item(), (byte) 1),
-                        Chance.of(Items.CYAN_BED.item(), (byte) 1),
-                        Chance.of(Items.LIGHT_BLUE_BED.item(), (byte) 1),
-                        Chance.of(Items.BLUE_BED.item(), (byte) 1),
-                        Chance.of(Items.PURPLE_BED.item(), (byte) 1),
-                        Chance.of(Items.MAGENTA_BED.item(), (byte) 1),
-                        Chance.of(Items.PINK_BED.item(), (byte) 1)));
+                        Chance.item(Items.WHITE_BED.item(), 1),
+                        Chance.item(Items.LIGHT_GRAY_BED.item(), 1),
+                        Chance.item(Items.GRAY_BED.item(), 1),
+                        Chance.item(Items.BLACK_BED.item(), 1),
+                        Chance.item(Items.BROWN_BED.item(), 1),
+                        Chance.item(Items.RED_BED.item(), 1),
+                        Chance.item(Items.ORANGE_BED.item(), 1),
+                        Chance.item(Items.YELLOW_BED.item(), 1),
+                        Chance.item(Items.LIME_BED.item(), 1),
+                        Chance.item(Items.GREEN_BED.item(), 1),
+                        Chance.item(Items.CYAN_BED.item(), 1),
+                        Chance.item(Items.LIGHT_BLUE_BED.item(), 1),
+                        Chance.item(Items.BLUE_BED.item(), 1),
+                        Chance.item(Items.PURPLE_BED.item(), 1),
+                        Chance.item(Items.MAGENTA_BED.item(), 1),
+                        Chance.item(Items.PINK_BED.item(), 1)));
         var colorfulBanner = ItemRandomizer.customize(
                 name("colorful_banner"), Order.SEQUENCE, Target.SINGLE,
                 List.of(
-                        Chance.of(Items.WHITE_BANNER.item(), (byte) 1),
-                        Chance.of(Items.LIGHT_GRAY_BANNER.item(), (byte) 1),
-                        Chance.of(Items.GRAY_BANNER.item(), (byte) 1),
-                        Chance.of(Items.BLACK_BANNER.item(), (byte) 1),
-                        Chance.of(Items.BROWN_BANNER.item(), (byte) 1),
-                        Chance.of(Items.RED_BANNER.item(), (byte) 1),
-                        Chance.of(Items.ORANGE_BANNER.item(), (byte) 1),
-                        Chance.of(Items.YELLOW_BANNER.item(), (byte) 1),
-                        Chance.of(Items.LIME_BANNER.item(), (byte) 1),
-                        Chance.of(Items.GREEN_BANNER.item(), (byte) 1),
-                        Chance.of(Items.CYAN_BANNER.item(), (byte) 1),
-                        Chance.of(Items.LIGHT_BLUE_BANNER.item(), (byte) 1),
-                        Chance.of(Items.BLUE_BANNER.item(), (byte) 1),
-                        Chance.of(Items.PURPLE_BANNER.item(), (byte) 1),
-                        Chance.of(Items.MAGENTA_BANNER.item(), (byte) 1),
-                        Chance.of(Items.PINK_BANNER.item(), (byte) 1)));
+                        Chance.item(Items.WHITE_BANNER.item(), 1),
+                        Chance.item(Items.LIGHT_GRAY_BANNER.item(), 1),
+                        Chance.item(Items.GRAY_BANNER.item(), 1),
+                        Chance.item(Items.BLACK_BANNER.item(), 1),
+                        Chance.item(Items.BROWN_BANNER.item(), 1),
+                        Chance.item(Items.RED_BANNER.item(), 1),
+                        Chance.item(Items.ORANGE_BANNER.item(), 1),
+                        Chance.item(Items.YELLOW_BANNER.item(), 1),
+                        Chance.item(Items.LIME_BANNER.item(), 1),
+                        Chance.item(Items.GREEN_BANNER.item(), 1),
+                        Chance.item(Items.CYAN_BANNER.item(), 1),
+                        Chance.item(Items.LIGHT_BLUE_BANNER.item(), 1),
+                        Chance.item(Items.BLUE_BANNER.item(), 1),
+                        Chance.item(Items.PURPLE_BANNER.item(), 1),
+                        Chance.item(Items.MAGENTA_BANNER.item(), 1),
+                        Chance.item(Items.PINK_BANNER.item(), 1)));
 
         return Stream.of(
                 ItemRandomizer.EMPTY,
@@ -407,12 +413,12 @@ public record ItemRandomizer(UUID id, Text name, Order order, Target target, Sou
     }
 
     @Override
-    public Collection<Chance<Item>> getChances() {
+    public Collection<Chance<ItemTemplate>> getChances() {
         return chances;
     }
 
     @Override
-    public Producer<Item> asProducer(long seed, boolean limitedProducer) {
+    public Producer<ItemTemplate> asProducer(long seed, boolean limitedProducer) {
         return switch (order) {
             case SEQUENCE -> Producer.createSequence(this, seed, limitedProducer && getSource() != Source.CUSTOMIZE);
             case RANDOM -> Producer.createUnordered(this, seed, limitedProducer && getSource() != Source.CUSTOMIZE);
@@ -445,7 +451,7 @@ public record ItemRandomizer(UUID id, Text name, Order order, Target target, Sou
 //        descriptions.add(Text.text("Target ").append(target.getDisplayName()));
 //        descriptions.add(Text.text("Source ").append(source.getDisplayName()));
         for (var chance : chances) {
-            descriptions.add(chance.content().getName().append(" x" + chance.chance()));
+            descriptions.add(chance.content().item().getName().append(" x" + chance.chance()));
         }
         return descriptions;
     }
@@ -462,7 +468,7 @@ public record ItemRandomizer(UUID id, Text name, Order order, Target target, Sou
                         getName(),
                         order.getDisplayName(),
                         target.getDisplayName()),
-                chances.stream().map(Chance::content).map(item -> item.getDefaultStack().getHoverName())
+                chances.stream().map(Chance::content).map(template -> template.item().getDefaultStack().getHoverName())
         );
     }
 
@@ -486,7 +492,7 @@ public record ItemRandomizer(UUID id, Text name, Order order, Target target, Sou
         return new ItemRandomizer(id, name, order, target, source, chances);
     }
 
-    public ItemRandomizer withChances(Collection<Chance<Item>> items) {
+    public ItemRandomizer withChances(Collection<Chance<ItemTemplate>> items) {
         return new ItemRandomizer(id, name, order, target, source, items);
     }
 
@@ -502,11 +508,47 @@ public record ItemRandomizer(UUID id, Text name, Order order, Target target, Sou
                         case HANDS -> List.of(player.getInventory().getSelectedItem(), player.getInventory().getOffhandItem());
                         case CUSTOMIZE -> List.of(ItemStack.empty());
                     };
-                    return withChances(itemStacks.stream().filter(itemStack -> itemStack.getItem() instanceof BlockItem).map(itemStack -> Chance.of(itemStack.getItem(), itemStack.getCount())).toList());
+                    // Each stack as it is, data included: a filled shulker box stays that box (#210).
+                    return withChances(itemStacks.stream().filter(itemStack -> itemStack.getItem() instanceof BlockItem).map(itemStack -> Chance.of(ItemTemplate.of(player.getWorld(), itemStack), itemStack.getCount())).toList());
                 }
+                return forBuild(player.getWorld());
             }
         }
         return this;
+    }
+
+    /**
+     * Whether this game can use the randomizer: one entry it cannot read (saved by a newer Minecraft,
+     * or its mod is gone) makes the whole randomizer unsupported, since drawing from the rest would
+     * change what the preset places. Sources other than a customized list take what the inventory
+     * holds now, which this game always reads.
+     */
+    public boolean isSupported(World world) {
+        return getSource() != Source.CUSTOMIZE || getChances().stream().allMatch(chance -> chance.content().isSupported(world));
+    }
+
+    /**
+     * The randomizer a build in this world uses: without chances when it is unsupported, so the build
+     * skips it like a disabled one, never placing an unreadable entry as the plain item; otherwise
+     * with data an older Minecraft saved upgraded once here. Only the build's copy changes; the
+     * preset in the config keeps every entry as saved.
+     */
+    private ItemRandomizer forBuild(World world) {
+        var chances = new ArrayList<Chance<ItemTemplate>>();
+        var changed = false;
+        for (var chance : getChances()) {
+            var template = chance.content().forBuild(world);
+            if (template == null) {
+                return withChances(List.of());
+            }
+            if (template == chance.content()) {
+                chances.add(chance);
+                continue;
+            }
+            changed = true;
+            chances.add(Chance.of(template, chance.chance()));
+        }
+        return changed ? withChances(chances) : this;
     }
 
     public enum Source {

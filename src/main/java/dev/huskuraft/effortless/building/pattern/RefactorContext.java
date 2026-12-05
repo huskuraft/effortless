@@ -1,5 +1,6 @@
 package dev.huskuraft.effortless.building.pattern;
 
+import dev.huskuraft.effortless.building.ItemTemplate;
 import dev.huskuraft.universal.api.core.BlockEntity;
 import dev.huskuraft.universal.api.core.BlockInteraction;
 import dev.huskuraft.universal.api.core.BlockItem;
@@ -9,21 +10,30 @@ import dev.huskuraft.universal.api.core.Player;
 
 public class RefactorContext {
 
-    private final Item item;
+    private final ItemTemplate template;
 
-    public RefactorContext(Item item) {
-        this.item = item;
+    public RefactorContext(ItemTemplate template) {
+        this.template = template;
+    }
+
+    public static RefactorContext of(ItemTemplate template) {
+        return new RefactorContext(template);
     }
 
     public static RefactorContext of(Item item) {
-        return new RefactorContext(item);
+        return new RefactorContext(item == null ? null : ItemTemplate.of(item));
+    }
+
+    /** What to place, data included; the placement looks for a stack matching it. */
+    public ItemTemplate template() {
+        return template;
     }
 
     public BlockState refactor(Player player, BlockInteraction blockInteraction) {
-        if (item == null) {
+        if (template == null) {
             return null;
         }
-        if (item instanceof BlockItem blockItem) {
+        if (template.item() instanceof BlockItem blockItem) {
             return blockItem.getPlacementState(player, blockInteraction);
         }
         return null;

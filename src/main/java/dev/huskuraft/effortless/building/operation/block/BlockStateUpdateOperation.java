@@ -9,6 +9,7 @@ import dev.huskuraft.universal.api.core.ItemStack;
 import dev.huskuraft.universal.api.core.StatTypes;
 import dev.huskuraft.universal.api.tag.RecordTag;
 import dev.huskuraft.effortless.building.Context;
+import dev.huskuraft.effortless.building.ItemTemplate;
 import dev.huskuraft.effortless.building.Storage;
 import dev.huskuraft.effortless.building.operation.Operation;
 import dev.huskuraft.effortless.building.operation.empty.EmptyOperation;
@@ -20,6 +21,9 @@ import dev.huskuraft.effortless.building.session.Session;
 
 public class BlockStateUpdateOperation extends BlockOperation {
 
+    /** What a randomizer or the hand picked, data included; null places any stack of the item. */
+    private final ItemTemplate template;
+
     public BlockStateUpdateOperation(
             Session session,
             Context context,
@@ -29,7 +33,40 @@ public class BlockStateUpdateOperation extends BlockOperation {
             RecordTag blockTag,
             Extras extras
     ) {
+        this(session, context, storage, interaction, blockState, blockTag, extras, null);
+    }
+
+    public BlockStateUpdateOperation(
+            Session session,
+            Context context,
+            Storage storage,
+            BlockInteraction interaction,
+            BlockState blockState,
+            RecordTag blockTag,
+            Extras extras,
+            ItemTemplate template
+    ) {
         super(session, context, storage, interaction, blockState, blockTag, extras);
+        this.template = template;
+    }
+
+    public ItemTemplate getTemplate() {
+        return template;
+    }
+
+    /**
+     * The stack to place. A template with data needs a stack carrying exactly that data, so the
+     * picked filled box is the one placed and used up. Otherwise any stack of the item does, one
+     * carrying no data first, so a plain pick does not empty someone's filled box into the world.
+     * Data this game cannot read (saved by a newer Minecraft) finds nothing, never the plain item.
+     */
+    private ItemStack findItemStack() {
+        if (template != null && template.hasData()) {
+            var wanted = template.loadStack(getWorld());
+            return wanted == null ? null : storage.searchTag(wanted).orElse(null);
+        }
+        var item = getBlockState().getItem();
+        return storage.searchTag(item.getDefaultStack()).or(() -> storage.search(item)).orElse(null);
     }
 
     protected boolean destroyBlockInternal() {
@@ -178,7 +215,7 @@ public class BlockStateUpdateOperation extends BlockOperation {
         }
 
         if (!getBlockState().isAir()) {
-            var itemStack = storage.search(getBlockState().getItem()).orElse(null);
+            var itemStack = findItemStack();
 
             if (itemStack == null || itemStack.isEmpty()) {
                 return BlockOperationResultType.FAIL_PLACE_ITEM_INSUFFICIENT;
@@ -190,13 +227,13 @@ public class BlockStateUpdateOperation extends BlockOperation {
 
             var estimation = getItemCountEstimation();
             if (!getPlayer().getGameMode().isCreative()) {
-                if (storage.getCount(itemStack.getItem()) < estimation) {
+                if (storage.getCount(itemStack) < estimation) {
                     return BlockOperationResultType.FAIL_PLACE_ITEM_INSUFFICIENT;
                 }
             }
 
             if (context.isPreviewType() || context.isBuildClientType()) {
-                storage.consume(itemStack.getItem(), estimation);
+                storage.consume(itemStack, estimation);
                 return BlockOperationResultType.CONSUME;
             }
 
@@ -217,7 +254,8 @@ public class BlockStateUpdateOperation extends BlockOperation {
                         blockItem.getBlock().place(getWorld(), getPlayer(), getBlockPosition(), getBlockState(), itemStack);
                     }
                     if (placed && !getPlayer().getGameMode().isCreative()) {
-                        storage.consume(blockItem, getItemCountEstimation());
+                        // The same stack the data came from, not just any of the item.
+                        storage.consume(itemStack, getItemCountEstimation());
                     }
                 }
                 getPlayer().setItemStack(getHand(), originalItemStack);
@@ -267,7 +305,7 @@ public class BlockStateUpdateOperation extends BlockOperation {
 
     @Override
     public Operation move(MoveContext moveContext) {
-        return new BlockStateUpdateOperation(session, context, storage, moveContext.move(interaction), blockState, entityTag, extras);
+        return new BlockStateUpdateOperation(session, context, storage, moveContext.move(interaction), blockState, entityTag, extras, template);
     }
 
     @Override
@@ -275,7 +313,7 @@ public class BlockStateUpdateOperation extends BlockOperation {
         if (!mirrorContext.isInBounds(getBlockPosition().getCenter())) {
             return new EmptyOperation(context);
         }
-        return new BlockStateUpdateOperation(session, context, storage, mirrorContext.mirror(interaction), mirrorContext.mirror(blockState), entityTag, mirrorContext.mirror(extras));
+        return new BlockStateUpdateOperation(session, context, storage, mirrorContext.mirror(interaction), mirrorContext.mirror(blockState), entityTag, mirrorContext.mirror(extras), template);
     }
 
     @Override
@@ -283,12 +321,12 @@ public class BlockStateUpdateOperation extends BlockOperation {
         if (!rotateContext.isInBounds(getBlockPosition().getCenter())) {
             return new EmptyOperation(context);
         }
-        return new BlockStateUpdateOperation(session, context, storage, rotateContext.rotate(interaction), rotateContext.rotate(blockState), entityTag, rotateContext.rotate(extras));
+        return new BlockStateUpdateOperation(session, context, storage, rotateContext.rotate(interaction), rotateContext.rotate(blockState), entityTag, rotateContext.rotate(extras), template);
     }
 
     @Override
     public Operation refactor(RefactorContext refactorContext) {
-        return new BlockStateUpdateOperation(session, context, storage, interaction, refactorContext.refactor(getPlayer(), getInteraction()), entityTag, extras);
+        return new BlockStateUpdateOperation(session, context, storage, interaction, refactorContext.refactor(getPlayer(), getInteraction()), entityTag, extras, refactorContext.template());
     }
 
     @Override

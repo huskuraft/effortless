@@ -16,6 +16,7 @@ import dev.huskuraft.universal.api.tag.RecordTag;
 import dev.huskuraft.effortless.building.BuildState;
 import dev.huskuraft.effortless.building.BuildType;
 import dev.huskuraft.effortless.building.Context;
+import dev.huskuraft.effortless.building.ItemTemplate;
 import dev.huskuraft.effortless.building.Storage;
 import dev.huskuraft.effortless.building.clipboard.Snapshot;
 import dev.huskuraft.effortless.building.interceptor.BuildInterceptor;
@@ -90,7 +91,10 @@ public class BatchBuildSession implements Session {
 
     protected BatchOperation create(World world, Player player, Context context) {
         var storage = Storage.create(player, context.isPreviewType() || context.isBuildClientType()); // TODO: 21/5/24 use storage from context
-        var inHandTransformer = ItemRandomizer.single(null, player.getItemStack(InteractionHand.MAIN).getItem());
+        // The held stack as it is: holding a filled shulker box places that box, not the first
+        // box of the inventory, whose contents would be placed instead.
+        var held = player.getItemStack(InteractionHand.MAIN);
+        var inHandTransformer = ItemRandomizer.single(null, held.isEmpty() ? ItemTemplate.of(held.getItem()) : ItemTemplate.of(world, held));
         var operations = (BatchOperation) new DeferredBatchOperation(context, () -> switch (context.buildState()) {
             case IDLE -> Stream.<BlockOperation>empty();
             case BREAK_BLOCK ->

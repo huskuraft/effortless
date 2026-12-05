@@ -23,9 +23,10 @@ import dev.huskuraft.universal.api.tag.OutputStreamTagWriter;
 import dev.huskuraft.universal.api.text.Text;
 
 /**
- * The effortless tests' {@link ContentFactory}: statistics only, which block placement records
- * ({@code StatTypes.ITEM_USED}). Its package carries no loader marker, so {@code PlatformLoader}
- * takes it as a vanilla implementation.
+ * The effortless tests' {@link ContentFactory}: statistics, which block placement records
+ * ({@code StatTypes.ITEM_USED}), and plain texts, which classes like {@code ItemRandomizer} build in
+ * static fields. Its package carries no loader marker, so {@code PlatformLoader} takes it as a
+ * vanilla implementation.
  */
 @AutoService(ContentFactory.class)
 public final class TestContentFactory implements ContentFactory {
@@ -49,22 +50,40 @@ public final class TestContentFactory implements ContentFactory {
 
     @Override
     public Text newText() {
-        throw unsupported();
+        return text("");
     }
 
     @Override
     public Text newText(String text) {
-        throw unsupported();
+        return text(text);
     }
 
     @Override
     public Text newTranslatableText(String text) {
-        throw unsupported();
+        return text(text);
     }
 
     @Override
     public Text newTranslatableText(String text, Object... args) {
-        throw unsupported();
+        return text(text);
+    }
+
+    /**
+     * A text that only knows its contents (a translation key stays the key), enough for the names
+     * effortless's classes build in static fields. Styling or appending gives it back unchanged.
+     */
+    private static Text text(String contents) {
+        return (Text) Proxy.newProxyInstance(Text.class.getClassLoader(), new Class<?>[]{Text.class}, (proxy, method, args) -> {
+            if (method.getReturnType() == Text.class) {
+                return proxy;
+            }
+            return switch (method.getName()) {
+                case "getString", "toString" -> contents;
+                case "hashCode" -> System.identityHashCode(proxy);
+                case "equals" -> proxy == args[0];
+                default -> null;
+            };
+        });
     }
 
     @Override

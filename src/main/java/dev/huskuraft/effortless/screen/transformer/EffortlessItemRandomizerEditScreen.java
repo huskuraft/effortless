@@ -14,6 +14,7 @@ import dev.huskuraft.universal.api.gui.tooltip.TooltipHelper;
 import dev.huskuraft.universal.api.platform.Entrance;
 import dev.huskuraft.universal.api.text.ChatFormatting;
 import dev.huskuraft.universal.api.text.Text;
+import dev.huskuraft.effortless.building.ItemTemplate;
 import dev.huskuraft.effortless.building.pattern.randomize.Chance;
 import dev.huskuraft.effortless.building.pattern.randomize.ItemRandomizer;
 import dev.huskuraft.effortless.building.pattern.randomize.Randomizer;
@@ -94,11 +95,13 @@ public class EffortlessItemRandomizerEditScreen extends AbstractPanelScreen {
             entries.deleteSelected();
         }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 1f, 0.5f, 0.25f).build());
         this.addButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.transformer.randomizer.edit.add"), button -> {
-            new EffortlessItemPickerScreen(
+            EffortlessItemPickerScreen.withInventory(
                     getEntrance(),
                     item -> item instanceof BlockItem || item.equals(Items.AIR.item()),
-                    item -> {
-                        entries.insertSelected(Chance.of(item, 1));
+                    itemStack -> {
+                        // From the inventory it keeps its data (a filled shulker box); from the
+                        // creative list it is the plain item.
+                        entries.insertSelected(Chance.of(ItemTemplate.of(getEntrance().getClient().getWorld(), itemStack), 1));
                         onReload();
                     }
             ).attach();

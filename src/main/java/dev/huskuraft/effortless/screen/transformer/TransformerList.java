@@ -1,6 +1,7 @@
 package dev.huskuraft.effortless.screen.transformer;
 
 import java.text.DecimalFormat;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -14,6 +15,7 @@ import dev.huskuraft.universal.api.gui.slot.SlotData;
 import dev.huskuraft.universal.api.gui.slot.TextSlot;
 import dev.huskuraft.universal.api.gui.text.TextWidget;
 import dev.huskuraft.universal.api.platform.Entrance;
+import dev.huskuraft.universal.api.text.ChatFormatting;
 import dev.huskuraft.universal.api.text.Text;
 import dev.huskuraft.effortless.building.pattern.Transformer;
 import dev.huskuraft.effortless.building.pattern.array.ArrayTransformer;
@@ -69,7 +71,7 @@ public final class TransformerList extends EditableEntryList<Transformer> {
         @Override
         public void onCreate() {
             this.textSlot = addWidget(new TextSlot(getEntrance(), getX(), getY(), Dimens.ICON_WIDTH, Dimens.ICON_HEIGHT, getSymbol()));
-            this.titleTextWidget = addWidget(new TextWidget(getEntrance(), getX() + Dimens.ICON_WIDTH + 2, getY() + 2, getItem().getName()));
+            this.titleTextWidget = addWidget(new TextWidget(getEntrance(), getX() + Dimens.ICON_WIDTH + 2, getY() + 2, getTitle()));
             this.slotContainer = addWidget(new SlotContainer(getEntrance(), getX() + Dimens.ICON_WIDTH + 2, getY() + 12, 0, 0));
         }
 
@@ -81,6 +83,10 @@ public final class TransformerList extends EditableEntryList<Transformer> {
         }
 
         protected abstract List<SlotData> getData();
+
+        protected Text getTitle() {
+            return getItem().getName();
+        }
 
         protected Text getSymbol() {
             return getSymbol(getItem());
@@ -117,10 +123,37 @@ public final class TransformerList extends EditableEntryList<Transformer> {
             super(entrance, entryList, randomizer);
         }
 
+        /** Whether this game can use it; outside a world nothing can be checked. */
+        private boolean isSupported() {
+            var player = getEntrance().getClient().getPlayer();
+            return player == null || getItem().isSupported(player.getWorld());
+        }
+
+        @Override
+        protected Text getTitle() {
+            if (isSupported()) {
+                return super.getTitle();
+            }
+            return super.getTitle().copy().withStyle(ChatFormatting.RED);
+        }
+
+        @Override
+        public List<Text> getTooltip() {
+            if (isSupported()) {
+                return super.getTooltip();
+            }
+            var tooltip = new ArrayList<Text>();
+            tooltip.add(Text.translate("effortless.transformer.randomizer.unsupported.title").withStyle(ChatFormatting.RED));
+            tooltip.add(Text.translate("effortless.transformer.randomizer.unsupported.item").withStyle(ChatFormatting.GRAY));
+            tooltip.addAll(super.getTooltip());
+            return tooltip;
+        }
+
         @Override
         protected List<SlotData> getData() {
             if (getItem().getSource() == ItemRandomizer.Source.CUSTOMIZE) {
-                return getItem().getChances().stream().map(chance -> new SlotData.ItemStackSymbol(chance.content().getDefaultStack(), Text.text(String.valueOf(chance.chance())))).collect(Collectors.toList());
+                var player = getEntrance().getClient().getPlayer();
+                return getItem().getChances().stream().map(chance -> new SlotData.ItemStackSymbol(player == null ? chance.content().item().getDefaultStack() : chance.content().toStack(player.getWorld()), Text.text(String.valueOf(chance.chance())))).collect(Collectors.toList());
             }
             return List.of();
         }

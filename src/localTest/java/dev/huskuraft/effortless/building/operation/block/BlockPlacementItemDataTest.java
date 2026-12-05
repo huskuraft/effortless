@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import dev.huskuraft.effortless.building.BuildState;
 import dev.huskuraft.effortless.building.BuildType;
 import dev.huskuraft.effortless.building.Context;
+import dev.huskuraft.effortless.building.ItemTemplate;
 import dev.huskuraft.effortless.building.Storage;
 import dev.huskuraft.effortless.building.session.Session;
 import dev.huskuraft.universal.api.core.Block;
@@ -37,6 +38,8 @@ import dev.huskuraft.universal.api.core.WorldBorder;
 class BlockPlacementItemDataTest {
 
     private static final BlockPosition POSITION = new BlockPosition(3, 64, -7);
+    /** The data version the fake world runs (1.20.1). */
+    private static final int CURRENT = 3465;
 
     /** One build of one block, with every fake it touches recorded in {@link #recorder}. */
     private static final class Scene {
@@ -55,10 +58,20 @@ class BlockPlacementItemDataTest {
         final World world;
         final Player player;
         final Storage storage;
+        /** The storage fake's answers; a test may replace one before {@link #build}. */
+        final java.util.Map<String, java.util.function.Function<Object[], Object>> storageAnswers;
+        /** What {@code item.getDefaultStack()} gives: the plain stack a pick without data looks for. */
+        final ItemStack plain;
+        /** What a world loads a picked template's data into. */
+        final ItemStack wanted;
+        /** The data version the picked data was saved in; above {@link #CURRENT} a newer Minecraft saved it. */
+        int savedIn = CURRENT;
 
         Scene(GameMode gameMode, boolean blockSet, boolean worldHasBlock) {
             this.blockSet = blockSet;
-            this.item = recorder.fake(BlockItem.class, "item", answers("getBlock", block, "setBlockOnly", blockSet, "applyItemData", true));
+            this.plain = recorder.fake(ItemStack.class, "plain", answers("isEmpty", false));
+            this.wanted = recorder.fake(ItemStack.class, "wanted", answers("isEmpty", false));
+            this.item = recorder.fake(BlockItem.class, "item", answers("getBlock", block, "setBlockOnly", blockSet, "applyItemData", true, "getDefaultStack", plain));
             this.stack = recorder.fake(ItemStack.class, "stack", answers("getItem", item, "isEmpty", false, "getCount", 1));
             this.hand = recorder.fake(ItemStack.class, "hand", answers("isEmpty", false, "copy", (Object) null));
             this.placed = recorder.fake(BlockState.class, "placed", answers("isAir", false, "getItem", item, "getRequiredItemCount", 1, "getBlock", block));
@@ -75,20 +88,29 @@ class BlockPlacementItemDataTest {
                     "getMinBuildHeight", -64,
                     "getMaxBuildHeight", 320,
                     "removeBlock", true,
-                    "isClient", false));
+                    "isClient", false,
+                    "getDataVersion", (java.util.function.Function<Object[], Object>) args -> args.length == 0 ? CURRENT : savedIn,
+                    "canLoadItemStack", (java.util.function.Function<Object[], Object>) args -> savedIn <= CURRENT,
+                    "loadItemStack", wanted));
             this.player = recorder.fake(Player.class, "player", answers(
                     "getGameMode", gameMode,
                     "getItemStack", hand,
                     "setItemStack", null,
                     "awardStat", null));
-            this.storage = recorder.fake(Storage.class, "storage", answers(
+            this.storageAnswers = answers(
+                    "searchTag", Optional.of(stack),
                     "search", Optional.of(stack),
                     "getCount", 64,
                     "consume", (java.util.function.Function<Object[], Object>) args -> args.length == 2 ? args[1] : Boolean.TRUE,
-                    "contents", List.of()));
+                    "contents", List.of());
+            this.storage = recorder.fake(Storage.class, "storage", storageAnswers);
         }
 
         BlockOperationResultType build(BuildType buildType, boolean breaking) {
+            return build(buildType, breaking, null);
+        }
+
+        BlockOperationResultType build(BuildType buildType, boolean breaking, ItemTemplate template) {
             var session = recorder.fake(Session.class, "session", answers("getWorld", world, "getPlayer", player, "getInterceptors", List.of()));
             var context = Context.defaultSet()
                     .withBuildState(breaking ? BuildState.BREAK_BLOCK : BuildState.PLACE_BLOCK)
@@ -96,7 +118,7 @@ class BlockPlacementItemDataTest {
                     .withExtras(new Context.Extras(dimension, null, player.getGameMode(), 0L, null));
             var interaction = new BlockInteraction(POSITION.getCenter(), Direction.UP, POSITION, false);
             var target = breaking ? recorder.fake(BlockState.class, "target", answers("isAir", true)) : placed;
-            return new BlockStateUpdateOperation(session, context, storage, interaction, target, null, null).updateBlock();
+            return new BlockStateUpdateOperation(session, context, storage, interaction, target, null, null, template).updateBlock();
         }
     }
 
@@ -171,6 +193,75 @@ class BlockPlacementItemDataTest {
         var handSets = scene.recorder.named("player.setItemStack");
         assertSame(scene.stack, handSets.get(0).args()[1], "placed from the inventory stack");
         assertSame(scene.hand, handSets.get(handSets.size() - 1).args()[1], "hand restored");
+    }
+
+    // ---- what is placed: a picked template's data, or a plain stack first ------------------------
+
+    private static ItemTemplate pickedWithData(Scene scene) {
+        return new ItemTemplate(scene.item, scene.recorder.fake(dev.huskuraft.universal.api.tag.RecordTag.class, "data", answers()));
+    }
+
+    /** A pick with data (a filled box from the inventory) places a stack carrying exactly that data. */
+    @Test
+    void pickWithDataLooksForThatData() {
+        var scene = new Scene(GameMode.SURVIVAL, true, false);
+        scene.build(BuildType.BUILD, false, pickedWithData(scene));
+        var searched = scene.recorder.named("storage.searchTag");
+        assertEquals(1, searched.size());
+        assertSame(scene.wanted, searched.get(0).args()[0], "the template's data, loaded in this world");
+        assertEquals(0, scene.recorder.named("storage.search").size(), "no other box of the item will do");
+    }
+
+    /** No stack carries the picked data: refused, not placed from a different box. */
+    @Test
+    void pickWithDataAndNoSuchStackIsInsufficient() {
+        var scene = new Scene(GameMode.SURVIVAL, true, false);
+        scene.storageAnswers.put("searchTag", args -> Optional.empty());
+        assertEquals(BlockOperationResultType.FAIL_PLACE_ITEM_INSUFFICIENT, scene.build(BuildType.BUILD, false, pickedWithData(scene)));
+        assertEquals(0, scene.recorder.named("item.setBlockOnly").size());
+    }
+
+    /**
+     * A pick a newer Minecraft saved cannot be read here: refused, and never placed as the plain item
+     * (an empty box), since nothing even looks for one.
+     */
+    @Test
+    void pickFromANewerVersionIsRefusedNotPlacedPlain() {
+        var scene = new Scene(GameMode.SURVIVAL, true, false);
+        scene.savedIn = CURRENT + 1;
+        assertEquals(BlockOperationResultType.FAIL_PLACE_ITEM_INSUFFICIENT, scene.build(BuildType.BUILD, false, pickedWithData(scene)));
+        assertEquals(0, scene.recorder.named("world.loadItemStack").size(), "newer data is never parsed");
+        assertEquals(0, scene.recorder.named("storage.searchTag").size());
+        assertEquals(0, scene.recorder.named("storage.search").size());
+        assertEquals(0, scene.recorder.named("item.setBlockOnly").size());
+    }
+
+    /** A plain pick takes a stack without data first, so it does not empty a filled box into the world. */
+    @Test
+    void plainPickPrefersAStackWithoutData() {
+        var scene = new Scene(GameMode.SURVIVAL, true, false);
+        scene.build(BuildType.BUILD, false);
+        assertSame(scene.plain, scene.recorder.named("storage.searchTag").get(0).args()[0]);
+        assertEquals(0, scene.recorder.named("storage.search").size());
+    }
+
+    /** Only stacks with data left: a plain pick still places one of them, as before. */
+    @Test
+    void plainPickFallsBackToAnyStackOfTheItem() {
+        var scene = new Scene(GameMode.SURVIVAL, true, false);
+        scene.storageAnswers.put("searchTag", args -> Optional.empty());
+        scene.build(BuildType.BUILD, false);
+        assertEquals(1, scene.recorder.named("storage.search").size());
+        assertEquals(1, scene.recorder.named("item.applyItemData").size());
+    }
+
+    /** What is used up is the stack whose data was placed, counted by its data. */
+    @Test
+    void theStackPlacedIsTheStackUsedUp() {
+        var scene = new Scene(GameMode.SURVIVAL, true, false);
+        scene.build(BuildType.BUILD, false, pickedWithData(scene));
+        assertSame(scene.stack, scene.recorder.named("storage.getCount").get(0).args()[0]);
+        assertSame(scene.stack, scene.recorder.named("storage.consume").get(0).args()[0]);
     }
 
     @Test

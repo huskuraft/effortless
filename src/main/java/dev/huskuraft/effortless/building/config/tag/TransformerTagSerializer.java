@@ -17,6 +17,7 @@ import dev.huskuraft.effortless.building.pattern.Transformers;
 import dev.huskuraft.effortless.building.pattern.array.ArrayTransformer;
 import dev.huskuraft.effortless.building.pattern.mirror.MirrorTransformer;
 import dev.huskuraft.effortless.building.pattern.raidal.RadialTransformer;
+import dev.huskuraft.effortless.building.ItemTemplate;
 import dev.huskuraft.effortless.building.pattern.randomize.Chance;
 import dev.huskuraft.effortless.building.pattern.randomize.ItemRandomizer;
 
@@ -259,27 +260,34 @@ public class TransformerTagSerializer implements TagSerializer<Transformer> {
         }
     }
 
-    public static class ItemChanceTagSerializer implements TagSerializer<Chance<Item>> {
+    public static class ItemChanceTagSerializer implements TagSerializer<Chance<ItemTemplate>> {
 
         private static final String TAG_CONTENT = "Content";
         private static final String TAG_CHANCE = "Chance";
+        /** The picked stack's data, absent for a plain item. */
+        private static final String TAG_DATA = "Data";
 
         @Override
-        public Chance<Item> decode(Tag tag) {
-            return Chance.of(tag.asRecord().getItem(TAG_CONTENT), tag.asRecord().getInt(TAG_CHANCE));
+        public Chance<ItemTemplate> decode(Tag tag) {
+            var record = tag.asRecord();
+            var data = record.getTag(TAG_DATA);
+            return Chance.of(new ItemTemplate(record.getItem(TAG_CONTENT), data == null ? null : data.asRecord()), record.getInt(TAG_CHANCE));
         }
 
         @Override
-        public Tag encode(Chance<Item> chance) {
+        public Tag encode(Chance<ItemTemplate> chance) {
             var tag = RecordTag.newRecord();
-            tag.asRecord().putItem(TAG_CONTENT, chance.content());
+            tag.asRecord().putItem(TAG_CONTENT, chance.content().item());
             tag.asRecord().putInt(TAG_CHANCE, chance.chance());
+            if (chance.content().hasData()) {
+                tag.asRecord().putTag(TAG_DATA, chance.content().data());
+            }
             return tag;
         }
 
         @Override
-        public Chance<Item> validate(Chance<Item> value) {
-            if (value == null || value.content() == null) return Chance.of(Items.AIR.item(), (byte) 0);
+        public Chance<ItemTemplate> validate(Chance<ItemTemplate> value) {
+            if (value == null || value.content() == null || value.content().item() == null) return Chance.item(Items.AIR.item(), 0);
             return value;
         }
     }

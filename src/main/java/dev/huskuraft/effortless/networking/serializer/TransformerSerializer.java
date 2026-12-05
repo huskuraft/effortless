@@ -8,6 +8,7 @@ import dev.huskuraft.effortless.building.pattern.Transformers;
 import dev.huskuraft.effortless.building.pattern.array.ArrayTransformer;
 import dev.huskuraft.effortless.building.pattern.mirror.MirrorTransformer;
 import dev.huskuraft.effortless.building.pattern.raidal.RadialTransformer;
+import dev.huskuraft.effortless.building.ItemTemplate;
 import dev.huskuraft.effortless.building.pattern.randomize.Chance;
 import dev.huskuraft.effortless.building.pattern.randomize.ItemRandomizer;
 
@@ -138,7 +139,8 @@ public class TransformerSerializer implements NetByteBufSerializer<Transformer> 
                     byteBuf.readEnum(ItemRandomizer.Target.class),
                     byteBuf.readEnum(ItemRandomizer.Source.class),
                     byteBuf.readList(buffer1 -> {
-                        return Chance.of(buffer1.readItem(), buffer1.readVarInt());
+                        // In write order: item, its data if picked with any, chance.
+                        return Chance.of(new ItemTemplate(buffer1.readItem(), buffer1.readNullable(NetByteBuf::readRecordTag)), buffer1.readVarInt());
                     })
             );
         }
@@ -151,7 +153,8 @@ public class TransformerSerializer implements NetByteBufSerializer<Transformer> 
             byteBuf.writeEnum(transformer.getTarget());
             byteBuf.writeEnum(transformer.getSource());
             byteBuf.writeList(transformer.getChances(), (buf, chance) -> {
-                buf.writeItem(chance.content());
+                buf.writeItem(chance.content().item());
+                buf.writeNullable(chance.content().data(), NetByteBuf::writeRecordTag);
                 buf.writeVarInt(chance.chance());
             });
         }
