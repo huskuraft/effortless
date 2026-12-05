@@ -2,10 +2,9 @@
 
 # Effortless Structure
 
-[Effortless Structure]() is a multiplatform mod for placing and breaking blocks in Minecraft. It offers a set of modes
-allowing players to create structures and designs with ease. Additionally, it includes an randomizer that randomly
-selects items
-from a pre-defined list for random placement.
+[Effortless Structure](https://modrinth.com/mod/effortless) is a multiplatform mod for placing and breaking blocks in
+Minecraft. It offers build modes that let players create structures and designs with ease, patterns that mirror, repeat
+or randomize what they place, and a clipboard to copy and paste structures.
 
 <div style="text-align: center">
     <a href="https://modrinth.com/mod/effortless">Modrinth</a>
@@ -21,62 +20,69 @@ from a pre-defined list for random placement.
 
 ## Features
 
-- Pure Vanilla Compatibility: This mod is designed to be fully compatible with a pure vanilla game without adding new
-  items or making incompatible modifications.
-- Item Randomizer: This mod includes an item randomizer that lets players place blocks and entities randomly from a
-  pre-defined list.
-- Clipboard: This mod includes a clipboard that lets players copy and paste blocks and entities between worlds.
+- Pure vanilla compatibility: the mod adds no new items and makes no incompatible changes to the game.
+- Build modes: place and break lines, walls, floors, cubes, circles, spheres and more in one go.
+- Patterns: mirror, repeat or rotate builds, and randomize the blocks they place.
+- Item randomizer: place items picked at random from a list, or from your inventory with their contents.
+- Clipboard: copy and paste structures with their container contents, with a history and a library of copies.
+- Claims: respects claims and protection settings of Open Parties and Claims and FTB Chunks.
+- Translations: available in 20 languages.
 
 ## Platforms
 
-- You need to install this mod on both the client side and server side.
-- You can use this mod on servers with different platforms from your client.
-- You can use the same mod jar file on multiple targets.
+- Install the mod on both the client and the server.
+- The server can run a different loader than the client.
+- One jar works on every loader listed for its Minecraft version.
 
 ### Targets
 
-| Filename                      | Targets                  | Fabric  |  Quilt  |  Forge  | NeoForge |
-|-------------------------------|--------------------------|:-------:|:-------:|:-------:|:--------:|
-| `effortless-1.21.3-3.2.0.jar` | `1.21.3` `1.21.2`        | &check; | &check; | &check; | &check;  |
-| `effortless-1.21.1-3.2.0.jar` | `1.21.1` `1.21`          | &check; | &check; | &check; | &check;  |
-| `effortless-1.20.6-3.2.0.jar` | `1.20.6` `1.20.5`        | &check; | &check; | &check; | &check;  |
-| `effortless-1.20.4-3.2.0.jar` | `1.20.4` `1.20.3`        | &check; | &check; | &check; |          |
-| `effortless-1.20.2-3.2.0.jar` | `1.20.2`                 | &check; | &check; | &check; |          |
-| `effortless-1.20.1-3.2.0.jar` | `1.20.1` `1.20`          | &check; | &check; | &check; |          |
-| `effortless-1.19.4-3.2.0.jar` | `1.19.4`                 | &check; | &check; | &check; |          |
-| `effortless-1.19.3-3.2.0.jar` | `1.19.3`                 | &check; | &check; | &check; |          |
-| `effortless-1.19.2-3.2.0.jar` | `1.19.2` `1.19.1` `1.19` | &check; | &check; | &check; |          |
-| `effortless-1.18.2-3.2.0.jar` | `1.18.2`                 | &check; | &check; | &check; |          |
-| `effortless-1.18.1-3.2.0.jar` | `1.18.1` `1.18`          | &check; | &check; | &check; |          |
-| `effortless-1.17.1-3.2.0.jar` | `1.17.1`                 | &check; | &check; | &check; |          |
-|                               | `1.17  `                 |         |         |         |          |
+| Minecraft                  | Fabric  |  Quilt  |  Forge  | NeoForge | Open PAC | FTB Chunks |
+|----------------------------|:-------:|:-------:|:-------:|:--------:|:--------:|:----------:|
+| `26.3`                     | &check; | &check; |         | &check;  | &check;  |            |
+| `26.2`                     | &check; | &check; |         | &check;  | &check;  |            |
+| `26.1.2` `26.1.1` `26.1`   | &check; | &check; |         | &check;  | &check;  |  &check;   |
+| `1.21.11`                  | &check; | &check; |         | &check;  | &check;  |  &check;   |
+| `1.21.10`                  | &check; | &check; |         | &check;  | &check;  |            |
+| `1.21.9`                   | &check; | &check; |         | &check;  | &check;  |            |
+| `1.21.8` `1.21.7` `1.21.6` | &check; | &check; |         | &check;  | &check;  |            |
+| `1.21.5`                   | &check; | &check; |         | &check;  | &check;  |            |
+| `1.21.4`                   | &check; | &check; |         | &check;  | &check;  |            |
+| `1.21.3` `1.21.2`          | &check; | &check; |         | &check;  | &check;  |            |
+| `1.21.1` `1.21`            | &check; | &check; | &check; | &check;  | &check;  |  &check;   |
+| `1.20.6` `1.20.5`          | &check; | &check; | &check; | &check;  | &check;  |  &check;   |
+| `1.20.4` `1.20.3`          | &check; | &check; | &check; |          | &check;  |  &check;   |
+| `1.20.2`                   | &check; | &check; | &check; |          | &check;  |            |
+| `1.20.1` `1.20`            | &check; | &check; | &check; |          | &check;  |  &check;   |
+| `1.19.4`                   | &check; | &check; | &check; |          | &check;  |            |
+| `1.19.3`                   | &check; | &check; | &check; |          | &check;  |            |
+| `1.19.2` `1.19.1` `1.19`   | &check; | &check; | &check; |          | &check;  |  &check;   |
+| `1.18.2`                   | &check; | &check; | &check; |          | &check;  |  &check;   |
+| `1.18.1` `1.18`            | &check; | &check; | &check; |          |          |  &check;   |
+| `1.17.1`                   | &check; | &check; | &check; |          |          |            |
 
-### Plugins
+### Integrations
 
-- You can use this mod together with these plugins.
+- The mod works together with these mods when they are installed. The Open PAC and FTB Chunks columns above show the
+  Minecraft versions those mods are released for.
 
 | Name                                                                                                                                                                    | Supported | Note                                                   |
 |-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:---------:|--------------------------------------------------------|
-| [Open Parties and Claims](https://modrinth.com/mod/open-parties-and-claims)                                                                                             |  &check;  | Allows you to claim chunks and add build permissions.  |
-| [FTB Chunks Fabric](https://www.curseforge.com/minecraft/mc-mods/ftb-chunks-fabric) / [FTB Chunks Forge](https://www.curseforge.com/minecraft/mc-mods/ftb-chunks-forge) |  &check;  | Allows you to claim chunks and add build permissions.  |
+| [Open Parties and Claims](https://modrinth.com/mod/open-parties-and-claims)                                                                                             |  &check;  | Builds follow claims and their protection settings.    |
+| [FTB Chunks Fabric](https://www.curseforge.com/minecraft/mc-mods/ftb-chunks-fabric) / [FTB Chunks Forge](https://www.curseforge.com/minecraft/mc-mods/ftb-chunks-forge) |  &check;  | Builds follow claims, allies and protection settings.  |
 | [ViaFabric](https://github.com/ViaVersion/ViaFabric) / [ViaForge](https://github.com/ViaVersion/ViaForge)                                                               |  &check;  | Allows you to connect to a different Minecraft version |
 
 ## How to Use
 
-- Hold **LEFT_ALT/LEFT_OPTION** key to open **Build Mode Radial**. You can switch build modes to create different
-  structures. There are buttons for **Undo/Redo**, **Replace**, **Settings**, **Pattern** and **Clipboard** on the
-  left side.
-
-- Click **ATTACK/DESTROY** key to start destroying blocks.
-- Click **USE_ITEM/PLACE_BLOCK** key to start placing/interacting blocks.
-
-- Click **LEFT_BRACKET** key to perform **Undo**. You can undo your last build operation.
-- Click **RIGHT_BRACKET** key to perform **Redo**. You can redo your last build operation.
+- Hold **LEFT_ALT/LEFT_OPTION** to open the **Build Mode Radial** and switch build modes. The buttons on the left side
+  open **Undo/Redo**, **Replace**, **Settings**, **Pattern** and **Clipboard**.
+- Press **ATTACK/DESTROY** to start breaking blocks.
+- Press **USE_ITEM/PLACE_BLOCK** to start placing blocks or interacting with them.
+- Press **LEFT_BRACKET** to undo and **RIGHT_BRACKET** to redo your last build.
+- With the clipboard on, move the pasted structure with the **arrow keys**, **PAGE_UP** and **PAGE_DOWN**.
 
 ### Build Modes
 
-- Build modes are the basic shapes you need to choose when creating a structure. There are currently 13 different types
-  of shapes. Each one has unique features like hollow or filled.
+- Build modes are the shapes a build is made of. There are 13 shapes, many of them hollow or filled.
 
 - **Disable**: Place in the vanilla way.
 - **Single**: Place with increased reach distance.
@@ -95,53 +101,59 @@ from a pre-defined list for random placement.
 
 ### Replace
 
-- You can choose how to replace blocks when placing new blocks.
+- You can choose which blocks a build replaces.
 
-- **Disable**: Replace air and replaceable blocks like grass only when placing new blocks.
-- **Blocks and Air**: Replace air and blocks that can be destroyed by tools when placing new blocks.
-- **Blocks Only**: Replace blocks that can be destroyed by tools only when placing new blocks.
-- **Offhand Only**: Replace blocks that holding in your offhand only when placing new blocks.
+- **Disable**: Replace only air and replaceable blocks like grass.
+- **Blocks and Air**: Replace air and blocks that can be broken with tools.
+- **Blocks Only**: Replace only blocks that can be broken with tools.
+- **Offhand Only**: Replace only the block held in your offhand.
 
 ### Pattern
 
-- You can create complex shapes by combining different transformers. You can use a mirror to create a mirrored copy of a
-  wall shape, or use an item randomizer to create a wall of random blocks. There are currently 4 types of transformers.
+- You can create complex shapes by combining transformers. For example, mirror a wall, or fill it with random blocks.
+  There are 4 types of transformers.
 
 - **Mirror**: Mirrors blocks and entities for even and uneven builds.
-- **Array**: Copies blocks and entities in a specific direction for a specified number of times.
-- **Radial**: Places blocks and entities in a circular pattern around a central point. The circle can be divided
-  into sections, and each section will contain a copy of the block placements.
-- **Item Randomizer**: Randomizes the placement of blocks.
+- **Array**: Copies blocks and entities in a direction a set number of times.
+- **Radial**: Places blocks and entities in a circle around a central point. The circle is divided into sections, and
+  each section holds a copy of the build.
+- **Item Randomizer**: Places blocks picked at random from a list, which can include items with their contents.
 
 ### Clipboard
 
-- You can use clipboard to transfer structures between worlds by copying and pasting blocks.
+- Copy structures and paste them in any world, together with the contents of their containers.
+- Every copy is kept in the clipboard history, and copies can be saved to the library.
 
-### Transformers
+## Files
+
+- `config/effortless-client.toml`: client settings, including the update check.
+- `config/effortless.toml`: server settings and per-player limits.
+- `effortless/transformers/`: pattern presets.
+- `effortless/history/`: the clipboard history.
 
 ## Dependencies
 
-## Fabric
+### Fabric
 
 | Dependency    | Download                                                      |
 |---------------|---------------------------------------------------------------|
 | Fabric Loader | https://fabricmc.net/use/installer/                           |
 | Fabric API    | https://www.curseforge.com/minecraft/mc-mods/fabric-api/files |
 
-## Quilt
+### Quilt
 
 | Dependency         | Download                              |
 |--------------------|---------------------------------------|
 | Quilt Loader       | https://quiltmc.org/install/          |
 | Quilted Fabric API | https://modrinth.com/mod/qsl/versions |
 
-## Forge
+### Forge
 
 | Dependency   | Download                                                   |
 |--------------|------------------------------------------------------------|
 | Forge Loader | https://files.minecraftforge.net/net/minecraftforge/forge/ |
 
-## NeoForge
+### NeoForge
 
 | Dependency      | Download                                   |
 |-----------------|--------------------------------------------|
@@ -152,6 +164,9 @@ from a pre-defined list for random placement.
 * **[Requioss](https://www.curseforge.com/members/requioss)**, the author
   of [Effortless Building](https://www.curseforge.com/minecraft/mc-mods/effortless-building)
 * **[loehnertj](https://github.com/loehnertj)**, for porting to 1.20.2
+* **[almarzn](https://github.com/almarzn)**, for fixing pattern rotation angles
+* **[AndiLeni](https://github.com/AndiLeni)**, for the German translations
+* **[Telezhka-the-First](https://github.com/Telezhka-the-First)**, for the Russian translations
 
 ## License
 

@@ -1,0 +1,159 @@
+# Changelog
+
+Every Effortless Structure release with notes, newest first. Numbers link to the pull requests.
+
+## 3.4.0 (2025-02-09)
+
+- Added support for the Open Parties and Claims and FTB Chunks claim mods ([#202](https://github.com/huskuraft/effortless/pull/202), [#204](https://github.com/huskuraft/effortless/pull/204))
+- Added back the option to keep tools from breaking while building ([#174](https://github.com/huskuraft/effortless/pull/174))
+- Revamped the settings screens ([#208](https://github.com/huskuraft/effortless/pull/208), [#209](https://github.com/huskuraft/effortless/pull/209))
+- Changed replaceable blocks to need no tool and tools to show the breaking preview ([#203](https://github.com/huskuraft/effortless/pull/203))
+- Fixed filled buckets not dropping when the inventory is full ([#205](https://github.com/huskuraft/effortless/pull/205))
+- Fixed water sources not being replaceable ([#206](https://github.com/huskuraft/effortless/pull/206))
+- Fixed a GL error that stopped the build menu from opening ([#207](https://github.com/huskuraft/effortless/pull/207))
+
+## 3.3.0 (2025-02-04)
+
+- Ported to 1.21.3 ([#200](https://github.com/huskuraft/effortless/pull/200))
+- Fixed networking on Fabric 1.21 and later ([#196](https://github.com/huskuraft/effortless/pull/196))
+- Fixed launching on Forge 1.20.6 and later ([#197](https://github.com/huskuraft/effortless/pull/197))
+- Fixed wall torch placement and item creation in the item randomizer ([#198](https://github.com/huskuraft/effortless/pull/198), [#201](https://github.com/huskuraft/effortless/pull/201))
+
+## 3.2.0 (2025-01-25)
+
+- Ported to 1.21.1 ([#193](https://github.com/huskuraft/effortless/pull/193))
+- Fixed the mod not working on NeoForge 1.20.6 and later ([#192](https://github.com/huskuraft/effortless/pull/192))
+- Fixed Fabric servers not launching on 1.21 ([#190](https://github.com/huskuraft/effortless/pull/190))
+- Fixed joining worlds and servers failing with mods like Dynamic Lights ([#170](https://github.com/huskuraft/effortless/pull/170))
+- Fixed crashes with modded tools like those from GregTech CEu Modern ([#191](https://github.com/huskuraft/effortless/pull/191))
+- Fixed a registry crash when setting block entity data ([#169](https://github.com/huskuraft/effortless/pull/169))
+- Fixed rotation angles of axial patterns and center circle calculations ([#171](https://github.com/huskuraft/effortless/pull/171), thanks @almarzn)
+
+## 3.1.0 (2024-08-14)
+
+- Ported to 1.20.6 and 1.21 ([#157](https://github.com/huskuraft/effortless/pull/157), [#158](https://github.com/huskuraft/effortless/pull/158))
+- Ported to NeoForge ([#159](https://github.com/huskuraft/effortless/pull/159))
+
+## 3.0.0 (2024-06-20)
+
+- Added passive mode to build only while holding the passive build key ([#118](https://github.com/huskuraft/effortless/pull/118))
+- Added a clipboard to copy and paste structures with container contents ([#135](https://github.com/huskuraft/effortless/pull/135), [#144](https://github.com/huskuraft/effortless/pull/144))
+- Added clipboard collections and shortcut keys to transform the clipboard ([#138](https://github.com/huskuraft/effortless/pull/138), [#154](https://github.com/huskuraft/effortless/pull/154))
+- Added block entity rendering in previews ([#144](https://github.com/huskuraft/effortless/pull/144))
+- Added an option to break blocks with the correct tool only ([#128](https://github.com/huskuraft/effortless/pull/128))
+- Added more replace modes and a tooltip for items that cannot be replaced ([#134](https://github.com/huskuraft/effortless/pull/134), [#155](https://github.com/huskuraft/effortless/pull/155))
+- Added a limit for how many blocks one build can affect ([#121](https://github.com/huskuraft/effortless/pull/121))
+- Revamped the patterns UI and transformers ([#125](https://github.com/huskuraft/effortless/pull/125), [#132](https://github.com/huskuraft/effortless/pull/132))
+- Revamped the settings and clipboard UI ([#127](https://github.com/huskuraft/effortless/pull/127), [#150](https://github.com/huskuraft/effortless/pull/150))
+- Revamped build modes and sounds ([#126](https://github.com/huskuraft/effortless/pull/126), [#129](https://github.com/huskuraft/effortless/pull/129))
+- Revamped undo and redo to save the player state ([#130](https://github.com/huskuraft/effortless/pull/130), [#131](https://github.com/huskuraft/effortless/pull/131))
+- Fixed block tracing in several build modes ([#123](https://github.com/huskuraft/effortless/pull/123))
+- Fixed tooltip item counts and slab item consumption ([#120](https://github.com/huskuraft/effortless/pull/120), [#145](https://github.com/huskuraft/effortless/pull/145))
+- Fixed patterns turning off when changing the build mode ([#147](https://github.com/huskuraft/effortless/pull/147))
+- Fixed singleplayer wrongly reporting the mod as missing on the server ([#139](https://github.com/huskuraft/effortless/pull/139))
+- Fixed a crash when picking a block in the radial menu ([#151](https://github.com/huskuraft/effortless/pull/151))
+- Fixed buckets not placing modded fluids on Forge ([#153](https://github.com/huskuraft/effortless/pull/153))
+
+## 3.0.0-beta.2 (2024-06-11)
+
+- Revamped the clipboard UI ([#150](https://github.com/huskuraft/effortless/pull/150))
+- Fixed a crash when picking a block in the radial menu ([#151](https://github.com/huskuraft/effortless/pull/151))
+
+## 3.0.0-beta.1 (2024-06-05)
+
+- Fixed the build tooltip on the client and patterns turning off when changing the build mode ([#146](https://github.com/huskuraft/effortless/pull/146), [#147](https://github.com/huskuraft/effortless/pull/147))
+
+## 3.0.0-alpha.4 (2024-06-05)
+
+- Added block entity rendering in previews and copying and pasting of container contents ([#144](https://github.com/huskuraft/effortless/pull/144))
+- Fixed slab item consumption ([#145](https://github.com/huskuraft/effortless/pull/145))
+
+## 3.0.0-alpha.3 (2024-06-03)
+
+- Added back the quick replace mode ([#141](https://github.com/huskuraft/effortless/pull/141))
+
+## 3.0.0-alpha.2 (2024-06-02)
+
+- Added shortcut keys to transform the clipboard ([#138](https://github.com/huskuraft/effortless/pull/138))
+- Fixed singleplayer wrongly reporting the mod as missing on the server ([#139](https://github.com/huskuraft/effortless/pull/139))
+
+## 3.0.0-alpha.1 (2024-05-31)
+
+- Added passive mode to build only while holding the passive build key ([#118](https://github.com/huskuraft/effortless/pull/118))
+- Added a clipboard to copy and paste structures ([#135](https://github.com/huskuraft/effortless/pull/135))
+- Added an option to break blocks with the correct tool only ([#128](https://github.com/huskuraft/effortless/pull/128))
+- Added more replace modes ([#134](https://github.com/huskuraft/effortless/pull/134))
+- Added a limit for how many blocks one build can affect ([#121](https://github.com/huskuraft/effortless/pull/121))
+- Revamped the patterns UI and transformers ([#125](https://github.com/huskuraft/effortless/pull/125), [#132](https://github.com/huskuraft/effortless/pull/132))
+- Revamped the settings UI ([#127](https://github.com/huskuraft/effortless/pull/127))
+- Revamped build modes and sounds ([#126](https://github.com/huskuraft/effortless/pull/126), [#129](https://github.com/huskuraft/effortless/pull/129))
+- Revamped undo and redo to save the player state ([#130](https://github.com/huskuraft/effortless/pull/130), [#131](https://github.com/huskuraft/effortless/pull/131))
+- Changed the session packet order for compatibility ([#119](https://github.com/huskuraft/effortless/pull/119))
+- Fixed tooltip item counts and block tracing in several build modes ([#120](https://github.com/huskuraft/effortless/pull/120), [#123](https://github.com/huskuraft/effortless/pull/123))
+
+## 2.4.1 (2024-04-30)
+
+- Fixed placing blocks not awarding statistics ([#117](https://github.com/huskuraft/effortless/pull/117))
+
+## 2.4.0 (2024-04-30)
+
+- Added block interaction with buckets and fluids ([#111](https://github.com/huskuraft/effortless/pull/111))
+- Added uniform side length for plane and cube modes ([#109](https://github.com/huskuraft/effortless/pull/109))
+- Added build tooltips for patterns and the undo history ([#114](https://github.com/huskuraft/effortless/pull/114))
+- Added client options for the build tooltips of other players and the max render volume ([#113](https://github.com/huskuraft/effortless/pull/113))
+- Added Spanish and French translations ([#116](https://github.com/huskuraft/effortless/pull/116))
+- Changed the mod name to Effortless Structure ([#115](https://github.com/huskuraft/effortless/pull/115))
+- Fixed a crash in the radial transformer ([#112](https://github.com/huskuraft/effortless/pull/112))
+
+## 2.3.3 (2024-04-25)
+
+- Fixed crashes on Forge 1.20.1 to 1.20.4 ([#106](https://github.com/huskuraft/effortless/pull/106))
+- Fixed the config file not being created on Fabric ([#107](https://github.com/huskuraft/effortless/pull/107))
+- Fixed a crash when targeting non-block items like lanterns ([#102](https://github.com/huskuraft/effortless/pull/102))
+
+## 2.3.2 (2024-04-23)
+
+- Fixed timeout disconnects and a client crash in singleplayer ([#99](https://github.com/huskuraft/effortless/pull/99), [#100](https://github.com/huskuraft/effortless/pull/100))
+
+## 2.3.1 (2024-04-21)
+
+- Fixed a crash on Quilt ([#96](https://github.com/huskuraft/effortless/pull/96))
+
+## 2.3.0 (2024-04-21)
+
+- Added server configuration ([#83](https://github.com/huskuraft/effortless/pull/83))
+- Added pattern presets ([#90](https://github.com/huskuraft/effortless/pull/90))
+- Added the world border as a build limit ([#94](https://github.com/huskuraft/effortless/pull/94))
+- Added German translations ([#91](https://github.com/huskuraft/effortless/pull/91), thanks @AndiLeni)
+- Fixed crashes on Quilt ([#85](https://github.com/huskuraft/effortless/pull/85))
+- Fixed server crashes when replacing or placing many blocks ([#86](https://github.com/huskuraft/effortless/pull/86))
+- Fixed a crash when opening the build wheel ([#87](https://github.com/huskuraft/effortless/pull/87))
+- Fixed the center start point in circle and cylinder modes ([#88](https://github.com/huskuraft/effortless/pull/88))
+- Fixed left Ctrl not working for sprinting until rebound ([#89](https://github.com/huskuraft/effortless/pull/89))
+- Fixed translation entries and several smaller bugs ([#93](https://github.com/huskuraft/effortless/pull/93), [#95](https://github.com/huskuraft/effortless/pull/95))
+
+## 2.2.0 (2024-02-22)
+
+- Added client-only block placing and breaking ([#71](https://github.com/huskuraft/effortless/pull/71))
+- Changed ESC to reset the build ([#70](https://github.com/huskuraft/effortless/pull/70))
+- Fixed players getting disconnected when someone using the build menu dies ([#74](https://github.com/huskuraft/effortless/pull/74))
+
+## 2.1.0 (2024-02-13)
+
+- Added pyramid and cone build modes ([#66](https://github.com/huskuraft/effortless/pull/66))
+- Fixed circle build mode tracing and block sounds playing during previews ([#65](https://github.com/huskuraft/effortless/pull/65), [#69](https://github.com/huskuraft/effortless/pull/69))
+
+## 2.0.2 (2024-02-09)
+
+- Ported to more Minecraft versions ([#61](https://github.com/huskuraft/effortless/pull/61))
+- Fixed a crash and a startup hang with Sodium and Iris ([#60](https://github.com/huskuraft/effortless/pull/60), [#62](https://github.com/huskuraft/effortless/pull/62))
+
+## 2.0.1 (2024-02-05)
+
+- Fixed a crash when pressing Alt ([#54](https://github.com/huskuraft/effortless/pull/54))
+
+## 2.0.0 (2024-02-04)
+
+- Added support for Forge and the item randomizer ([#44](https://github.com/huskuraft/effortless/pull/44))
+- Added Russian translations ([#45](https://github.com/huskuraft/effortless/pull/45), thanks @Telezhka-the-First)
+- Changed the whole mod in a full rewrite ([#50](https://github.com/huskuraft/effortless/pull/50))
