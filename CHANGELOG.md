@@ -2,6 +2,33 @@
 
 Every Effortless Structure release with notes, newest first. Numbers link to the pull requests.
 
+## 4.0.0-alpha.1 (2026-12-05)
+
+- Ported to 1.21.4 ([#282](https://github.com/huskuraft/effortless/pull/282))
+- Ported to every Minecraft version from 1.21.5 to 26.3 ([#291](https://github.com/huskuraft/effortless/pull/291))
+- Added picking items with their data from the inventory for the item randomizer ([#286](https://github.com/huskuraft/effortless/pull/286))
+- Added saving pattern presets and the clipboard history as files ([#287](https://github.com/huskuraft/effortless/pull/287))
+- Added a chat hint when a newer version is available ([#289](https://github.com/huskuraft/effortless/pull/289))
+- Added build dimensions to the build message ([#283](https://github.com/huskuraft/effortless/pull/283))
+- Added translations for 13 more languages ([#290](https://github.com/huskuraft/effortless/pull/290))
+- Added the jars and notes to GitHub releases ([#291](https://github.com/huskuraft/effortless/pull/291), [#293](https://github.com/huskuraft/effortless/pull/293))
+- Revamped the build message and the radial menu ([#283](https://github.com/huskuraft/effortless/pull/283))
+- Changed to Universal API for every Minecraft version and loader ([#212](https://github.com/huskuraft/effortless/pull/212))
+- Fixed a crash when the client ticks before it has started ([#285](https://github.com/huskuraft/effortless/pull/285))
+- Fixed builds ignoring Open PAC protection settings ([#285](https://github.com/huskuraft/effortless/pull/285))
+- Fixed builds ignoring FTB Chunks allies and protection settings ([#288](https://github.com/huskuraft/effortless/pull/288))
+- Fixed reserved tool durability and passive mode not being saved ([#285](https://github.com/huskuraft/effortless/pull/285), [#287](https://github.com/huskuraft/effortless/pull/287))
+- Fixed config limits resetting when set out of range ([#285](https://github.com/huskuraft/effortless/pull/285))
+- Fixed disabled patterns counting toward the block limit ([#285](https://github.com/huskuraft/effortless/pull/285))
+- Fixed modded tools not being accepted for their own blocks ([#285](https://github.com/huskuraft/effortless/pull/285))
+- Fixed item data being lost when placing blocks like shulker boxes ([#285](https://github.com/huskuraft/effortless/pull/285))
+- Fixed item duplication with blocks like the cutting board ([#288](https://github.com/huskuraft/effortless/pull/288))
+- Fixed diagonal lines ignoring radius and hollow ([#285](https://github.com/huskuraft/effortless/pull/285))
+- Fixed preset mirrors not covering the whole world ([#284](https://github.com/huskuraft/effortless/pull/284))
+- Fixed loading pattern presets with unreadable data ([#288](https://github.com/huskuraft/effortless/pull/288))
+- Fixed text colors and outline culling in the build UI ([#283](https://github.com/huskuraft/effortless/pull/283))
+- Fixed the English strings and translations ([#290](https://github.com/huskuraft/effortless/pull/290))
+
 ## 3.4.0 (2025-02-09)
 
 - Added support for the Open Parties and Claims and FTB Chunks claim mods ([#202](https://github.com/huskuraft/effortless/pull/202), [#204](https://github.com/huskuraft/effortless/pull/204))
