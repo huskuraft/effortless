@@ -291,6 +291,7 @@
   "effortless.render_settings.max_render_distance": "最大渲染距离",
   "effortless.render_settings.max_render_volume": "最大渲染体积",
   "effortless.render_settings.show_block_preview": "显示方块预览",
+  "effortless.render_settings.show_build_tooltip": "显示建造提示",
   "effortless.render_settings.show_other_players_build": "显示其他玩家建造",
   "effortless.render_settings.show_other_players_build_tooltips": "显示其他玩家建造提示",
   "effortless.render_settings.title": "渲染设置",

@@ -2,6 +2,7 @@ package dev.huskuraft.effortless.building.config;
 
 public record RenderConfig(
         boolean showBlockPreview,
+        boolean showBuildTooltip,
         boolean showOtherPlayersBuild,
         boolean showOtherPlayersBuildTooltips,
         int maxRenderVolume,
@@ -13,6 +14,7 @@ public record RenderConfig(
 
     public RenderConfig() {
         this(
+                true,
                 true,
                 true,
                 false,

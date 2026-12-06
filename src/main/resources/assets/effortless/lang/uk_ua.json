@@ -291,6 +291,7 @@
   "effortless.render_settings.max_render_distance": "Макс. дальність відображення",
   "effortless.render_settings.max_render_volume": "Макс. відображуваний об'єм",
   "effortless.render_settings.show_block_preview": "Показувати попередній перегляд блоків",
+  "effortless.render_settings.show_build_tooltip": "Показувати підказку будови",
   "effortless.render_settings.show_other_players_build": "Показувати будови інших гравців",
   "effortless.render_settings.show_other_players_build_tooltips": "Показувати підказки будов інших гравців",
   "effortless.render_settings.title": "Налаштування відображення",

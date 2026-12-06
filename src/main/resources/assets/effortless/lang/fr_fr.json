@@ -291,6 +291,7 @@
   "effortless.render_settings.max_render_distance": "Distance de rendu maximale",
   "effortless.render_settings.max_render_volume": "Volume de rendu maximal",
   "effortless.render_settings.show_block_preview": "Afficher l'aperçu des blocs",
+  "effortless.render_settings.show_build_tooltip": "Afficher l'infobulle de construction",
   "effortless.render_settings.show_other_players_build": "Afficher les constructions des autres joueurs",
   "effortless.render_settings.show_other_players_build_tooltips": "Afficher les infobulles des constructions des autres joueurs",
   "effortless.render_settings.title": "Paramètres de rendu",

@@ -54,6 +54,23 @@ class ClientConfigSerializerTest {
         assertEquals(true, serializer.deserialize(config).generalConfig().checkForUpdates());
     }
 
+    // #273
+    @Test
+    void showBuildTooltipSurvivesSaveAndLoad() {
+        var serializer = new ClientConfigConfigSerializer();
+        var saved = config(BuilderConfig.DEFAULT).withRenderConfig(new RenderConfig(true, false, true, false, RenderConfig.MAX_RENDER_VOLUME_DEFAULT, 128));
+        assertEquals(false, serializer.deserialize(serializer.serialize(saved)).renderConfig().showBuildTooltip());
+    }
+
+    // a file from before the setting shows the build tooltip
+    @Test
+    void missingShowBuildTooltipShowsIt() {
+        var serializer = new ClientConfigConfigSerializer();
+        var config = serializer.serialize(config(BuilderConfig.DEFAULT));
+        config.remove(List.of("render", "showBuildTooltip"));
+        assertEquals(true, serializer.deserialize(config).renderConfig().showBuildTooltip());
+    }
+
     // Presets live in effortless/transformers now.
     @Test
     void presetsAreNotWrittenToTheToml() {

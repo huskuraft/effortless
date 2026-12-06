@@ -291,6 +291,7 @@
   "effortless.render_settings.max_render_distance": "最大描画距離",
   "effortless.render_settings.max_render_volume": "最大描画体積",
   "effortless.render_settings.show_block_preview": "ブロックのプレビューを表示",
+  "effortless.render_settings.show_build_tooltip": "建築ツールチップを表示",
   "effortless.render_settings.show_other_players_build": "他のプレイヤーの建築を表示",
   "effortless.render_settings.show_other_players_build_tooltips": "他のプレイヤーの建築ツールチップを表示",
   "effortless.render_settings.title": "描画設定",

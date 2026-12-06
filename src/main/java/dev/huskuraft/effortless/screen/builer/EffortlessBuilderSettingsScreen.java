@@ -40,18 +40,22 @@ public class EffortlessBuilderSettingsScreen extends AbstractPanelScreen {
 
         entries.addSwitchEntry(Text.translate("effortless.render_settings.show_block_preview"), null, this.config.renderConfig().showBlockPreview(), (value) -> {
             var renderConfig = this.config.renderConfig();
-            this.config = this.config.withRenderConfig(new RenderConfig(value, renderConfig.showOtherPlayersBuild(), renderConfig.showOtherPlayersBuildTooltips(), renderConfig.maxRenderVolume(), renderConfig.maxRenderDistance()));
+            this.config = this.config.withRenderConfig(new RenderConfig(value, renderConfig.showBuildTooltip(), renderConfig.showOtherPlayersBuild(), renderConfig.showOtherPlayersBuildTooltips(), renderConfig.maxRenderVolume(), renderConfig.maxRenderDistance()));
+        });
+        entries.addSwitchEntry(Text.translate("effortless.render_settings.show_build_tooltip"), null, this.config.renderConfig().showBuildTooltip(), (value) -> {
+            var renderConfig = this.config.renderConfig();
+            this.config = this.config.withRenderConfig(new RenderConfig(renderConfig.showBlockPreview(), value, renderConfig.showOtherPlayersBuild(), renderConfig.showOtherPlayersBuildTooltips(), renderConfig.maxRenderVolume(), renderConfig.maxRenderDistance()));
         });
         entries.addSwitchEntry(Text.translate("effortless.render_settings.show_other_players_build"), null, this.config.renderConfig().showOtherPlayersBuild(), (value) -> {
             var renderConfig = this.config.renderConfig();
-            this.config = this.config.withRenderConfig(new RenderConfig(renderConfig.showBlockPreview(), value, renderConfig.showOtherPlayersBuildTooltips(), renderConfig.maxRenderVolume(), renderConfig.maxRenderDistance()));
+            this.config = this.config.withRenderConfig(new RenderConfig(renderConfig.showBlockPreview(), renderConfig.showBuildTooltip(), value, renderConfig.showOtherPlayersBuildTooltips(), renderConfig.maxRenderVolume(), renderConfig.maxRenderDistance()));
         });
 //        entries.addSwitchEntry(Text.translate("effortless.render_settings.show_other_players_build_tooltips"), null, config.showOtherPlayersBuildTooltips(), (value) -> {
 //            this.config = new RenderConfig(config.showBlockPreview(), config.showOtherPlayersBuild(), value, config.maxRenderVolume(), config.maxRenderDistance());
 //        });
         entries.addIntegerEntry(Text.translate("effortless.render_settings.max_render_volume"), null, this.config.renderConfig().maxRenderVolume(), RenderConfig.MAX_RENDER_VOLUME_MIN, RenderConfig.MAX_RENDER_VOLUME_MAX, (value) -> {
             var renderConfig = this.config.renderConfig();
-            this.config = this.config.withRenderConfig(new RenderConfig(renderConfig.showBlockPreview(), renderConfig.showOtherPlayersBuild(), renderConfig.showOtherPlayersBuildTooltips(), value, renderConfig.maxRenderDistance()));
+            this.config = this.config.withRenderConfig(new RenderConfig(renderConfig.showBlockPreview(), renderConfig.showBuildTooltip(), renderConfig.showOtherPlayersBuild(), renderConfig.showOtherPlayersBuildTooltips(), value, renderConfig.maxRenderDistance()));
         });
 //        entries.addIntegerEntry(Text.translate("effortless.render_settings.max_render_distance"), null, config.maxRenderDistance(), RenderConfig.MIN_MAX_RENDER_DISTANCE, RenderConfig.MAX_MAX_RENDER_DISTANCE, (value) -> {
 //            this.config = new RenderConfig(config.showOtherPlayersBuild(), config.showOtherPlayersBuildTooltips(), config.showBlockPreview(), config.maxRenderVolume(), value);

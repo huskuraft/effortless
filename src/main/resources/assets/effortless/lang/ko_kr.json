@@ -291,6 +291,7 @@
   "effortless.render_settings.max_render_distance": "최대 렌더링 거리",
   "effortless.render_settings.max_render_volume": "최대 렌더링 부피",
   "effortless.render_settings.show_block_preview": "블록 미리보기 표시",
+  "effortless.render_settings.show_build_tooltip": "건축 툴팁 표시",
   "effortless.render_settings.show_other_players_build": "다른 플레이어의 건축 표시",
   "effortless.render_settings.show_other_players_build_tooltips": "다른 플레이어의 건축 툴팁 표시",
   "effortless.render_settings.title": "렌더링 설정",
