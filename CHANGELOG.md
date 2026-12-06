@@ -2,6 +2,17 @@
 
 Every Effortless Structure release with notes, newest first. Numbers link to the pull requests.
 
+## 4.0.0-alpha.2 (2026-12-06)
+
+- Added a creative mode only option and an undo/redo option to the general settings ([#297](https://github.com/huskuraft/effortless/pull/297))
+- Added the player reach distance option and item tag lists to the general settings ([#297](https://github.com/huskuraft/effortless/pull/297))
+- Added an option to hide the build summary ([#295](https://github.com/huskuraft/effortless/pull/295))
+- Changed releasing the radial menu key to select the hovered build mode ([#296](https://github.com/huskuraft/effortless/pull/296))
+- Changed proper tools to allow breaking blocks by hand when they drop without a tool ([#297](https://github.com/huskuraft/effortless/pull/297))
+- Fixed undo not working when breaking blocks is not allowed ([#297](https://github.com/huskuraft/effortless/pull/297))
+- Fixed a crash with block entities like the Supplementaries faucet ([#294](https://github.com/huskuraft/effortless/pull/294))
+- Fixed pasting block entity data on 1.21.6 and later ([#294](https://github.com/huskuraft/effortless/pull/294))
+
 ## 4.0.0-alpha.1 (2026-12-05)
 
 - Ported to 1.21.4 ([#282](https://github.com/huskuraft/effortless/pull/282))
