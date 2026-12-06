@@ -3,7 +3,6 @@ package dev.huskuraft.effortless.building.operation.block;
 import dev.huskuraft.universal.api.core.BlockInteraction;
 import dev.huskuraft.universal.api.core.BlockItem;
 import dev.huskuraft.universal.api.core.BlockState;
-import dev.huskuraft.universal.api.core.DiggerItem;
 import dev.huskuraft.universal.api.core.InteractionHand;
 import dev.huskuraft.universal.api.core.ItemStack;
 import dev.huskuraft.universal.api.core.StatTypes;
@@ -23,6 +22,8 @@ public class BlockStateUpdateOperation extends BlockOperation {
 
     // null places any stack of the item
     private final ItemTemplate template;
+    // set by undo and redo: the block the reversed operation left, which must still be there
+    private final BlockState expectedBlockState;
 
     public BlockStateUpdateOperation(
             Session session,
@@ -46,8 +47,23 @@ public class BlockStateUpdateOperation extends BlockOperation {
             Extras extras,
             ItemTemplate template
     ) {
+        this(session, context, storage, interaction, blockState, blockTag, extras, template, null);
+    }
+
+    public BlockStateUpdateOperation(
+            Session session,
+            Context context,
+            Storage storage,
+            BlockInteraction interaction,
+            BlockState blockState,
+            RecordTag blockTag,
+            Extras extras,
+            ItemTemplate template,
+            BlockState expectedBlockState
+    ) {
         super(session, context, storage, interaction, blockState, blockTag, extras);
         this.template = template;
+        this.expectedBlockState = expectedBlockState;
     }
 
     public ItemTemplate getTemplate() {
@@ -116,26 +132,30 @@ public class BlockStateUpdateOperation extends BlockOperation {
             return BlockOperationResultType.FAIL_WORLD_HEIGHT;
         }
 
-        if (!getBlockStateInWorld().isAir()) {
+        if (expectedBlockState != null && !getBlockStateInWorld().equals(expectedBlockState)) {
+            return BlockOperationResultType.FAIL_UNKNOWN;
+        }
+
+        if (!getBlockStateInWorld().isAir() && expectedBlockState == null) {
             if (!context.configs().constraintConfig().allowBreakBlocks()) {
                 return BlockOperationResultType.FAIL_BREAK_NO_PERMISSION;
             }
-            if (!context.configs().constraintConfig().whitelistedItems().isEmpty() && !context.configs().constraintConfig().whitelistedItems().contains(getBlockStateInWorld().getItem().getId()) && !getBlockStateInWorld().isAir()) {
+            if (context.configs().constraintConfig().hasWhitelist() && !context.configs().constraintConfig().isWhitelisted(getBlockStateInWorld().getItem()) && !getBlockStateInWorld().isAir()) {
                 return BlockOperationResultType.FAIL_BREAK_BLACKLISTED;
             }
-            if (!context.configs().constraintConfig().blacklistedItems().isEmpty() && context.configs().constraintConfig().blacklistedItems().contains(getBlockStateInWorld().getItem().getId()) && !getBlockStateInWorld().isAir()) {
+            if (context.configs().constraintConfig().isBlacklisted(getBlockStateInWorld().getItem()) && !getBlockStateInWorld().isAir()) {
                 return BlockOperationResultType.FAIL_BREAK_BLACKLISTED;
             }
         }
 
-        if (!getBlockState().isAir()) {
+        if (!getBlockState().isAir() && expectedBlockState == null) {
             if (!context.configs().constraintConfig().allowPlaceBlocks()) {
                 return BlockOperationResultType.FAIL_PLACE_NO_PERMISSION;
             }
-            if (!context.configs().constraintConfig().whitelistedItems().isEmpty() && !context.configs().constraintConfig().whitelistedItems().contains(getBlockState().getItem().getId())) {
+            if (context.configs().constraintConfig().hasWhitelist() && !context.configs().constraintConfig().isWhitelisted(getBlockState().getItem())) {
                 return BlockOperationResultType.FAIL_PLACE_BLACKLISTED;
             }
-            if (!context.configs().constraintConfig().blacklistedItems().isEmpty() && context.configs().constraintConfig().blacklistedItems().contains(getBlockState().getItem().getId())) {
+            if (context.configs().constraintConfig().isBlacklisted(getBlockState().getItem())) {
                 return BlockOperationResultType.FAIL_PLACE_BLACKLISTED;
             }
         }
@@ -181,26 +201,23 @@ public class BlockStateUpdateOperation extends BlockOperation {
 
             if (requireCorrectTool) {
                 miningTool = getStorage().contents().stream().filter(stack -> stack.isCorrectToolForDropsNoThrows(getBlockStateInWorld())).filter(tool -> !tool.isDamageableItem() || tool.getDurabilityLeft() > durabilityReserved).findFirst().orElse(null);
-                if (miningTool == null) {
-                    miningTool = getStorage().contents().stream().filter(tool -> tool.getItem() instanceof DiggerItem).filter(tool -> !tool.isDamageableItem() || tool.getDurabilityLeft() > durabilityReserved).findFirst().orElse(null);
-                }
-                if (miningTool == null) {
+                if (miningTool == null && getBlockStateInWorld().requiresCorrectToolForDrops() && expectedBlockState == null) {
                     return BlockOperationResultType.FAIL_BREAK_TOOL_INSUFFICIENT;
                 }
             }
 
             if (context.isPreviewType() || context.isBuildClientType()) {
-                if (requireCorrectTool) {
+                if (miningTool != null) {
                     miningTool.damage(1);
                 }
             }
             if (context.isBuildType()) {
                 var itemStackBeforeBreak = getPlayer().getItemStack(InteractionHand.MAIN);
-                if (requireCorrectTool) {
+                if (miningTool != null) {
                     getPlayer().setItemStack(InteractionHand.MAIN, miningTool);
                 }
                 var destroyed = destroyBlockInternal();
-                if (requireCorrectTool) {
+                if (miningTool != null) {
                     getPlayer().setItemStack(InteractionHand.MAIN, itemStackBeforeBreak);
                 }
                 if (!destroyed) {

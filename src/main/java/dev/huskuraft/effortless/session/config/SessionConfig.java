@@ -50,7 +50,12 @@ public record SessionConfig(
                 getPlayerOrGlobalEntry(id, ConstraintConfig::maxBlockInteractVolume),
                 getPlayerOrGlobalEntry(id, ConstraintConfig::maxStructureCopyPasteVolume),
                 getPlayerOrGlobalEntry(id, ConstraintConfig::whitelistedItems),
-                getPlayerOrGlobalEntry(id, ConstraintConfig::blacklistedItems)
+                getPlayerOrGlobalEntry(id, ConstraintConfig::blacklistedItems),
+                getPlayerOrGlobalEntry(id, ConstraintConfig::creativeModeOnly),
+                getPlayerOrGlobalEntry(id, ConstraintConfig::allowUndoRedo),
+                getPlayerOrGlobalEntry(id, ConstraintConfig::useVanillaReachDistance),
+                getPlayerOrGlobalEntry(id, ConstraintConfig::whitelistedTags),
+                getPlayerOrGlobalEntry(id, ConstraintConfig::blacklistedTags)
         );
     }
 
@@ -73,7 +78,12 @@ public record SessionConfig(
                 getPlayerOrNullEntry(id, ConstraintConfig::maxBlockInteractVolume),
                 getPlayerOrNullEntry(id, ConstraintConfig::maxStructureCopyPasteVolume),
                 getPlayerOrNullEntry(id, ConstraintConfig::whitelistedItems),
-                getPlayerOrNullEntry(id, ConstraintConfig::blacklistedItems));
+                getPlayerOrNullEntry(id, ConstraintConfig::blacklistedItems),
+                getPlayerOrNullEntry(id, ConstraintConfig::creativeModeOnly),
+                getPlayerOrNullEntry(id, ConstraintConfig::allowUndoRedo),
+                getPlayerOrNullEntry(id, ConstraintConfig::useVanillaReachDistance),
+                getPlayerOrNullEntry(id, ConstraintConfig::whitelistedTags),
+                getPlayerOrNullEntry(id, ConstraintConfig::blacklistedTags));
     }
 
     public SessionConfig withPlayerConfig(UUID id, ConstraintConfig config) {
