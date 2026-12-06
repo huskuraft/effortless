@@ -16,14 +16,14 @@ import dev.huskuraft.effortless.building.structure.builder.BlockStructure;
 public record Single() implements BlockStructure {
 
     protected static BlockInteraction traceSingle(Player player, Context context) {
-        return traceSingle(player, context.buildState(), context.replace().isQuick(), context.maxReachDistance());
+        return traceSingle(player, context.buildState(), context.replace().isQuick(), context.maxReachDistance(player));
     }
 
-    protected static BlockInteraction traceSingle(Player player, Context context, int maxReachDistance) {
+    protected static BlockInteraction traceSingle(Player player, Context context, double maxReachDistance) {
         return traceSingle(player, context.buildState(), context.replace().isQuick(), maxReachDistance);
     }
 
-    protected static BlockInteraction traceSingle(Player player, BuildState buildState, boolean relative, int maxReachDistance) {
+    protected static BlockInteraction traceSingle(Player player, BuildState buildState, boolean relative, double maxReachDistance) {
         var isHoldingEmptyBucket = player.getItemStack(InteractionHand.MAIN).getItem() instanceof BucketItem bucketItem && bucketItem.isEmpty();
         var isHoldingNonBlockItem = player.getItemStack(InteractionHand.MAIN).getItem() instanceof BucketItem bucketItem && !bucketItem.isEmpty();
 

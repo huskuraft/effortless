@@ -126,6 +126,10 @@ public final class EffortlessStructureBuilder extends StructureBuilder {
 
         if (context.isBuildType()) {
             Effortless.LOGGER.debug("Received BUILD request from %s".formatted(player.getProfile().getName()));
+            if (!isPermissionGranted(player)) {
+                player.sendMessage(Effortless.getSystemMessage(Text.translate("effortless.message.building.server.no_permission")));
+                return;
+            }
             var result = new BatchBuildSession(getEntrance(), player, context).commit();
             getOperationResultStack(player).push(result);
             getEntrance().getChannel().sendPacket(PlayerBuildTooltipPacket.build(result), player);
@@ -150,6 +154,10 @@ public final class EffortlessStructureBuilder extends StructureBuilder {
     @Override
     public void undo(Player player) {
         Effortless.LOGGER.debug("Received undo request from %s".formatted(player.getProfile().getName()));
+        if (!isPermissionGranted(player) || !getEntrance().getSessionManager().getLastSessionConfig().getByPlayer(player).allowUndoRedo()) {
+            player.sendMessage(Effortless.getSystemMessage(Text.translate("effortless.message.history.server.no_undo_redo_permission")));
+            return;
+        }
         var stack = getOperationResultStack(player);
         try {
             var result = stack.undo();
@@ -177,6 +185,10 @@ public final class EffortlessStructureBuilder extends StructureBuilder {
     @Override
     public void redo(Player player) {
         Effortless.LOGGER.debug("Received redo request from %s".formatted(player.getProfile().getName()));
+        if (!isPermissionGranted(player) || !getEntrance().getSessionManager().getLastSessionConfig().getByPlayer(player).allowUndoRedo()) {
+            player.sendMessage(Effortless.getSystemMessage(Text.translate("effortless.message.history.server.no_undo_redo_permission")));
+            return;
+        }
         var stack = getOperationResultStack(player);
         try {
             var result = stack.redo();
@@ -219,6 +231,11 @@ public final class EffortlessStructureBuilder extends StructureBuilder {
 
     private void onServerStopped(Server server) {
         resetAll();
+    }
+
+    private boolean isPermissionGranted(Player player) {
+        var config = getEntrance().getSessionManager().getLastSessionConfig().getByPlayer(player);
+        return config.allowUseMod() && (!config.creativeModeOnly() || player.getGameMode().isCreative());
     }
 
     private boolean checkPermission(Player player, Context context) {

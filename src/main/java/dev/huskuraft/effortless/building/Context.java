@@ -164,6 +164,10 @@ public record Context(
         return configs.constraintConfig.maxReachDistance();
     }
 
+    public double maxReachDistance(Player player) {
+        return configs.constraintConfig.useVanillaReachDistance() ? player.getBlockReach() : maxReachDistance();
+    }
+
     public TracingResult tracingResult() {
         if (isIdle()) {
             return TracingResult.PASS;

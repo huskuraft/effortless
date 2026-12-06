@@ -41,22 +41,22 @@ public class EffortlessBuilderSettingsScreen extends AbstractPanelScreen {
         entries.addSwitchEntry(Text.translate("effortless.render_settings.show_block_preview"), null, this.config.renderConfig().showBlockPreview(), (value) -> {
             var renderConfig = this.config.renderConfig();
             this.config = this.config.withRenderConfig(new RenderConfig(value, renderConfig.showBuildTooltip(), renderConfig.showOtherPlayersBuild(), renderConfig.showOtherPlayersBuildTooltips(), renderConfig.maxRenderVolume(), renderConfig.maxRenderDistance()));
-        });
+        }).setDescription(Text.translate("effortless.render_settings.show_block_preview.tooltip"));
         entries.addSwitchEntry(Text.translate("effortless.render_settings.show_build_tooltip"), null, this.config.renderConfig().showBuildTooltip(), (value) -> {
             var renderConfig = this.config.renderConfig();
             this.config = this.config.withRenderConfig(new RenderConfig(renderConfig.showBlockPreview(), value, renderConfig.showOtherPlayersBuild(), renderConfig.showOtherPlayersBuildTooltips(), renderConfig.maxRenderVolume(), renderConfig.maxRenderDistance()));
-        });
+        }).setDescription(Text.translate("effortless.render_settings.show_build_tooltip.tooltip"));
         entries.addSwitchEntry(Text.translate("effortless.render_settings.show_other_players_build"), null, this.config.renderConfig().showOtherPlayersBuild(), (value) -> {
             var renderConfig = this.config.renderConfig();
             this.config = this.config.withRenderConfig(new RenderConfig(renderConfig.showBlockPreview(), renderConfig.showBuildTooltip(), value, renderConfig.showOtherPlayersBuildTooltips(), renderConfig.maxRenderVolume(), renderConfig.maxRenderDistance()));
-        });
+        }).setDescription(Text.translate("effortless.render_settings.show_other_players_build.tooltip"));
 //        entries.addSwitchEntry(Text.translate("effortless.render_settings.show_other_players_build_tooltips"), null, config.showOtherPlayersBuildTooltips(), (value) -> {
 //            this.config = new RenderConfig(config.showBlockPreview(), config.showOtherPlayersBuild(), value, config.maxRenderVolume(), config.maxRenderDistance());
 //        });
         entries.addIntegerEntry(Text.translate("effortless.render_settings.max_render_volume"), null, this.config.renderConfig().maxRenderVolume(), RenderConfig.MAX_RENDER_VOLUME_MIN, RenderConfig.MAX_RENDER_VOLUME_MAX, (value) -> {
             var renderConfig = this.config.renderConfig();
             this.config = this.config.withRenderConfig(new RenderConfig(renderConfig.showBlockPreview(), renderConfig.showBuildTooltip(), renderConfig.showOtherPlayersBuild(), renderConfig.showOtherPlayersBuildTooltips(), value, renderConfig.maxRenderDistance()));
-        });
+        }).setDescription(Text.translate("effortless.render_settings.max_render_volume.tooltip"));
 //        entries.addIntegerEntry(Text.translate("effortless.render_settings.max_render_distance"), null, config.maxRenderDistance(), RenderConfig.MIN_MAX_RENDER_DISTANCE, RenderConfig.MAX_MAX_RENDER_DISTANCE, (value) -> {
 //            this.config = new RenderConfig(config.showOtherPlayersBuild(), config.showOtherPlayersBuildTooltips(), config.showBlockPreview(), config.maxRenderVolume(), value);
 //        });
@@ -64,10 +64,10 @@ public class EffortlessBuilderSettingsScreen extends AbstractPanelScreen {
 
         entries.addIntegerEntry(Text.translate("effortless.builder_settings.reserved_tool_durability"), null, this.config.builderConfig().reservedToolDurability(), BuilderConfig.RESERVED_TOOL_DURABILITY_RANGE.min(), BuilderConfig.RESERVED_TOOL_DURABILITY_RANGE.max(), (value) -> {
             this.config = this.config.withBuilderConfig(new BuilderConfig(value, this.config.builderConfig().passiveMode()));
-        });
+        }).setDescription(Text.translate("effortless.builder_settings.reserved_tool_durability.tooltip"));
         entries.addSwitchEntry(Text.translate("effortless.builder_settings.passive_mode"), null, this.config.builderConfig().passiveMode(), (value) -> {
             this.config = this.config.withBuilderConfig(new BuilderConfig(config.builderConfig().reservedToolDurability(), value));
-        });
+        }).setDescription(Text.translate("effortless.builder_settings.passive_mode.tooltip"));
 
         entries.addTab(Text.translate("effortless.pattern_settings.item_randomizer_presets"), null, config.patternConfig().transformerPreset(), (value) -> {
             this.config = this.config.withPatternConfig(new PatternConfig(value));
@@ -78,7 +78,7 @@ public class EffortlessBuilderSettingsScreen extends AbstractPanelScreen {
                 }).attach();
             });
             entry.getButton().setMessage(Text.translate("effortless.pattern_settings.presets", value.size()));
-        });
+        }).setDescription(Text.translate("effortless.pattern_settings.item_randomizer_presets.tooltip"));
 
 
         addWidget(Button.builder(getEntrance(), Text.translate("effortless.button.cancel"), button -> {

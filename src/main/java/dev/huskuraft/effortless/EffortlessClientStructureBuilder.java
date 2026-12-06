@@ -283,7 +283,7 @@ public final class EffortlessClientStructureBuilder extends StructureBuilder {
             return false;
         }
         if (!isPermissionGranted(player)) {
-            player.sendMessage(Effortless.getSystemMessage(Text.translate("effortless.message.building.server.no_permission")));
+            player.sendMessage(Effortless.getSystemMessage(getNoPermissionMessage(player)));
             return false;
         }
         return true;
@@ -378,7 +378,7 @@ public final class EffortlessClientStructureBuilder extends StructureBuilder {
             }
             if (interaction.getTarget() == Interaction.Target.MISS) {
                 var traced = player.raytrace(Short.MAX_VALUE, 0f, false);
-                var message = Text.empty().append(" (").append(Text.text(String.valueOf(MathUtils.round(traced.getPosition().distance(player.getEyePosition())))).withStyle(ChatFormatting.RED)).append(Text.text("/")).append(Text.text(String.valueOf(context.configs().constraintConfig().maxReachDistance()))).append(Text.text(")"));
+                var message = Text.empty().append(" (").append(Text.text(String.valueOf(MathUtils.round(traced.getPosition().distance(player.getEyePosition())))).withStyle(ChatFormatting.RED)).append(Text.text("/")).append(Text.text(String.valueOf(MathUtils.round(context.maxReachDistance(player))))).append(Text.text(")"));
                 player.sendMessage(Effortless.getSystemMessage(Text.translate("effortless.message.building.server.cannot_reach_target").append(message)));
 //                player.sendClientMessage(Text.translate("effortless.message.building.client.cannot_reach_target").append(message), true);
                 return context.newInteraction();
@@ -515,7 +515,7 @@ public final class EffortlessClientStructureBuilder extends StructureBuilder {
 
     @Override
     public void undo(Player player) {
-        if (!checkPermission(player)) {
+        if (!checkPermission(player) || !checkUndoRedoPermission(player)) {
             return;
         }
         getEntrance().getChannel().sendPacket(new PlayerCommandPacket(SingleCommand.UNDO));
@@ -523,7 +523,7 @@ public final class EffortlessClientStructureBuilder extends StructureBuilder {
 
     @Override
     public void redo(Player player) {
-        if (!checkPermission(player)) {
+        if (!checkPermission(player) || !checkUndoRedoPermission(player)) {
             return;
         }
         getEntrance().getChannel().sendPacket(new PlayerCommandPacket(SingleCommand.REDO));
@@ -619,7 +619,24 @@ public final class EffortlessClientStructureBuilder extends StructureBuilder {
     }
 
     private boolean isPermissionGranted(Player player) {
-        return getEntrance().getSessionManager().getServerSessionConfig().getByPlayer(player).allowUseMod();
+        var config = getEntrance().getSessionManager().getServerSessionConfig().getByPlayer(player);
+        return config.allowUseMod() && (!config.creativeModeOnly() || player.getGameMode().isCreative());
+    }
+
+    private Text getNoPermissionMessage(Player player) {
+        var config = getEntrance().getSessionManager().getServerSessionConfig().getByPlayer(player);
+        if (config.allowUseMod() && config.creativeModeOnly() && !player.getGameMode().isCreative()) {
+            return Text.translate("effortless.message.building.server.creative_mode_only");
+        }
+        return Text.translate("effortless.message.building.server.no_permission");
+    }
+
+    private boolean checkUndoRedoPermission(Player player) {
+        if (!getEntrance().getSessionManager().getServerSessionConfig().getByPlayer(player).allowUndoRedo()) {
+            player.sendMessage(Effortless.getSystemMessage(Text.translate("effortless.message.history.server.no_undo_redo_permission")));
+            return false;
+        }
+        return true;
     }
 
     private UUID generateId(UUID uuid, Object tag) {

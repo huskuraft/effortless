@@ -1,5 +1,6 @@
 package dev.huskuraft.effortless.screen.settings;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -13,6 +14,7 @@ import dev.huskuraft.universal.api.gui.container.EditableEntryList;
 import dev.huskuraft.universal.api.gui.input.NumberField;
 import dev.huskuraft.universal.api.gui.slot.TextSlot;
 import dev.huskuraft.universal.api.gui.text.TextWidget;
+import dev.huskuraft.universal.api.gui.tooltip.TooltipHelper;
 import dev.huskuraft.universal.api.platform.Entrance;
 import dev.huskuraft.universal.api.text.ChatFormatting;
 import dev.huskuraft.universal.api.text.Text;
@@ -160,6 +162,7 @@ public class SettingOptionsList extends AbstractEntryList<SettingOptionsList.Ent
 
         @Override
         public void onReload() {
+            super.onReload();
             if (Math.round(getItem() * 2) / 2.0 % 1 == 0) {
                 this.positionRoundButton.setMessage(".0");
                 this.positionRoundButton.setOnPressListener(button -> {
@@ -304,6 +307,7 @@ public class SettingOptionsList extends AbstractEntryList<SettingOptionsList.Ent
         protected Button altButton;
         private Text symbol;
         private Consumer<T> consumer;
+        private Text description;
 
         protected SettingsEntry(Entrance entrance, SettingOptionsList entryList, Text title, Text symbol, T value, Consumer<T> consumer) {
             super(entrance, entryList, value);
@@ -321,6 +325,26 @@ public class SettingOptionsList extends AbstractEntryList<SettingOptionsList.Ent
             this.altButton.setVisible(this.getEntryList().isShowButton());
 
             this.titleTextWidget = addWidget(new TextWidget(getEntrance(), getInnerLeft() + 4, getTop() + 6, getMessage()));
+        }
+
+        @Override
+        public void onReload() {
+            if (description == null) {
+                return;
+            }
+            var tooltip = new ArrayList<Text>();
+            tooltip.add(getMessage().copy().withStyle(ChatFormatting.WHITE));
+            tooltip.add(TooltipHelper.holdShiftForSummary());
+            if (TooltipHelper.isSummaryButtonDown()) {
+                tooltip.add(Text.empty());
+                tooltip.addAll(TooltipHelper.wrapLines(getTypeface(), description.copy().withStyle(ChatFormatting.GRAY)));
+            }
+            titleTextWidget.setTooltip(tooltip);
+        }
+
+        public SettingsEntry<T> setDescription(Text description) {
+            this.description = description;
+            return this;
         }
 
         @Override

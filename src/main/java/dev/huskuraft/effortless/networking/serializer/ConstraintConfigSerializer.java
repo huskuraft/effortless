@@ -22,6 +22,11 @@ public class ConstraintConfigSerializer implements NetByteBufSerializer<Constrai
                 byteBuf.readNullable(NetByteBuf::readVarInt),
                 byteBuf.readNullable(NetByteBuf::readVarInt),
                 byteBuf.readNullable(buffer1 -> buffer1.readList(NetByteBuf::readResourceLocation)),
+                byteBuf.readNullable(buffer1 -> buffer1.readList(NetByteBuf::readResourceLocation)),
+                byteBuf.readNullable(NetByteBuf::readBoolean),
+                byteBuf.readNullable(NetByteBuf::readBoolean),
+                byteBuf.readNullable(NetByteBuf::readBoolean),
+                byteBuf.readNullable(buffer1 -> buffer1.readList(NetByteBuf::readResourceLocation)),
                 byteBuf.readNullable(buffer1 -> buffer1.readList(NetByteBuf::readResourceLocation)));
     }
 
@@ -41,6 +46,11 @@ public class ConstraintConfigSerializer implements NetByteBufSerializer<Constrai
         byteBuf.writeNullable(constraintConfig.maxStructureCopyPasteVolume(), NetByteBuf::writeVarInt);
         byteBuf.writeNullable(constraintConfig.whitelistedItems(), (buffer1, list) -> buffer1.writeList(list, NetByteBuf::writeResourceLocation));
         byteBuf.writeNullable(constraintConfig.blacklistedItems(), (buffer1, list) -> buffer1.writeList(list, NetByteBuf::writeResourceLocation));
+        byteBuf.writeNullable(constraintConfig.creativeModeOnly(), NetByteBuf::writeBoolean);
+        byteBuf.writeNullable(constraintConfig.allowUndoRedo(), NetByteBuf::writeBoolean);
+        byteBuf.writeNullable(constraintConfig.useVanillaReachDistance(), NetByteBuf::writeBoolean);
+        byteBuf.writeNullable(constraintConfig.whitelistedTags(), (buffer1, list) -> buffer1.writeList(list, NetByteBuf::writeResourceLocation));
+        byteBuf.writeNullable(constraintConfig.blacklistedTags(), (buffer1, list) -> buffer1.writeList(list, NetByteBuf::writeResourceLocation));
 
     }
 }

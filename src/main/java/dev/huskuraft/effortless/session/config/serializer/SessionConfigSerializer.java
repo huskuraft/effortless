@@ -35,6 +35,11 @@ public class SessionConfigSerializer implements ConfigSerializer<SessionConfig> 
     private static final String KEY_MAX_STRUCTURE_COPY_PASTE_VOLUME = "maxStructureCopyPasteVolume";
     private static final String KEY_WHITELISTED_ITEMS = "whitelistedItems";
     private static final String KEY_BLACKLISTED_ITEMS = "blacklistedItems";
+    private static final String KEY_CREATIVE_MODE_ONLY = "creativeModeOnly";
+    private static final String KEY_ALLOW_UNDO_REDO = "allowUndoRedo";
+    private static final String KEY_USE_VANILLA_REACH_DISTANCE = "useVanillaReachDistance";
+    private static final String KEY_WHITELISTED_TAGS = "whitelistedTags";
+    private static final String KEY_BLACKLISTED_TAGS = "blacklistedTags";
 
     @Override
     public ConfigSpec getSpec(Config config) {
@@ -114,6 +119,11 @@ public class SessionConfigSerializer implements ConfigSerializer<SessionConfig> 
             spec.defineInRange(KEY_MAX_STRUCTURE_COPY_PASTE_VOLUME, ConstraintConfig.MAX_STRUCTURE_COPY_PASTE_VOLUME_DEFAULT, ConstraintConfig.MAX_STRUCTURE_COPY_PASTE_VOLUME_RANGE_START, ConstraintConfig.MAX_STRUCTURE_COPY_PASTE_VOLUME_RANGE_END);
             spec.defineList(KEY_WHITELISTED_ITEMS, () -> ConstraintConfig.WHITELISTED_ITEMS_DEFAULT.stream().map(ResourceLocation::getString).toList(), Objects::nonNull);
             spec.defineList(KEY_BLACKLISTED_ITEMS, () -> ConstraintConfig.BLACKLISTED_ITEMS_DEFAULT.stream().map(ResourceLocation::getString).toList(), Objects::nonNull);
+            spec.define(KEY_CREATIVE_MODE_ONLY, () -> ConstraintConfig.CREATIVE_MODE_ONLY_DEFAULT, Objects::nonNull);
+            spec.define(KEY_ALLOW_UNDO_REDO, () -> ConstraintConfig.ALLOW_UNDO_REDO_DEFAULT, Objects::nonNull);
+            spec.define(KEY_USE_VANILLA_REACH_DISTANCE, () -> ConstraintConfig.USE_VANILLA_REACH_DISTANCE_DEFAULT, Objects::nonNull);
+            spec.defineList(KEY_WHITELISTED_TAGS, () -> ConstraintConfig.WHITELISTED_TAGS_DEFAULT.stream().map(ResourceLocation::getString).toList(), Objects::nonNull);
+            spec.defineList(KEY_BLACKLISTED_TAGS, () -> ConstraintConfig.BLACKLISTED_TAGS_DEFAULT.stream().map(ResourceLocation::getString).toList(), Objects::nonNull);
             return spec;
         }
 
@@ -139,7 +149,12 @@ public class SessionConfigSerializer implements ConfigSerializer<SessionConfig> 
                     config.get(KEY_MAX_BLOCK_INTERACT_VOLUME),
                     config.get(KEY_MAX_STRUCTURE_COPY_PASTE_VOLUME),
                     config.get(KEY_WHITELISTED_ITEMS) == null ? null : config.<List<String>>get(KEY_WHITELISTED_ITEMS).stream().map(ResourceLocation::decompose).toList(),
-                    config.get(KEY_BLACKLISTED_ITEMS) == null ? null : config.<List<String>>get(KEY_BLACKLISTED_ITEMS).stream().map(ResourceLocation::decompose).toList()
+                    config.get(KEY_BLACKLISTED_ITEMS) == null ? null : config.<List<String>>get(KEY_BLACKLISTED_ITEMS).stream().map(ResourceLocation::decompose).toList(),
+                    config.get(KEY_CREATIVE_MODE_ONLY),
+                    config.get(KEY_ALLOW_UNDO_REDO),
+                    config.get(KEY_USE_VANILLA_REACH_DISTANCE),
+                    config.get(KEY_WHITELISTED_TAGS) == null ? null : config.<List<String>>get(KEY_WHITELISTED_TAGS).stream().map(ResourceLocation::decompose).toList(),
+                    config.get(KEY_BLACKLISTED_TAGS) == null ? null : config.<List<String>>get(KEY_BLACKLISTED_TAGS).stream().map(ResourceLocation::decompose).toList()
             );
         }
 
@@ -160,6 +175,11 @@ public class SessionConfigSerializer implements ConfigSerializer<SessionConfig> 
             config.set(KEY_MAX_STRUCTURE_COPY_PASTE_VOLUME, constraintConfig.maxStructureCopyPasteVolume());
             config.set(KEY_WHITELISTED_ITEMS, constraintConfig.whitelistedItems() == null ? null : constraintConfig.whitelistedItems().stream().map(ResourceLocation::getString).toList());
             config.set(KEY_BLACKLISTED_ITEMS, constraintConfig.blacklistedItems() == null ? null : constraintConfig.blacklistedItems().stream().map(ResourceLocation::getString).toList());
+            config.set(KEY_CREATIVE_MODE_ONLY, constraintConfig.creativeModeOnly());
+            config.set(KEY_ALLOW_UNDO_REDO, constraintConfig.allowUndoRedo());
+            config.set(KEY_USE_VANILLA_REACH_DISTANCE, constraintConfig.useVanillaReachDistance());
+            config.set(KEY_WHITELISTED_TAGS, constraintConfig.whitelistedTags() == null ? null : constraintConfig.whitelistedTags().stream().map(ResourceLocation::getString).toList());
+            config.set(KEY_BLACKLISTED_TAGS, constraintConfig.blacklistedTags() == null ? null : constraintConfig.blacklistedTags().stream().map(ResourceLocation::getString).toList());
 
             config.setComment(KEY_USE_COMMANDS, "Should use commands to build using this mod.");
             config.setComment(KEY_ALLOW_USE_MOD, "Should allow players to use this mod.");
@@ -167,7 +187,7 @@ public class SessionConfigSerializer implements ConfigSerializer<SessionConfig> 
             config.setComment(KEY_ALLOW_PLACE_BLOCKS, "Should allow players to place blocks using this mod.");
             config.setComment(KEY_ALLOW_INTERACT_BLOCKS, "Should allow players to interact blocks using this mod.");
             config.setComment(KEY_ALLOW_COPY_PASTE_STRUCTURE, "Should allow players to copy and paste structures using this mod.");
-            config.setComment(KEY_USE_PROPER_TOOLS_ONLY, "Should allow players to break blocks with proper tools only in survival mode.");
+            config.setComment(KEY_USE_PROPER_TOOLS_ONLY, "Should allow players to break blocks with proper tools only in survival mode. \nBlocks that drop without a tool can still be broken by hand.");
             config.setComment(KEY_MAX_REACH_DISTANCE, "The maximum distance a player can reach when building using this mod. \nRange: " + ConstraintConfig.MAX_REACH_DISTANCE_RANGE_START + " ~ " + ConstraintConfig.MAX_REACH_DISTANCE_RANGE_END);
             config.setComment(KEY_MAX_BLOCK_BREAK_VOLUME, "The maximum block volume a player can break at once when building using this mod. \nRange: " + ConstraintConfig.MAX_BLOCK_BREAK_VOLUME_RANGE_START + " ~ " + ConstraintConfig.MAX_BLOCK_BREAK_VOLUME_RANGE_END);
             config.setComment(KEY_MAX_BLOCK_PLACE_VOLUME, "The maximum block volume a player can place at once when building using this mod. \nRange: " + ConstraintConfig.MAX_BLOCK_PLACE_VOLUME_RANGE_START + " ~ " + ConstraintConfig.MAX_BLOCK_PLACE_VOLUME_RANGE_END);
@@ -175,6 +195,11 @@ public class SessionConfigSerializer implements ConfigSerializer<SessionConfig> 
             config.setComment(KEY_MAX_STRUCTURE_COPY_PASTE_VOLUME, "The maximum structure volume a player can copy and paste at once when building using this mod. \nRange: " + ConstraintConfig.MAX_STRUCTURE_COPY_PASTE_VOLUME_RANGE_START + " ~ " + ConstraintConfig.MAX_STRUCTURE_COPY_PASTE_VOLUME_RANGE_END);
             config.setComment(KEY_WHITELISTED_ITEMS, "The list of items that players are allowed to break/place/interact when building using this mod. \nIf the whitelist is empty, all items are allowed. \nIf the whitelist is not empty, only the items in the whitelist are allowed. \nThe value must be a list of item resource locations like [\"minecraft:stone\", \"minecraft:dirt\"].");
             config.setComment(KEY_BLACKLISTED_ITEMS, "The list of items that players are not allowed to break/place/interact when building using this mod. \nIf the blacklist is empty, no items are not allowed. \nIf an item exists both in the blacklist and the whitelist, it will not be allowed. \nThe value must be a list of item resource locations like [\"minecraft:stone\", \"minecraft:dirt\"].");
+            config.setComment(KEY_CREATIVE_MODE_ONLY, "Should allow players to use this mod in creative mode only.");
+            config.setComment(KEY_ALLOW_UNDO_REDO, "Should allow players to undo and redo using this mod even if they are not allowed to break or place blocks.");
+            config.setComment(KEY_USE_VANILLA_REACH_DISTANCE, "Should use the player's own reach distance instead of the max reach distance.");
+            config.setComment(KEY_WHITELISTED_TAGS, "The list of item tags that players are allowed to break/place/interact when building using this mod. \nThey are added to the whitelisted items. \nThe value must be a list of item tag resource locations like [\"minecraft:logs\", \"minecraft:wool\"].");
+            config.setComment(KEY_BLACKLISTED_TAGS, "The list of item tags that players are not allowed to break/place/interact when building using this mod. \nThey are added to the blacklisted items. \nThe value must be a list of item tag resource locations like [\"minecraft:logs\", \"minecraft:wool\"].");
             validate(config);
             return config;
         }
@@ -247,6 +272,21 @@ public class SessionConfigSerializer implements ConfigSerializer<SessionConfig> 
             if (config.contains(KEY_BLACKLISTED_ITEMS)) {
                 spec.defineList(KEY_BLACKLISTED_ITEMS, () -> ConstraintConfig.BLACKLISTED_ITEMS_DEFAULT, Objects::nonNull);
             }
+            if (config.contains(KEY_CREATIVE_MODE_ONLY)) {
+                spec.define(KEY_CREATIVE_MODE_ONLY, () -> ConstraintConfig.CREATIVE_MODE_ONLY_DEFAULT, Boolean.class::isInstance);
+            }
+            if (config.contains(KEY_ALLOW_UNDO_REDO)) {
+                spec.define(KEY_ALLOW_UNDO_REDO, () -> ConstraintConfig.ALLOW_UNDO_REDO_DEFAULT, Boolean.class::isInstance);
+            }
+            if (config.contains(KEY_USE_VANILLA_REACH_DISTANCE)) {
+                spec.define(KEY_USE_VANILLA_REACH_DISTANCE, () -> ConstraintConfig.USE_VANILLA_REACH_DISTANCE_DEFAULT, Boolean.class::isInstance);
+            }
+            if (config.contains(KEY_WHITELISTED_TAGS)) {
+                spec.defineList(KEY_WHITELISTED_TAGS, () -> ConstraintConfig.WHITELISTED_TAGS_DEFAULT, Objects::nonNull);
+            }
+            if (config.contains(KEY_BLACKLISTED_TAGS)) {
+                spec.defineList(KEY_BLACKLISTED_TAGS, () -> ConstraintConfig.BLACKLISTED_TAGS_DEFAULT, Objects::nonNull);
+            }
             return spec;
         }
 
@@ -272,7 +312,12 @@ public class SessionConfigSerializer implements ConfigSerializer<SessionConfig> 
                     config.get(KEY_MAX_BLOCK_INTERACT_VOLUME),
                     config.get(KEY_MAX_STRUCTURE_COPY_PASTE_VOLUME),
                     config.get(KEY_WHITELISTED_ITEMS) == null ? null : config.<List<String>>get(KEY_WHITELISTED_ITEMS).stream().map(ResourceLocation::decompose).toList(),
-                    config.get(KEY_BLACKLISTED_ITEMS) == null ? null : config.<List<String>>get(KEY_BLACKLISTED_ITEMS).stream().map(ResourceLocation::decompose).toList());
+                    config.get(KEY_BLACKLISTED_ITEMS) == null ? null : config.<List<String>>get(KEY_BLACKLISTED_ITEMS).stream().map(ResourceLocation::decompose).toList(),
+                    config.get(KEY_CREATIVE_MODE_ONLY),
+                    config.get(KEY_ALLOW_UNDO_REDO),
+                    config.get(KEY_USE_VANILLA_REACH_DISTANCE),
+                    config.get(KEY_WHITELISTED_TAGS) == null ? null : config.<List<String>>get(KEY_WHITELISTED_TAGS).stream().map(ResourceLocation::decompose).toList(),
+                    config.get(KEY_BLACKLISTED_TAGS) == null ? null : config.<List<String>>get(KEY_BLACKLISTED_TAGS).stream().map(ResourceLocation::decompose).toList());
         }
 
         @Override
@@ -292,6 +337,11 @@ public class SessionConfigSerializer implements ConfigSerializer<SessionConfig> 
             addOrRemove(config, KEY_MAX_STRUCTURE_COPY_PASTE_VOLUME, constraintConfig.maxStructureCopyPasteVolume());
             addOrRemove(config, KEY_WHITELISTED_ITEMS, constraintConfig.whitelistedItems() == null ? null : constraintConfig.whitelistedItems().stream().map(ResourceLocation::getString).toList());
             addOrRemove(config, KEY_BLACKLISTED_ITEMS, constraintConfig.blacklistedItems() == null ? null : constraintConfig.blacklistedItems().stream().map(ResourceLocation::getString).toList());
+            addOrRemove(config, KEY_CREATIVE_MODE_ONLY, constraintConfig.creativeModeOnly());
+            addOrRemove(config, KEY_ALLOW_UNDO_REDO, constraintConfig.allowUndoRedo());
+            addOrRemove(config, KEY_USE_VANILLA_REACH_DISTANCE, constraintConfig.useVanillaReachDistance());
+            addOrRemove(config, KEY_WHITELISTED_TAGS, constraintConfig.whitelistedTags() == null ? null : constraintConfig.whitelistedTags().stream().map(ResourceLocation::getString).toList());
+            addOrRemove(config, KEY_BLACKLISTED_TAGS, constraintConfig.blacklistedTags() == null ? null : constraintConfig.blacklistedTags().stream().map(ResourceLocation::getString).toList());
             validate(config);
             return config;
         }

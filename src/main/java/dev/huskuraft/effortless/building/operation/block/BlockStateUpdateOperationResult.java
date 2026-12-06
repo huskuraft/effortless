@@ -36,7 +36,9 @@ public class BlockStateUpdateOperationResult extends BlockOperationResult {
                 operation.getInteraction(),
                 getBlockStateToBreak(),
                 getEntityTagToBreak(),
-                operation.getExtras()
+                operation.getExtras(),
+                null,
+                getBlockStatePlaced()
         );
     }
 

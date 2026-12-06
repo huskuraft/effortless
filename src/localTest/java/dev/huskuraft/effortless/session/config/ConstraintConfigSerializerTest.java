@@ -37,6 +37,30 @@ class ConstraintConfigSerializerTest {
         assertEquals(0, loadGlobal("maxBlockPlaceVolume", -5).maxBlockPlaceVolume(), "clamped up to the minimum");
     }
 
+    // a file from 3.4.0 keeps its values and gets the defaults for the keys added since
+    @Test
+    void oldFileKeepsItsValues() {
+        var config = Config.inMemory();
+        config.set("allowBreakBlocks", false);
+        config.set("maxReachDistance", 64);
+        var loaded = GlobalConstraintConfigSerializer.INSTANCE.deserialize(config);
+        assertEquals(false, loaded.allowBreakBlocks());
+        assertEquals(64, loaded.maxReachDistance());
+        assertEquals(ConstraintConfig.CREATIVE_MODE_ONLY_DEFAULT, loaded.creativeModeOnly());
+        assertEquals(ConstraintConfig.ALLOW_UNDO_REDO_DEFAULT, loaded.allowUndoRedo());
+        assertEquals(ConstraintConfig.WHITELISTED_TAGS_DEFAULT, loaded.whitelistedTags());
+    }
+
+    @Test
+    void oldPlayerLimitsDoNotOverrideTheNewKeys() {
+        var config = Config.inMemory();
+        config.set("allowBreakBlocks", false);
+        var loaded = PlayerConstraintConfigSerializer.INSTANCE.deserialize(config);
+        assertEquals(false, loaded.allowBreakBlocks());
+        assertEquals(null, loaded.creativeModeOnly());
+        assertEquals(null, loaded.allowUndoRedo());
+    }
+
     @Test
     void playerLimitsAreClampedToo() {
         var config = Config.inMemory();

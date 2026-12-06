@@ -50,10 +50,10 @@ public class BlockInteractOperation extends BlockOperation {
             return BlockOperationResultType.FAIL_INTERACT_NO_PERMISSION;
         }
         if (!getBlockState().isAir()) {
-            if (!context.configs().constraintConfig().whitelistedItems().isEmpty() && !context.configs().constraintConfig().whitelistedItems().contains(getBlockState().getItem().getId())) {
+            if (context.configs().constraintConfig().hasWhitelist() && !context.configs().constraintConfig().isWhitelisted(getBlockState().getItem())) {
                 return BlockOperationResultType.FAIL_INTERACT_BLACKLISTED;
             }
-            if (!context.configs().constraintConfig().blacklistedItems().isEmpty() && context.configs().constraintConfig().blacklistedItems().contains(getBlockState().getItem().getId())) {
+            if (context.configs().constraintConfig().isBlacklisted(getBlockState().getItem())) {
                 return BlockOperationResultType.FAIL_INTERACT_BLACKLISTED;
             }
         }
