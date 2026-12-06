@@ -252,7 +252,13 @@ public abstract class AbstractWheelScreen<S, B> extends AbstractScreen {
 
     @Override
     public void onAnimateTick(float partialTick) {
+        var released = !detached && !getAssignedKeyBinds().isKeyDown();
         this.detached = !getAssignedKeyBinds().isKeyDown();
+        // releasing the key picks the hovered build mode: Alt + click moves the window on Linux (#244)
+        if (released && isActive() && isVisible() && radialSelectResponder != null && hoveredSlot != null) {
+            radialSelectResponder.accept(hoveredSlot, true);
+            playRadialMenuSound();
+        }
         this.animationTicks = Math.min(Math.max(animationTicks + (detached ? -1 : 1) * partialTick, 0), MAX_ANIMATION_TICKS);
         this.animationScaleTicks = Math.min(Math.max(animationScaleTicks + (detached ? -1 : 1) * partialTick, 0), MAX_ANIMATION_TICKS);
         if (detached && animationTicks == 0) {
