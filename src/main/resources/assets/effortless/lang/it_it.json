@@ -291,6 +291,7 @@
   "effortless.render_settings.max_render_distance": "Distanza massima di visualizzazione",
   "effortless.render_settings.max_render_volume": "Volume massimo visualizzato",
   "effortless.render_settings.show_block_preview": "Mostra anteprima dei blocchi",
+  "effortless.render_settings.show_build_tooltip": "Mostra il suggerimento di costruzione",
   "effortless.render_settings.show_other_players_build": "Mostra le costruzioni degli altri giocatori",
   "effortless.render_settings.show_other_players_build_tooltips": "Mostra i suggerimenti delle costruzioni degli altri giocatori",
   "effortless.render_settings.title": "Impostazioni di visualizzazione",

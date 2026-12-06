@@ -484,6 +484,9 @@ public final class EffortlessClientStructureBuilder extends StructureBuilder {
             }
             default -> {
                 if (operationTooltip.context().buildMode() == BuildMode.DISABLED) { // nothing
+                    if (!getEntrance().getConfigStorage().get().renderConfig().showBuildTooltip()) {
+                        return;
+                    }
                     var entries = new ArrayList<>();
                     entries.add(operationTooltip.itemSummary().values().stream().flatMap(List::stream).toList());
                     entries.add(Text.translate("effortless.history." + operationTooltip.type().getName()));
@@ -695,12 +698,13 @@ public final class EffortlessClientStructureBuilder extends StructureBuilder {
             player = getPlayer();
         }
 
-        if (player.getId() != getPlayer().getId()) {
+        var isOwnBuild = player.getId() == getPlayer().getId();
+        if (!isOwnBuild) {
             if (!getEntrance().getConfigStorage().get().renderConfig().showOtherPlayersBuildTooltips()) {
                 return;
             }
         }
-        if (player.getGameMode().isSpectator()) {
+        if (player.getGameMode().isSpectator() || isOwnBuild && !getEntrance().getConfigStorage().get().renderConfig().showBuildTooltip()) {
             getEntrance().getClientManager().getTooltipRenderer().hideEntry(generateId(id, Context.class), priority, false);
             return;
         }

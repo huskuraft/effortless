@@ -291,6 +291,7 @@
   "effortless.render_settings.max_render_distance": "Max Render Distance",
   "effortless.render_settings.max_render_volume": "Max Render Volume",
   "effortless.render_settings.show_block_preview": "Show Block Preview",
+  "effortless.render_settings.show_build_tooltip": "Show Build Tooltip",
   "effortless.render_settings.show_other_players_build": "Show Other Players' Builds",
   "effortless.render_settings.show_other_players_build_tooltips": "Show Other Players' Build Tooltips",
   "effortless.render_settings.title": "Render Settings",

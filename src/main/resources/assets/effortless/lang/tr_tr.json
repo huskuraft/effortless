@@ -291,6 +291,7 @@
   "effortless.render_settings.max_render_distance": "En fazla görüntüleme mesafesi",
   "effortless.render_settings.max_render_volume": "En fazla görüntüleme hacmi",
   "effortless.render_settings.show_block_preview": "Blok önizlemesini göster",
+  "effortless.render_settings.show_build_tooltip": "İnşa ipucunu göster",
   "effortless.render_settings.show_other_players_build": "Diğer oyuncuların inşalarını göster",
   "effortless.render_settings.show_other_players_build_tooltips": "Diğer oyuncuların inşa ipuçlarını göster",
   "effortless.render_settings.title": "Görüntüleme ayarları",

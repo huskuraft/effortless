@@ -291,6 +291,7 @@
   "effortless.render_settings.max_render_distance": "Максимальное отображаемое расстояние",
   "effortless.render_settings.max_render_volume": "Максимальный объем отрисовки",
   "effortless.render_settings.show_block_preview": "Показывать предварительный просмотр блока",
+  "effortless.render_settings.show_build_tooltip": "Показывать подсказку постройки",
   "effortless.render_settings.show_other_players_build": "Показывать постройки других игроков",
   "effortless.render_settings.show_other_players_build_tooltips": "Показывать подсказки по постройкам других игроков",
   "effortless.render_settings.title": "Настройки отображения",

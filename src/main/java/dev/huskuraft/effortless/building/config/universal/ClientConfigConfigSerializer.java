@@ -26,6 +26,7 @@ public class ClientConfigConfigSerializer implements ConfigSerializer<ClientConf
     private static final String KEY_SHOW_OTHER_PLAYERS_BUILD = "showOtherPlayersBuild";
     //    private static final String KEY_SHOW_OTHER_PLAYERS_BUILD_TOOLTIPS = "showOtherPlayersBuildTooltips";
     private static final String KEY_SHOW_BLOCK_PREVIEW = "showBlockPreview";
+    private static final String KEY_SHOW_BUILD_TOOLTIP = "showBuildTooltip";
     private static final String KEY_MAX_RENDER_VOLUME = "maxRenderVolume";
 
     private static final String KEY_BUILDER = "builder";
@@ -52,6 +53,7 @@ public class ClientConfigConfigSerializer implements ConfigSerializer<ClientConf
 
         spec.define(List.of(KEY_GENERAL, KEY_CHECK_FOR_UPDATES), () -> getDefault().generalConfig().checkForUpdates(), Boolean.class::isInstance);
         spec.define(List.of(KEY_RENDER, KEY_SHOW_BLOCK_PREVIEW), () -> getDefault().renderConfig().showBlockPreview(), Boolean.class::isInstance);
+        spec.define(List.of(KEY_RENDER, KEY_SHOW_BUILD_TOOLTIP), () -> getDefault().renderConfig().showBuildTooltip(), Boolean.class::isInstance);
         spec.define(List.of(KEY_RENDER, KEY_SHOW_OTHER_PLAYERS_BUILD), () -> getDefault().renderConfig().showOtherPlayersBuild(), Boolean.class::isInstance);
 //        spec.define(List.of(KEY_RENDER, KEY_SHOW_OTHER_PLAYERS_BUILD_TOOLTIPS), () -> getDefault().renderConfig().showOtherPlayersBuildTooltips(), Boolean.class::isInstance);
         spec.defineInRange(List.of(KEY_RENDER, KEY_MAX_RENDER_VOLUME), getDefault().renderConfig().maxRenderVolume(), RenderConfig.MAX_RENDER_VOLUME_MIN, RenderConfig.MAX_RENDER_VOLUME_MAX);
@@ -79,6 +81,7 @@ public class ClientConfigConfigSerializer implements ConfigSerializer<ClientConf
                 ),
                 new RenderConfig(
                         config.get(List.of(KEY_RENDER, KEY_SHOW_BLOCK_PREVIEW)),
+                        config.get(List.of(KEY_RENDER, KEY_SHOW_BUILD_TOOLTIP)),
                         config.get(List.of(KEY_RENDER, KEY_SHOW_OTHER_PLAYERS_BUILD)),
                         false,
 //                        config.get(List.of(KEY_RENDER, KEY_SHOW_OTHER_PLAYERS_BUILD_TOOLTIPS)),
@@ -99,6 +102,7 @@ public class ClientConfigConfigSerializer implements ConfigSerializer<ClientConf
         var config = CommentedConfig.inMemory();
         config.set(List.of(KEY_GENERAL, KEY_CHECK_FOR_UPDATES), settings.generalConfig().checkForUpdates());
         config.set(List.of(KEY_RENDER, KEY_SHOW_BLOCK_PREVIEW), settings.renderConfig().showBlockPreview());
+        config.set(List.of(KEY_RENDER, KEY_SHOW_BUILD_TOOLTIP), settings.renderConfig().showBuildTooltip());
         config.set(List.of(KEY_RENDER, KEY_SHOW_OTHER_PLAYERS_BUILD), settings.renderConfig().showOtherPlayersBuild());
 //        config.set(List.of(KEY_RENDER, KEY_SHOW_OTHER_PLAYERS_BUILD_TOOLTIPS), settings.renderConfig().showOtherPlayersBuildTooltips());
         config.set(List.of(KEY_RENDER, KEY_MAX_RENDER_VOLUME), settings.renderConfig().maxRenderVolume());
