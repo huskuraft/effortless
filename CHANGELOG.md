@@ -2,6 +2,11 @@
 
 Every Effortless Structure release with notes, newest first. Numbers link to the pull requests.
 
+## 4.0.0-alpha.3 (2026-12-07)
+
+- Added floor and wall versions of the plane option icons ([#298](https://github.com/huskuraft/effortless/pull/298))
+- Revamped the option icons in the radial menu ([#299](https://github.com/huskuraft/effortless/pull/299))
+
 ## 4.0.0-alpha.2 (2026-12-06)
 
 - Added a creative mode only option and an undo/redo option to the general settings ([#297](https://github.com/huskuraft/effortless/pull/297))
