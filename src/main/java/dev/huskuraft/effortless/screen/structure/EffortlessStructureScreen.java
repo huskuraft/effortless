@@ -2,6 +2,7 @@ package dev.huskuraft.effortless.screen.structure;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 import dev.huskuraft.effortless.EffortlessClient;
 import dev.huskuraft.universal.api.core.Player;
@@ -22,6 +23,7 @@ import dev.huskuraft.effortless.building.replace.Replace;
 import dev.huskuraft.effortless.building.replace.ReplaceStrategy;
 import dev.huskuraft.effortless.building.settings.Misc;
 import dev.huskuraft.effortless.building.structure.BuildFeature;
+import dev.huskuraft.effortless.building.structure.BuildMode;
 import dev.huskuraft.effortless.building.structure.builder.Structure;
 import dev.huskuraft.effortless.screen.clipboard.EffortlessClipboardScreen;
 import dev.huskuraft.effortless.screen.pattern.EffortlessPatternScreen;
@@ -256,6 +258,10 @@ public class EffortlessStructureScreen extends AbstractWheelScreen<Structure, Op
 //        );
 //    }
 
+    private static Button<Option> button(BuildMode mode, BuildFeature feature, boolean activated) {
+        return button(feature, feature.getNameText(), feature.getCategoryText(), feature.getTooltipText(), List.of(), feature.getIcon(mode), (Option) feature, activated);
+    }
+
     @Override
     public void onReload() {
         passiveModeTextWidget.setVisible(getEntrance().getConfigStorage().get().builderConfig().passiveMode());
@@ -266,7 +272,7 @@ public class EffortlessStructureScreen extends AbstractWheelScreen<Structure, Op
 //        var structure = getEntrance().getStructureBuilder().getContext(getPlayer()).structure();
         setSelectedSlots(slot(structure));
         setRightButtons(
-                structure.getSupportedFeatures().stream().map(feature -> buttonSet(Arrays.stream(feature.getEntries()).map((Feature option) -> button((Option) option, structure.getFeatures().contains(option))).toList())).toList()
+                structure.getSupportedFeatures().stream().map(feature -> buttonSet(Arrays.stream(feature.getEntries()).map((Feature option) -> button(structure.getMode(), (BuildFeature) option, structure.getFeatures().contains(option))).toList())).toList()
         );
     }
 
