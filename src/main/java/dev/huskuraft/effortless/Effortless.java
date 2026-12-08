@@ -17,7 +17,7 @@ public class Effortless implements Entrance {
 
     public static final String MOD_ID = "effortless";
     public static final String DEFAULT_CHANNEL = "default";
-    public static final int PROTOCOL_VERSION = 16; // 16: custom replace list
+    public static final int PROTOCOL_VERSION = 17; // 17: structure author and description
     public static final Logger LOGGER = LoggerFactory.getLogger(Effortless.class.getName());
 
     private final EventRegistry eventRegistry = PlatformLoader.getSingleton(EventRegistry.class);
