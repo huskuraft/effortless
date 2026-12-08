@@ -32,7 +32,7 @@ public class EffortlessStructureSnapshotsLibraryScreen extends AbstractPanelScre
     private Button importButton;
 
     public EffortlessStructureSnapshotsLibraryScreen(Entrance entrance, Consumer<Snapshot> consumer) {
-        super(entrance, Text.translate("effortless.structure_snapshots_library.title"), AbstractPanelScreen.PANEL_WIDTH_60, PANEL_HEIGHT_FULL);
+        super(entrance, Text.translate("effortless.structure_snapshots_library.title"), StructureSnapshotList.PANEL_WIDTH, PANEL_HEIGHT_FULL);
         this.consumer = consumer;
         this.history = getEntrance().getConfigStorage().get().clipboardConfig().collections();
     }

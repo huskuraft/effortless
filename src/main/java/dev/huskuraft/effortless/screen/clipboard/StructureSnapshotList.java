@@ -1,6 +1,7 @@
 package dev.huskuraft.effortless.screen.clipboard;
 
 import dev.huskuraft.universal.api.core.ItemStack;
+import dev.huskuraft.universal.api.gui.AbstractPanelScreen;
 import dev.huskuraft.universal.api.gui.Dimens;
 import dev.huskuraft.universal.api.gui.container.AbstractEntryList;
 import dev.huskuraft.universal.api.gui.container.EditableEntryList;
@@ -17,8 +18,18 @@ import java.util.stream.Stream;
 
 public final class StructureSnapshotList extends EditableEntryList<Snapshot> {
 
-    private static final int ITEMS_PER_ROW = 9;
-    private static final int SLOT_SPACING = 1;
+    public static final int ITEMS_PER_ROW = 9;
+    public static final int SLOT_SPACING = 1;
+    // the preview, nine slots and a 1 px inset either side; rows are clipped to their width
+    public static final int ROW_WIDTH = 1 + Dimens.Icon.SIZE_66 + 4 + ITEMS_PER_ROW * (Dimens.SLOT_WIDTH + SLOT_SPACING) - SLOT_SPACING + 1;
+    // a list is 4 px wider than its rows on each side, with 8 px for its scrollbar
+    public static final int PANEL_WIDTH = ROW_WIDTH + 4 * 2 + 8 + AbstractPanelScreen.PADDINGS_H * 2;
+
+    // never shorter than a closed row, so selecting one with up to two rows of items keeps its height
+    public static int getExpandedHeight(int itemCount) {
+        var rows = (itemCount + ITEMS_PER_ROW - 1) / ITEMS_PER_ROW;
+        return Math.max(Dimens.Icon.SIZE_66 + 6, 4 + 11 + 11 + rows * (Dimens.SLOT_HEIGHT + SLOT_SPACING) - SLOT_SPACING + 5);
+    }
 
     public StructureSnapshotList(Entrance entrance, int x, int y, int width, int height) {
         super(entrance, x, y, width, height);
@@ -64,7 +75,7 @@ public final class StructureSnapshotList extends EditableEntryList<Snapshot> {
         @Override
         public int getHeight() {
             if (((AbstractEntryList) getParent()).getSelected() == this) {
-                return Dimens.Icon.SIZE_66 + 4 + Math.max((getItems().size() + ITEMS_PER_ROW - 1) / ITEMS_PER_ROW - 2, 0) * (Dimens.SLOT_HEIGHT + SLOT_SPACING);
+                return getExpandedHeight(getItems().size());
             }
             return Dimens.Icon.SIZE_66 + 6;
         }
