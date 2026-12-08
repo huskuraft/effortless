@@ -2,6 +2,13 @@
 
 Every Effortless Structure release with notes, newest first. Numbers link to the pull requests.
 
+## 4.0.0-beta.1 (2026-12-08)
+
+- Added a custom list replace strategy for chosen items and item tags ([#303](https://github.com/huskuraft/effortless/pull/303))
+- Added a replace screen to edit the replace strategy and quick replace ([#302](https://github.com/huskuraft/effortless/pull/302))
+- Added resize animations to the pattern and clipboard screens ([#300](https://github.com/huskuraft/effortless/pull/300))
+- Changed the clipboard screen to the same layout as the pattern screen ([#301](https://github.com/huskuraft/effortless/pull/301))
+
 ## 4.0.0-alpha.3 (2026-12-07)
 
 - Added floor and wall versions of the plane option icons ([#298](https://github.com/huskuraft/effortless/pull/298))
