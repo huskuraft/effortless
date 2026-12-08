@@ -54,6 +54,9 @@ public class EffortlessClipboardScreen extends AbstractPanelScreen {
 
     @Override
     public void onCreate() {
+        setHeight(clipboard.enabled() ? PANEL_HEIGHT_FULL : PANEL_TITLE_HEIGHT_1 + PANEL_BUTTON_ROW_HEIGHT_2);
+        setWidth(clipboard.enabled() ? PANEL_WIDTH_60 : PANEL_WIDTH_42);
+
         this.titleTextWidget = addWidget(new TextWidget(getEntrance(), getLeft() + getWidth() / 2, getTop() + PANEL_TITLE_HEIGHT_1 - 10, getScreenTitle().withColor(AbstractPanelScreen.TITLE_COLOR), TextWidget.Gravity.CENTER));
 
 //        this.enableButton = addWidget(Button.builder(getEntrance(), clipboard.enabled() ? Text.translate("effortless.clipboard.button.disable") : Text.translate("effortless.clipboard.button.enable"), button -> {
@@ -79,8 +82,13 @@ public class EffortlessClipboardScreen extends AbstractPanelScreen {
 //            }).attach();
 //        }).setBounds(getRight() - Button.DEFAULT_HEIGHT - PADDINGS_H - Button.DEFAULT_HEIGHT * 2 - Button.VERTICAL_PADDING * 2, getTop() + PANEL_TITLE_HEIGHT_1 + 4, Button.DEFAULT_HEIGHT, Button.DEFAULT_HEIGHT).build());
 
-        this.snapshotWidget = addWidget(new StructureSnapshotWidget(getEntrance(), getLeft() + PADDINGS_H, getTop() + PANEL_TITLE_HEIGHT_1, getWidth() - PADDINGS_H * 2, getHeight() - PANEL_TITLE_HEIGHT_1 - PANEL_BUTTON_ROW_HEIGHT_2, clipboard.snapshot()));
-        this.textWidget = addWidget(new MessageTextWidget(getEntrance(), getLeft() + AbstractPanelScreen.PADDINGS_H, getTop() + PANEL_TITLE_HEIGHT_1, getWidth() - AbstractPanelScreen.PADDINGS_H * 2, getHeight() - PANEL_TITLE_HEIGHT_1 - PANEL_BUTTON_ROW_HEIGHT_2, Text.translate("effortless.clipboard.no_structure"), MessageTextWidget.Gravity.CENTER));
+        this.enableButton = addWidget(Button.builder(getEntrance(), clipboard.enabled() ? Text.translate("effortless.clipboard.button.disable") : Text.translate("effortless.clipboard.button.enable"), button -> {
+            this.clipboard = clipboard.withEnabled(!clipboard.enabled());
+            recreate();
+        }).setBoundsGrid(getLeft(), getTop(), getWidth(), PANEL_TITLE_HEIGHT_1 + PANEL_BUTTON_ROW_HEIGHT_1, 0f, 0f, 1f).build());
+
+        this.snapshotWidget = addWidget(new StructureSnapshotWidget(getEntrance(), getLeft() + PADDINGS_H, getTop() + PANEL_TITLE_HEIGHT_1 + PANEL_BUTTON_ROW_HEIGHT_1N, getWidth() - PADDINGS_H * 2, getHeight() - PANEL_TITLE_HEIGHT_1 - PANEL_BUTTON_ROW_HEIGHT_1N - PANEL_BUTTON_ROW_HEIGHT_2, clipboard.snapshot()));
+        this.textWidget = addWidget(new MessageTextWidget(getEntrance(), getLeft() + AbstractPanelScreen.PADDINGS_H, getTop() + PANEL_TITLE_HEIGHT_1 + PANEL_BUTTON_ROW_HEIGHT_1N, getWidth() - AbstractPanelScreen.PADDINGS_H * 2, getHeight() - PANEL_TITLE_HEIGHT_1 - PANEL_BUTTON_ROW_HEIGHT_1N - PANEL_BUTTON_ROW_HEIGHT_2, Text.translate("effortless.clipboard.no_structure"), MessageTextWidget.Gravity.CENTER));
 
 //        addWidget(Button.builder(getEntrance(), Text.text("Edit"), button -> {
 //        }).setBounds(this.snapshotWidget.getRight() - Button.DEFAULT_HEIGHT - 2, this.snapshotWidget.getTop() + 2 * 1 + Button.DEFAULT_HEIGHT * 0, Button.DEFAULT_HEIGHT, Button.DEFAULT_HEIGHT).build());
@@ -125,13 +133,7 @@ public class EffortlessClipboardScreen extends AbstractPanelScreen {
 
         this.doneButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.button.done"), button -> {
             detachAll();
-        }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 0f, 0f, 2 / 4f).build());
-
-        this.enableButton = addWidget(Button.builder(getEntrance(), clipboard.enabled() ? Text.translate("effortless.clipboard.button.disable") : Text.translate("effortless.clipboard.button.enable"), button -> {
-            this.clipboard = clipboard.withEnabled(!clipboard.enabled());
-            recreate();
-        }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 0f, 2 / 4f, 2 / 4f).build());
-
+        }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 0f, 0f, 1f).build());
 
     }
 
@@ -139,7 +141,13 @@ public class EffortlessClipboardScreen extends AbstractPanelScreen {
     public void onReload() {
         this.snapshotWidget.setSnapshot(this.clipboard.snapshot());
         this.consumer.accept(this.clipboard);
-        this.textWidget.setVisible(clipboard.isEmpty());
+        this.snapshotWidget.setVisible(clipboard.enabled());
+        this.textWidget.setVisible(clipboard.enabled() && clipboard.isEmpty());
+
+        this.historyButton.setVisible(clipboard.enabled());
+        this.shareButton.setVisible(clipboard.enabled());
+        this.clearButton.setVisible(clipboard.enabled());
+        this.editButton.setVisible(clipboard.enabled());
 
         this.historyButton.setTooltip(TooltipHelper.makeSummary(getTypeface(), Text.translate("effortless.button.history"), Text.translate("effortless.clipboard.history.tooltip")));
 
