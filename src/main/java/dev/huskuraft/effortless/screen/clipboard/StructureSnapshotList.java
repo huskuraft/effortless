@@ -17,6 +17,9 @@ import java.util.stream.Stream;
 
 public final class StructureSnapshotList extends EditableEntryList<Snapshot> {
 
+    private static final int ITEMS_PER_ROW = 9;
+    private static final int SLOT_SPACING = 1;
+
     public StructureSnapshotList(Entrance entrance, int x, int y, int width, int height) {
         super(entrance, x, y, width, height);
     }
@@ -45,18 +48,11 @@ public final class StructureSnapshotList extends EditableEntryList<Snapshot> {
             this.textWidget = addWidget(new TextWidget(getEntrance(), getX() + 6 + Dimens.Icon.SIZE_66, getY() + 4, getItem().getDisplayName()));
             this.detailsTextWidget = addWidget(new TextWidget(getEntrance(), getX() + 6 + Dimens.Icon.SIZE_66, getY() + 4 + 11, Text.text(getDetails(getItem())).withStyle(ChatFormatting.GRAY)));
 
-            int xOffset = 0;
-            int yOffset = 0;
-            for (var itemStack : getItems()) {
-                addWidget(new ItemSlot(getEntrance(), getX() + 5 + Dimens.Icon.SIZE_66 + xOffset, getY() + 4 + 11 + 11 + yOffset, Dimens.SLOT_WIDTH, Dimens.SLOT_HEIGHT, itemStack, Text.text(String.valueOf(itemStack.getCount()))));
-                xOffset += Dimens.SLOT_WIDTH + 2;
-                if (xOffset > getWidth() - Dimens.Icon.SIZE_66 - 5 - 20) {
-                    xOffset = 0;
-                    yOffset += Dimens.SLOT_HEIGHT + 2;
-                }
-//                if (yOffset > getHeight() - 4 - 11 -11 && !isFocused()) {
-//                    break;
-//                }
+            var items = getItems();
+            for (var i = 0; i < items.size(); i++) {
+                var x = getX() + 5 + Dimens.Icon.SIZE_66 + i % ITEMS_PER_ROW * (Dimens.SLOT_WIDTH + SLOT_SPACING);
+                var y = getY() + 4 + 11 + 11 + i / ITEMS_PER_ROW * (Dimens.SLOT_HEIGHT + SLOT_SPACING);
+                addWidget(new ItemSlot(getEntrance(), x, y, Dimens.SLOT_WIDTH, Dimens.SLOT_HEIGHT, items.get(i), Text.text(String.valueOf(items.get(i).getCount()))));
             }
         }
 
@@ -68,7 +64,7 @@ public final class StructureSnapshotList extends EditableEntryList<Snapshot> {
         @Override
         public int getHeight() {
             if (((AbstractEntryList) getParent()).getSelected() == this) {
-                return Dimens.Icon.SIZE_66 + 4 + Math.max((getItems().size() + 8) / 9 - 2, 0) * (Dimens.SLOT_HEIGHT + 2);
+                return Dimens.Icon.SIZE_66 + 4 + Math.max((getItems().size() + ITEMS_PER_ROW - 1) / ITEMS_PER_ROW - 2, 0) * (Dimens.SLOT_HEIGHT + SLOT_SPACING);
             }
             return Dimens.Icon.SIZE_66 + 6;
         }

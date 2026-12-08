@@ -17,6 +17,9 @@ import dev.huskuraft.universal.api.text.Text;
 // rows like the history list: a preview, a title, a gray line and the items; snapshot is null for an unreadable file
 public final class SchematicPreviewList<T> extends EditableEntryList<T> {
 
+    private static final int ITEMS_PER_ROW = 9;
+    private static final int SLOT_SPACING = 1;
+
     private final Function<T, Snapshot> snapshots;
     private final Function<T, Text> titles;
     private final Function<T, Text> subtitles;
@@ -59,22 +62,17 @@ public final class SchematicPreviewList<T> extends EditableEntryList<T> {
             }
             addWidget(new TextWidget(getEntrance(), getX() + 6 + Dimens.Icon.SIZE_66, getY() + 4 + 11, subtitle.withStyle(ChatFormatting.GRAY)));
 
-            int xOffset = 0;
-            int yOffset = 0;
-            for (var itemStack : items) {
-                addWidget(new ItemSlot(getEntrance(), getX() + 5 + Dimens.Icon.SIZE_66 + xOffset, getY() + 4 + 11 + 11 + yOffset, Dimens.SLOT_WIDTH, Dimens.SLOT_HEIGHT, itemStack, Text.text(String.valueOf(itemStack.getCount()))));
-                xOffset += Dimens.SLOT_WIDTH + 2;
-                if (xOffset > getWidth() - Dimens.Icon.SIZE_66 - 5 - 20) {
-                    xOffset = 0;
-                    yOffset += Dimens.SLOT_HEIGHT + 2;
-                }
+            for (var i = 0; i < items.size(); i++) {
+                var x = getX() + 5 + Dimens.Icon.SIZE_66 + i % ITEMS_PER_ROW * (Dimens.SLOT_WIDTH + SLOT_SPACING);
+                var y = getY() + 4 + 11 + 11 + i / ITEMS_PER_ROW * (Dimens.SLOT_HEIGHT + SLOT_SPACING);
+                addWidget(new ItemSlot(getEntrance(), x, y, Dimens.SLOT_WIDTH, Dimens.SLOT_HEIGHT, items.get(i), Text.text(String.valueOf(items.get(i).getCount()))));
             }
         }
 
         @Override
         public int getHeight() {
             if (((AbstractEntryList) getParent()).getSelected() == this) {
-                return Dimens.Icon.SIZE_66 + 4 + Math.max((items.size() + 8) / 9 - 2, 0) * (Dimens.SLOT_HEIGHT + 2);
+                return Dimens.Icon.SIZE_66 + 4 + Math.max((items.size() + ITEMS_PER_ROW - 1) / ITEMS_PER_ROW - 2, 0) * (Dimens.SLOT_HEIGHT + SLOT_SPACING);
             }
             return Dimens.Icon.SIZE_66 + 6;
         }
