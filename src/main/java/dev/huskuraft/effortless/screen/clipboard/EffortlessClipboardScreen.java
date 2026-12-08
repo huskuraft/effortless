@@ -105,7 +105,9 @@ public class EffortlessClipboardScreen extends AbstractPanelScreen {
 
 
         this.editButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.button.edit"), button -> {
-
+            new EffortlessStructureInfoScreen(getEntrance(), clipboard.snapshot(), snapshot -> {
+                this.clipboard = this.clipboard.withSnapshot(snapshot);
+            }).attach();
         }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 1f, 4 / 5f, 1 / 5f).build());
 
         this.shareButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.button.share"), button -> {

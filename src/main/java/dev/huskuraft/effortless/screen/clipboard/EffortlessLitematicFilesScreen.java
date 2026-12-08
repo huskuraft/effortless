@@ -75,7 +75,7 @@ public class EffortlessLitematicFilesScreen extends AbstractPanelScreen {
 
         this.entries = addWidget(new SchematicPreviewList<String>(getEntrance(), getLeft() + PADDINGS_H, getTop() + PANEL_TITLE_HEIGHT_1 + PANEL_TITLE_HEIGHT_2, getWidth() - PADDINGS_H * 2 - 8, getHeight() - PANEL_TITLE_HEIGHT_1 - PANEL_TITLE_HEIGHT_2 - PANEL_BUTTON_ROW_HEIGHT_1,
                 this::getSnapshot,
-                file -> getSnapshot(file) == null ? Text.text(file) : Text.text(getSnapshot(file).name()),
+                file -> getSnapshot(file) == null ? Text.text(file) : getSnapshot(file).getDisplayName(),
                 file -> getRegionCount(file) > 1 ? Text.translate("effortless.structure.import.litematic.file_regions", file, getRegionCount(file)) : Text.text(file)));
         this.entries.setAlwaysShowScrollbar(true);
         this.entries.reset(files);
