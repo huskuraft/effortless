@@ -187,6 +187,11 @@ public class BlockStateUpdateOperation extends BlockOperation {
                         }
                     }
                 }
+                case CUSTOM_LIST_ONLY -> {
+                    if (getBlockStateInWorld().isAir() || !context.replace().isInReplaceList(getBlockStateInWorld().getItem())) {
+                        return BlockOperationResultType.FAIL_BREAK_REPLACE_RULE;
+                    }
+                }
             }
         }
 

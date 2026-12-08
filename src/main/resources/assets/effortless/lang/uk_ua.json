@@ -41,6 +41,7 @@
   "effortless.action.replace_blocks_and_air.tooltip": "Під час встановлення нових блоків замінює повітря та блоки, які можна зламати інструментами.",
   "effortless.action.replace_blocks_only": "Лише блоки",
   "effortless.action.replace_blocks_only.tooltip": "Під час встановлення нових блоків замінює лише блоки, які можна зламати інструментами.",
+  "effortless.action.replace_custom": "Лише власний список",
   "effortless.action.replace_custom.tooltip": "Замінює лише блоки з власного списку.",
   "effortless.action.replace_disabled": "Вимкнено",
   "effortless.action.replace_disabled.tooltip": "Під час встановлення нових блоків замінює лише повітря та замінні блоки, як-от траву.",
@@ -599,5 +600,9 @@
   "effortless.tooltip.click_to_switch_replace_strategy": "Натисніть [%s], щоб змінити стратегію заміни",
   "effortless.tooltip.click_to_toggle_quick_replace": "Натисніть [%s], щоб увімкнути/вимкнути швидку заміну",
   "effortless.option.quick_replace": "Швидка заміна",
+  "effortless.replace.custom_list_items": "Предмети власного списку",
+  "effortless.replace.custom_list_items.tooltip": "Замінює лише блоки цих предметів, коли вибрано «Лише власний список».",
+  "effortless.replace.custom_list_tags": "Теги предметів власного списку",
+  "effortless.replace.custom_list_tags.tooltip": "Замінює лише блоки предметів із цими тегами, коли вибрано «Лише власний список».",
   "effortless.update.message": "§eДоступна нова версія %s: §b%s§r"
 }

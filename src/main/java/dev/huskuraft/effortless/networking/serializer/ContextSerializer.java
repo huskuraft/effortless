@@ -159,7 +159,8 @@ public class ContextSerializer implements NetByteBufSerializer<Context> {
             return new Replace(
                     byteBuf.readEnum(ReplaceStrategy.class),
                     byteBuf.readList(NetByteBuf::readItemStack),
-                    byteBuf.readBoolean()
+                    byteBuf.readBoolean(),
+                    byteBuf.readList(NetByteBuf::readResourceLocation)
             );
         }
 
@@ -168,6 +169,7 @@ public class ContextSerializer implements NetByteBufSerializer<Context> {
             byteBuf.writeEnum(replace.replaceStrategy());
             byteBuf.writeList(replace.replaceList(), NetByteBuf::writeItemStack);
             byteBuf.writeBoolean(replace.isQuick());
+            byteBuf.writeList(replace.replaceTags(), NetByteBuf::writeResourceLocation);
         }
 
     }

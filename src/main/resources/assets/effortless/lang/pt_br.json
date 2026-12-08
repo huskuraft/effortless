@@ -41,6 +41,7 @@
   "effortless.action.replace_blocks_and_air.tooltip": "Ao colocar novos blocos, substitui o ar e os blocos que podem ser quebrados com ferramentas.",
   "effortless.action.replace_blocks_only": "Apenas blocos",
   "effortless.action.replace_blocks_only.tooltip": "Ao colocar novos blocos, substitui apenas blocos que podem ser quebrados com ferramentas.",
+  "effortless.action.replace_custom": "Apenas lista personalizada",
   "effortless.action.replace_custom.tooltip": "Substitui apenas os blocos da lista personalizada.",
   "effortless.action.replace_disabled": "Desligada",
   "effortless.action.replace_disabled.tooltip": "Ao colocar novos blocos, substitui apenas o ar e blocos substituíveis, como grama.",
@@ -599,5 +600,9 @@
   "effortless.tooltip.click_to_switch_replace_strategy": "Clique em [%s] para mudar a estratégia de substituição",
   "effortless.tooltip.click_to_toggle_quick_replace": "Clique em [%s] para ligar/desligar a substituição rápida",
   "effortless.option.quick_replace": "Substituição rápida",
+  "effortless.replace.custom_list_items": "Itens da lista personalizada",
+  "effortless.replace.custom_list_items.tooltip": "Substitui apenas os blocos destes itens ao usar Apenas lista personalizada.",
+  "effortless.replace.custom_list_tags": "Tags de itens da lista personalizada",
+  "effortless.replace.custom_list_tags.tooltip": "Substitui apenas os blocos de itens com estas tags ao usar Apenas lista personalizada.",
   "effortless.update.message": "§eNova versão %s disponível: §b%s§r"
 }

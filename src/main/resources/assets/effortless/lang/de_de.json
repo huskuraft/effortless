@@ -41,6 +41,7 @@
   "effortless.action.replace_blocks_and_air.tooltip": "Ersetzt beim Platzieren neuer Blöcke Luft und Blöcke, die mit Werkzeugen abgebaut werden können.",
   "effortless.action.replace_blocks_only": "Nur Blöcke",
   "effortless.action.replace_blocks_only.tooltip": "Ersetzt beim Platzieren neuer Blöcke nur Blöcke, die mit Werkzeugen abgebaut werden können.",
+  "effortless.action.replace_custom": "Nur benutzerdefinierte Liste",
   "effortless.action.replace_custom.tooltip": "Ersetzt nur Blöcke aus der benutzerdefinierten Liste.",
   "effortless.action.replace_disabled": "Aus",
   "effortless.action.replace_disabled.tooltip": "Ersetzt beim Platzieren neuer Blöcke nur Luft und ersetzbare Blöcke wie Gras.",
@@ -599,5 +600,9 @@
   "effortless.tooltip.click_to_switch_replace_strategy": "Klicke auf [%s], um die Ersetzungsstrategie zu wechseln",
   "effortless.tooltip.click_to_toggle_quick_replace": "Klicke auf [%s], um schnelles Ersetzen ein-/auszuschalten",
   "effortless.option.quick_replace": "Schnelles Ersetzen",
+  "effortless.replace.custom_list_items": "Gegenstände der benutzerdefinierten Liste",
+  "effortless.replace.custom_list_items.tooltip": "Ersetzt nur Blöcke dieser Gegenstände, wenn Nur benutzerdefinierte Liste gewählt ist.",
+  "effortless.replace.custom_list_tags": "Gegenstands-Tags der benutzerdefinierten Liste",
+  "effortless.replace.custom_list_tags.tooltip": "Ersetzt nur Blöcke von Gegenständen mit diesen Tags, wenn Nur benutzerdefinierte Liste gewählt ist.",
   "effortless.update.message": "§eNeue Version %s verfügbar: §b%s§r"
 }

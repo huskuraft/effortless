@@ -41,6 +41,7 @@
   "effortless.action.replace_blocks_and_air.tooltip": "Reemplaza aire y bloques que pueden ser destruidos por herramientas al colocar nuevos bloques.",
   "effortless.action.replace_blocks_only": "Solo Bloques",
   "effortless.action.replace_blocks_only.tooltip": "Reemplaza solo bloques que pueden ser destruidos por herramientas al colocar nuevos bloques.",
+  "effortless.action.replace_custom": "Solo Lista Personalizada",
   "effortless.action.replace_custom.tooltip": "Reemplaza solo bloques que están en la lista personalizada.",
   "effortless.action.replace_disabled": "Desactivado",
   "effortless.action.replace_disabled.tooltip": "Al colocar nuevos bloques, reemplaza solo aire y bloques reemplazables como la hierba.",
@@ -599,5 +600,9 @@
   "effortless.tooltip.click_to_switch_replace_strategy": "Haz clic en [%s] para cambiar la estrategia de reemplazo",
   "effortless.tooltip.click_to_toggle_quick_replace": "Haz clic en [%s] para activar/desactivar el reemplazo rápido",
   "effortless.option.quick_replace": "Reemplazo rápido",
+  "effortless.replace.custom_list_items": "Objetos de la Lista Personalizada",
+  "effortless.replace.custom_list_items.tooltip": "Reemplaza solo bloques de estos objetos al usar Solo Lista Personalizada.",
+  "effortless.replace.custom_list_tags": "Etiquetas de Objetos de la Lista Personalizada",
+  "effortless.replace.custom_list_tags.tooltip": "Reemplaza solo bloques de objetos con estas etiquetas al usar Solo Lista Personalizada.",
   "effortless.update.message": "§eNueva versión %s disponible: §b%s§r"
 }
