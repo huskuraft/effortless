@@ -1,9 +1,12 @@
 package dev.huskuraft.effortless.building.clipboard;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import dev.huskuraft.universal.api.core.Item;
 import dev.huskuraft.universal.api.core.ItemStack;
 import dev.huskuraft.universal.api.math.Vector3d;
 import dev.huskuraft.universal.api.math.Vector3i;
@@ -43,6 +46,17 @@ public record Snapshot(
 
     public List<ItemStack> getItems() {
         return ItemStackUtils.flattenStack(blockData().stream().map(BlockData::blockState).filter(Objects::nonNull).map(blockState -> blockState.getItem().getDefaultStack().withCount(blockState.getRequiredItemCount())).collect(Collectors.toList()));
+    }
+
+    // what building it takes, one stack per item with the whole count, most needed first
+    public List<ItemStack> getMaterials() {
+        var counts = new LinkedHashMap<Item, Integer>();
+        for (var block : blockData) {
+            if (block.blockState() != null) {
+                counts.merge(block.blockState().getItem(), block.blockState().getRequiredItemCount(), Integer::sum);
+            }
+        }
+        return counts.entrySet().stream().sorted(Map.Entry.<Item, Integer>comparingByValue().reversed()).map(entry -> entry.getKey().getDefaultStack().withCount(entry.getValue())).filter(itemStack -> !itemStack.isEmpty()).toList();
     }
 
     public int volume() {
