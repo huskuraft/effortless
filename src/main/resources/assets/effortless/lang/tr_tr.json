@@ -41,6 +41,7 @@
   "effortless.action.replace_blocks_and_air.tooltip": "Yeni blok yerleştirirken havayı ve aletlerle kırılabilen blokları değiştirir.",
   "effortless.action.replace_blocks_only": "Yalnızca bloklar",
   "effortless.action.replace_blocks_only.tooltip": "Yeni blok yerleştirirken yalnızca aletlerle kırılabilen blokları değiştirir.",
+  "effortless.action.replace_custom": "Yalnızca özel liste",
   "effortless.action.replace_custom.tooltip": "Yalnızca özel listedeki blokları değiştirir.",
   "effortless.action.replace_disabled": "Kapalı",
   "effortless.action.replace_disabled.tooltip": "Yeni blok yerleştirirken yalnızca havayı ve çimen gibi değiştirilebilir blokları değiştirir.",
@@ -599,5 +600,9 @@
   "effortless.tooltip.click_to_switch_replace_strategy": "Değiştirme stratejisini değiştirmek için [%s] tuşuna tıklayın",
   "effortless.tooltip.click_to_toggle_quick_replace": "Hızlı değiştirmeyi açıp kapatmak için [%s] tuşuna tıklayın",
   "effortless.option.quick_replace": "Hızlı değiştirme",
+  "effortless.replace.custom_list_items": "Özel liste eşyaları",
+  "effortless.replace.custom_list_items.tooltip": "Yalnızca özel liste seçiliyken yalnızca bu eşyaların bloklarını değiştirir.",
+  "effortless.replace.custom_list_tags": "Özel liste eşya etiketleri",
+  "effortless.replace.custom_list_tags.tooltip": "Yalnızca özel liste seçiliyken yalnızca bu etiketlerdeki eşyaların bloklarını değiştirir.",
   "effortless.update.message": "§eYeni sürüm %s mevcut: §b%s§r"
 }

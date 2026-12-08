@@ -41,6 +41,7 @@
   "effortless.action.replace_blocks_and_air.tooltip": "新しいブロックを設置するとき、空気とツールで壊せるブロックを置き換えます。",
   "effortless.action.replace_blocks_only": "ブロックのみ",
   "effortless.action.replace_blocks_only.tooltip": "新しいブロックを設置するとき、ツールで壊せるブロックだけを置き換えます。",
+  "effortless.action.replace_custom": "カスタムリストのみ",
   "effortless.action.replace_custom.tooltip": "カスタムリストにあるブロックだけを置き換えます。",
   "effortless.action.replace_disabled": "オフ",
   "effortless.action.replace_disabled.tooltip": "新しいブロックを設置するとき、空気と草などの置き換え可能なブロックだけを置き換えます。",
@@ -599,5 +600,9 @@
   "effortless.tooltip.click_to_switch_replace_strategy": "[%s] をクリックして置き換え方式を切り替え",
   "effortless.tooltip.click_to_toggle_quick_replace": "[%s] をクリックしてクイック置き換えをオン/オフ",
   "effortless.option.quick_replace": "クイック置き換え",
+  "effortless.replace.custom_list_items": "カスタムリストのアイテム",
+  "effortless.replace.custom_list_items.tooltip": "カスタムリストのみを使うとき、これらのアイテムのブロックだけを置き換えます。",
+  "effortless.replace.custom_list_tags": "カスタムリストのアイテムタグ",
+  "effortless.replace.custom_list_tags.tooltip": "カスタムリストのみを使うとき、これらのタグのアイテムのブロックだけを置き換えます。",
   "effortless.update.message": "§e新しいバージョン %s が利用可能です：§b%s§r"
 }

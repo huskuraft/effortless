@@ -41,6 +41,7 @@
   "effortless.action.replace_blocks_and_air.tooltip": "Quando piazzi nuovi blocchi, sostituisce l'aria e i blocchi che si possono rompere con gli strumenti.",
   "effortless.action.replace_blocks_only": "Solo blocchi",
   "effortless.action.replace_blocks_only.tooltip": "Quando piazzi nuovi blocchi, sostituisce solo i blocchi che si possono rompere con gli strumenti.",
+  "effortless.action.replace_custom": "Solo elenco personalizzato",
   "effortless.action.replace_custom.tooltip": "Sostituisce solo i blocchi presenti nell'elenco personalizzato.",
   "effortless.action.replace_disabled": "Disattivata",
   "effortless.action.replace_disabled.tooltip": "Quando piazzi nuovi blocchi, sostituisce solo l'aria e i blocchi sostituibili come l'erba.",
@@ -599,5 +600,9 @@
   "effortless.tooltip.click_to_switch_replace_strategy": "Clicca [%s] per cambiare la strategia di sostituzione",
   "effortless.tooltip.click_to_toggle_quick_replace": "Clicca [%s] per attivare/disattivare la sostituzione rapida",
   "effortless.option.quick_replace": "Sostituzione rapida",
+  "effortless.replace.custom_list_items": "Oggetti dell'elenco personalizzato",
+  "effortless.replace.custom_list_items.tooltip": "Sostituisce solo i blocchi di questi oggetti con Solo elenco personalizzato.",
+  "effortless.replace.custom_list_tags": "Tag degli oggetti dell'elenco personalizzato",
+  "effortless.replace.custom_list_tags.tooltip": "Sostituisce solo i blocchi degli oggetti con questi tag con Solo elenco personalizzato.",
   "effortless.update.message": "§eNuova versione %s disponibile: §b%s§r"
 }

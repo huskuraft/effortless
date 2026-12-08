@@ -41,6 +41,7 @@
   "effortless.action.replace_blocks_and_air.tooltip": "새 블록을 설치할 때 공기와 도구로 부술 수 있는 블록을 교체합니다.",
   "effortless.action.replace_blocks_only": "블록만",
   "effortless.action.replace_blocks_only.tooltip": "새 블록을 설치할 때 도구로 부술 수 있는 블록만 교체합니다.",
+  "effortless.action.replace_custom": "사용자 지정 목록만",
   "effortless.action.replace_custom.tooltip": "사용자 지정 목록에 있는 블록만 교체합니다.",
   "effortless.action.replace_disabled": "끔",
   "effortless.action.replace_disabled.tooltip": "새 블록을 설치할 때 공기와 잔디처럼 교체 가능한 블록만 교체합니다.",
@@ -599,5 +600,9 @@
   "effortless.tooltip.click_to_switch_replace_strategy": "[%s] 클릭으로 교체 방식 변경",
   "effortless.tooltip.click_to_toggle_quick_replace": "[%s] 클릭으로 빠른 교체 켜기/끄기",
   "effortless.option.quick_replace": "빠른 교체",
+  "effortless.replace.custom_list_items": "사용자 지정 목록 아이템",
+  "effortless.replace.custom_list_items.tooltip": "사용자 지정 목록만을 사용할 때 이 아이템의 블록만 교체합니다.",
+  "effortless.replace.custom_list_tags": "사용자 지정 목록 아이템 태그",
+  "effortless.replace.custom_list_tags.tooltip": "사용자 지정 목록만을 사용할 때 이 태그에 속한 아이템의 블록만 교체합니다.",
   "effortless.update.message": "§e새 버전 %s을(를) 사용할 수 있습니다: §b%s§r"
 }

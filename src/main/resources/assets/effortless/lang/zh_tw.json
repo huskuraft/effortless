@@ -41,6 +41,7 @@
   "effortless.action.replace_blocks_and_air.tooltip": "放置新方塊時，替換空氣和可被工具破壞的方塊。",
   "effortless.action.replace_blocks_only": "僅方塊",
   "effortless.action.replace_blocks_only.tooltip": "放置新方塊時，僅替換可被工具破壞的方塊。",
+  "effortless.action.replace_custom": "僅自訂清單",
   "effortless.action.replace_custom.tooltip": "僅替換自訂清單中的方塊。",
   "effortless.action.replace_disabled": "關閉",
   "effortless.action.replace_disabled.tooltip": "放置新方塊時，僅替換空氣和草等可替換的方塊。",
@@ -599,5 +600,9 @@
   "effortless.tooltip.click_to_switch_replace_strategy": "點擊 [%s] 切換替換策略",
   "effortless.tooltip.click_to_toggle_quick_replace": "點擊 [%s] 切換快速替換開/關",
   "effortless.option.quick_replace": "快速替換",
+  "effortless.replace.custom_list_items": "自訂清單物品",
+  "effortless.replace.custom_list_items.tooltip": "使用僅自訂清單時，只替換這些物品的方塊。",
+  "effortless.replace.custom_list_tags": "自訂清單物品標籤",
+  "effortless.replace.custom_list_tags.tooltip": "使用僅自訂清單時，只替換這些標籤中物品的方塊。",
   "effortless.update.message": "§e新版本 %s 已推出：§b%s§r"
 }
