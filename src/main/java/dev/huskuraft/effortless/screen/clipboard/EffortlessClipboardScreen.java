@@ -15,8 +15,6 @@ import dev.huskuraft.universal.api.platform.Entrance;
 import dev.huskuraft.universal.api.text.Text;
 import dev.huskuraft.effortless.building.clipboard.Clipboard;
 import dev.huskuraft.effortless.building.clipboard.Snapshot;
-import dev.huskuraft.effortless.networking.packets.player.PlayerSnapshotSharePacket;
-import dev.huskuraft.effortless.screen.player.EffortlessOnlinePlayersScreen;
 
 public class EffortlessClipboardScreen extends AbstractPanelScreen {
 
@@ -33,7 +31,13 @@ public class EffortlessClipboardScreen extends AbstractPanelScreen {
     private Button playerSharingButton;
     private Button clearButton;
     private Button editButton;
-    private Button shareButton;
+    private Button exportButton;
+    private Button previewTabButton;
+    private Button itemsTabButton;
+    private StructureStatList statList;
+    private StructureMaterialList materialList;
+    private Snapshot listedSnapshot;
+    private boolean showItems;
 //    private EditBox nameEditBox;
 
     public EffortlessClipboardScreen(Entrance entrance) {
@@ -88,8 +92,23 @@ public class EffortlessClipboardScreen extends AbstractPanelScreen {
             recreate();
         }).setBoundsGrid(getLeft(), getTop(), getWidth(), PANEL_TITLE_HEIGHT_1 + PANEL_BUTTON_ROW_HEIGHT_1, 0f, 0f, 1f).build());
 
-        this.snapshotWidget = addWidget(new StructureSnapshotWidget(getEntrance(), getLeft() + PADDINGS_H, getTop() + PANEL_TITLE_HEIGHT_1 + PANEL_BUTTON_ROW_HEIGHT_1N, getWidth() - PADDINGS_H * 2, getHeight() - PANEL_TITLE_HEIGHT_1 - PANEL_BUTTON_ROW_HEIGHT_1N - PANEL_BUTTON_ROW_HEIGHT_2, clipboard.snapshot()));
-        this.textWidget = addWidget(new MessageTextWidget(getEntrance(), getLeft() + AbstractPanelScreen.PADDINGS_H, getTop() + PANEL_TITLE_HEIGHT_1 + PANEL_BUTTON_ROW_HEIGHT_1N, getWidth() - AbstractPanelScreen.PADDINGS_H * 2, getHeight() - PANEL_TITLE_HEIGHT_1 - PANEL_BUTTON_ROW_HEIGHT_1N - PANEL_BUTTON_ROW_HEIGHT_2, Text.translate("effortless.clipboard.no_structure"), MessageTextWidget.Gravity.CENTER));
+        this.previewTabButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.structure.details.preview"), button -> {
+            this.showItems = false;
+        }).setBoundsGrid(getLeft(), getTop(), getWidth(), PANEL_TITLE_HEIGHT_1 + PANEL_BUTTON_ROW_HEIGHT_2, 0f, 0f, 0.5f).build());
+        this.itemsTabButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.structure.details.items"), button -> {
+            this.showItems = true;
+        }).setBoundsGrid(getLeft(), getTop(), getWidth(), PANEL_TITLE_HEIGHT_1 + PANEL_BUTTON_ROW_HEIGHT_2, 0f, 0.5f, 0.5f).build());
+
+        var contentTop = getTop() + PANEL_TITLE_HEIGHT_1 + PANEL_BUTTON_ROW_HEIGHT_2N;
+        var contentHeight = getHeight() - PANEL_TITLE_HEIGHT_1 - PANEL_BUTTON_ROW_HEIGHT_2N - PANEL_BUTTON_ROW_HEIGHT_2;
+        this.snapshotWidget = addWidget(new StructureSnapshotWidget(getEntrance(), getLeft() + PADDINGS_H, contentTop, getWidth() - PADDINGS_H * 2, contentHeight, clipboard.snapshot()));
+        this.textWidget = addWidget(new MessageTextWidget(getEntrance(), getLeft() + AbstractPanelScreen.PADDINGS_H, contentTop, getWidth() - AbstractPanelScreen.PADDINGS_H * 2, contentHeight, Text.translate("effortless.clipboard.no_structure"), MessageTextWidget.Gravity.CENTER));
+
+        this.statList = addWidget(new StructureStatList(getEntrance(), getLeft() + PADDINGS_H, contentTop, StructureStatList.WIDTH, contentHeight));
+        var materialsLeft = getLeft() + PADDINGS_H + StructureStatList.WIDTH + StructureStatList.SPACING;
+        this.materialList = addWidget(new StructureMaterialList(getEntrance(), materialsLeft, contentTop, getRight() - PADDINGS_H - 8 - materialsLeft, contentHeight));
+        this.materialList.setAlwaysShowScrollbar(true);
+        this.listedSnapshot = null;
 
 //        addWidget(Button.builder(getEntrance(), Text.text("Edit"), button -> {
 //        }).setBounds(this.snapshotWidget.getRight() - Button.DEFAULT_HEIGHT - 2, this.snapshotWidget.getTop() + 2 * 1 + Button.DEFAULT_HEIGHT * 0, Button.DEFAULT_HEIGHT, Button.DEFAULT_HEIGHT).build());
@@ -110,10 +129,9 @@ public class EffortlessClipboardScreen extends AbstractPanelScreen {
             }).attach();
         }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 1f, 4 / 5f, 1 / 5f).build());
 
-        this.shareButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.button.share"), button -> {
-            new EffortlessOnlinePlayersScreen(getEntrance(), playerInfo -> {
-                getEntrance().getChannel().sendPacket(new PlayerSnapshotSharePacket(getPlayer().getId(), playerInfo.getId(), clipboard.snapshot()));
-                detach();
+        this.exportButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.button.export"), button -> {
+            new EffortlessStructureExportScreen(getEntrance(), clipboard.snapshot(), snapshot -> {
+                this.clipboard = this.clipboard.withSnapshot(snapshot);
             }).attach();
         }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 1f, 2 / 5f, 1 / 5f).build());
 
@@ -150,12 +168,24 @@ public class EffortlessClipboardScreen extends AbstractPanelScreen {
     public void onReload() {
         this.snapshotWidget.setSnapshot(this.clipboard.snapshot());
         this.consumer.accept(this.clipboard);
-        this.snapshotWidget.setVisible(clipboard.enabled());
-        this.textWidget.setVisible(clipboard.enabled() && clipboard.isEmpty());
+        this.snapshotWidget.setVisible(clipboard.enabled() && !showItems);
+        this.textWidget.setVisible(clipboard.enabled() && clipboard.isEmpty() && !showItems);
+        this.statList.setVisible(clipboard.enabled() && showItems);
+        this.materialList.setVisible(clipboard.enabled() && showItems);
+        this.previewTabButton.setVisible(clipboard.enabled());
+        this.itemsTabButton.setVisible(clipboard.enabled());
+        this.previewTabButton.setActive(showItems);
+        this.itemsTabButton.setActive(!showItems);
+        // history, import, clear and edit all swap the snapshot
+        if (listedSnapshot != clipboard.snapshot()) {
+            this.listedSnapshot = clipboard.snapshot();
+            this.statList.reset(StructureStatList.getStats(listedSnapshot));
+            this.materialList.reset(listedSnapshot.getMaterials());
+        }
 
         this.historyButton.setVisible(clipboard.enabled());
         this.importButton.setVisible(clipboard.enabled());
-        this.shareButton.setVisible(clipboard.enabled());
+        this.exportButton.setVisible(clipboard.enabled());
         this.clearButton.setVisible(clipboard.enabled());
         this.editButton.setVisible(clipboard.enabled());
 
@@ -165,8 +195,8 @@ public class EffortlessClipboardScreen extends AbstractPanelScreen {
 
 //        this.libraryButton.setTooltip(TooltipHelper.makeSummary(getTypeface(), Text.translate("effortless.button.library"), Text.translate("effortless.clipboard.library.tooltip")));
 
-        this.shareButton.setTooltip(TooltipHelper.makeSummary(getTypeface(), Text.translate("effortless.button.share"), Text.translate("effortless.clipboard.share.tooltip")));
-        this.shareButton.setActive(!clipboard.isEmpty());
+        this.exportButton.setTooltip(TooltipHelper.makeSummary(getTypeface(), Text.translate("effortless.button.export"), Text.translate("effortless.clipboard.export.tooltip")));
+        this.exportButton.setActive(!clipboard.isEmpty());
 
         this.clearButton.setTooltip(TooltipHelper.makeSummary(getTypeface(), Text.translate("effortless.button.clear"), Text.translate("effortless.clipboard.clear.tooltip")));
         this.clearButton.setActive(!clipboard.isEmpty());
