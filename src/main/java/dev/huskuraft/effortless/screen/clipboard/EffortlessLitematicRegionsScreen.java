@@ -31,7 +31,7 @@ public class EffortlessLitematicRegionsScreen extends AbstractPanelScreen {
     private Button selectButton;
 
     public EffortlessLitematicRegionsScreen(Entrance entrance, RecordTag tag, String defaultName, Consumer<Snapshot> consumer) {
-        super(entrance, Text.translate("effortless.structure.import.litematic.regions.title"), PANEL_WIDTH_60, PANEL_HEIGHT_FULL);
+        super(entrance, Text.translate("effortless.structure.import.litematic.regions.title"), StructureSnapshotList.PANEL_WIDTH, PANEL_HEIGHT_FULL);
         this.consumer = consumer;
         this.tag = tag;
         this.defaultName = defaultName;
