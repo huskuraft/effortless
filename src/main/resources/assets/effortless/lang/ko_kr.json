@@ -556,6 +556,7 @@
   "effortless.tooltip.click_to_toggle_on_off": "[%s] 클릭으로 켜기/끄기",
   "effortless.tooltip.click_to_edit_pattern": "[%s] 클릭으로 패턴 편집",
   "effortless.tooltip.click_to_edit_clipboard": "[%s] 클릭으로 클립보드 편집",
+  "effortless.tooltip.click_to_edit_replace": "[%s] 클릭으로 교체 편집",
   "effortless.clipboard.edit.title": "클립보드",
   "effortless.clipboard.button.disable": "복사/붙여넣기 비활성화",
   "effortless.clipboard.button.enable": "복사/붙여넣기 활성화",

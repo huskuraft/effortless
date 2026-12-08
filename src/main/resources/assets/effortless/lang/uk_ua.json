@@ -556,6 +556,7 @@
   "effortless.tooltip.click_to_toggle_on_off": "Натисніть [%s], щоб увімкнути/вимкнути",
   "effortless.tooltip.click_to_edit_pattern": "Натисніть [%s], щоб редагувати шаблон",
   "effortless.tooltip.click_to_edit_clipboard": "Натисніть [%s], щоб редагувати буфер обміну",
+  "effortless.tooltip.click_to_edit_replace": "Натисніть [%s], щоб редагувати заміну",
   "effortless.clipboard.edit.title": "Буфер обміну",
   "effortless.clipboard.button.disable": "Вимкнути копіювання/вставлення",
   "effortless.clipboard.button.enable": "Увімкнути копіювання/вставлення",

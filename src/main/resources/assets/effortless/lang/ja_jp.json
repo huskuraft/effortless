@@ -556,6 +556,7 @@
   "effortless.tooltip.click_to_toggle_on_off": "[%s] をクリックしてオン/オフ",
   "effortless.tooltip.click_to_edit_pattern": "[%s] をクリックしてパターンを編集",
   "effortless.tooltip.click_to_edit_clipboard": "[%s] をクリックしてクリップボードを編集",
+  "effortless.tooltip.click_to_edit_replace": "[%s] をクリックして置き換えを編集",
   "effortless.clipboard.edit.title": "クリップボード",
   "effortless.clipboard.button.disable": "コピー/ペーストを無効化",
   "effortless.clipboard.button.enable": "コピー/ペーストを有効化",

@@ -556,6 +556,7 @@
   "effortless.tooltip.click_to_toggle_on_off": "Clicca [%s] per attivare/disattivare",
   "effortless.tooltip.click_to_edit_pattern": "Clicca [%s] per modificare lo schema",
   "effortless.tooltip.click_to_edit_clipboard": "Clicca [%s] per modificare gli appunti",
+  "effortless.tooltip.click_to_edit_replace": "Clicca [%s] per modificare la sostituzione",
   "effortless.clipboard.edit.title": "Appunti",
   "effortless.clipboard.button.disable": "Disattiva copia/incolla",
   "effortless.clipboard.button.enable": "Attiva copia/incolla",

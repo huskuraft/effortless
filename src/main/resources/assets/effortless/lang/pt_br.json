@@ -556,6 +556,7 @@
   "effortless.tooltip.click_to_toggle_on_off": "Clique em [%s] para ligar/desligar",
   "effortless.tooltip.click_to_edit_pattern": "Clique em [%s] para editar o padrão",
   "effortless.tooltip.click_to_edit_clipboard": "Clique em [%s] para editar a área de transferência",
+  "effortless.tooltip.click_to_edit_replace": "Clique em [%s] para editar a substituição",
   "effortless.clipboard.edit.title": "Área de transferência",
   "effortless.clipboard.button.disable": "Desativar copiar/colar",
   "effortless.clipboard.button.enable": "Ativar copiar/colar",

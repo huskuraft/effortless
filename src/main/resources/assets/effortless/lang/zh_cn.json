@@ -556,6 +556,7 @@
   "effortless.tooltip.click_to_toggle_on_off": "点击[%s]切换开/关",
   "effortless.tooltip.click_to_edit_pattern": "点击[%s]编辑图案",
   "effortless.tooltip.click_to_edit_clipboard": "点击[%s]编辑剪贴板",
+  "effortless.tooltip.click_to_edit_replace": "点击[%s]编辑替换",
   "effortless.clipboard.edit.title": "剪贴板",
   "effortless.clipboard.button.disable": "禁用复制/粘贴",
   "effortless.clipboard.button.enable": "启用复制/粘贴",

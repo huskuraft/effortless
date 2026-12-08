@@ -556,6 +556,7 @@
   "effortless.tooltip.click_to_toggle_on_off": "Açıp kapatmak için [%s] tuşuna tıklayın",
   "effortless.tooltip.click_to_edit_pattern": "Deseni düzenlemek için [%s] tuşuna tıklayın",
   "effortless.tooltip.click_to_edit_clipboard": "Panoyu düzenlemek için [%s] tuşuna tıklayın",
+  "effortless.tooltip.click_to_edit_replace": "Değiştirmeyi düzenlemek için [%s] tuşuna tıklayın",
   "effortless.clipboard.edit.title": "Pano",
   "effortless.clipboard.button.disable": "Kopyala/yapıştırı kapat",
   "effortless.clipboard.button.enable": "Kopyala/yapıştırı aç",

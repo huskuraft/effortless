@@ -556,6 +556,7 @@
   "effortless.tooltip.click_to_toggle_on_off": "Haz clic en [%s] para activar/desactivar",
   "effortless.tooltip.click_to_edit_pattern": "Haz clic en [%s] para editar el patrón",
   "effortless.tooltip.click_to_edit_clipboard": "Haz clic en [%s] para editar el portapapeles",
+  "effortless.tooltip.click_to_edit_replace": "Haz clic en [%s] para editar el reemplazo",
   "effortless.clipboard.edit.title": "Portapapeles",
   "effortless.clipboard.button.disable": "Desactivar Copiar/Pegar",
   "effortless.clipboard.button.enable": "Activar Copiar/Pegar",

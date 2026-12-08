@@ -556,6 +556,7 @@
   "effortless.tooltip.click_to_toggle_on_off": "點擊[%s]切換開/關",
   "effortless.tooltip.click_to_edit_pattern": "點擊[%s]編輯圖案",
   "effortless.tooltip.click_to_edit_clipboard": "點擊[%s]編輯剪貼簿",
+  "effortless.tooltip.click_to_edit_replace": "點擊[%s]編輯替換",
   "effortless.clipboard.edit.title": "剪貼簿",
   "effortless.clipboard.button.disable": "停用複製/貼上",
   "effortless.clipboard.button.enable": "啟用複製/貼上",
