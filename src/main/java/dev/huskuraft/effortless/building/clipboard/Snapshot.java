@@ -7,16 +7,22 @@ import java.util.stream.Collectors;
 import dev.huskuraft.universal.api.core.ItemStack;
 import dev.huskuraft.universal.api.math.Vector3d;
 import dev.huskuraft.universal.api.math.Vector3i;
+import dev.huskuraft.universal.api.tag.RecordTag;
 import dev.huskuraft.effortless.building.operation.ItemStackUtils;
 import dev.huskuraft.effortless.building.pattern.MirrorContext;
 import dev.huskuraft.effortless.building.pattern.MoveContext;
 import dev.huskuraft.effortless.building.pattern.RotateContext;
 
+// extras: what a schematic has beyond blocks (entities, pending ticks), kept as read and unused for now
 public record Snapshot(
-        String name, long createdTimestamp, List<BlockData> blockData
+        String name, String author, String description, long createdTimestamp, List<BlockData> blockData, RecordTag extras
 ) {
 
     public static Snapshot EMPTY = new Snapshot("", 0, List.of());
+
+    public Snapshot(String name, long createdTimestamp, List<BlockData> blockData) {
+        this(name, "", "", createdTimestamp, blockData, null);
+    }
 
     public boolean isEmpty() {
         return blockData.isEmpty();
@@ -62,7 +68,7 @@ public record Snapshot(
     }
 
     public Snapshot withBlockData(List<BlockData> blockData) {
-        return new Snapshot(name, createdTimestamp, blockData);
+        return new Snapshot(name, author, description, createdTimestamp, blockData, extras);
     }
 
     public Snapshot update(SnapshotTransform action) {
