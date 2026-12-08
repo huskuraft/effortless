@@ -152,7 +152,7 @@ public class BatchBuildSession implements Session {
         if (!context.clipboard().enabled()) {
             return;
         }
-        var snapshot = new Snapshot("", System.currentTimeMillis(), lastResult.getResults().stream().map(BlockStateCopyOperationResult.class::cast).map(BlockStateCopyOperationResult::getBlockData).filter(blockData -> context.clipboard().copyAir() || (blockData.blockState() != null && !blockData.blockState().isAir())).toList());
+        var snapshot = new Snapshot("", player.getProfile().getName(), "", System.currentTimeMillis(), lastResult.getResults().stream().map(BlockStateCopyOperationResult.class::cast).map(BlockStateCopyOperationResult::getBlockData).filter(blockData -> context.clipboard().copyAir() || (blockData.blockState() != null && !blockData.blockState().isAir())).toList(), null);
         getEntrance().getChannel().sendPacket(new PlayerSnapshotCapturePacket(player.getId(), snapshot), player);
     }
 

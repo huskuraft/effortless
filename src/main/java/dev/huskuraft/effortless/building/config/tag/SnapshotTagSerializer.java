@@ -16,6 +16,8 @@ import dev.huskuraft.effortless.building.clipboard.Snapshot;
 public class SnapshotTagSerializer implements TagSerializer<Snapshot> {
 
     private static final String TAG_NAME = "Name";
+    private static final String TAG_AUTHOR = "Author";
+    private static final String TAG_DESCRIPTION = "Description";
     private static final String TAG_CREATED = "Created";
     private static final String TAG_DATA_VERSION = "DataVersion";
     private static final String TAG_PALETTE = "Palette";
@@ -23,6 +25,7 @@ public class SnapshotTagSerializer implements TagSerializer<Snapshot> {
     private static final String TAG_POS = "Pos";
     private static final String TAG_STATE = "State";
     private static final String TAG_DATA = "Data";
+    private static final String TAG_EXTRAS = "Extras";
 
     private static final int NO_STATE = -1;
 
@@ -46,7 +49,10 @@ public class SnapshotTagSerializer implements TagSerializer<Snapshot> {
             var entityTag = data == null || blockState == null ? null : contentFactory.upgradeBlockEntityTag(blockState, data.asRecord(), dataVersion);
             blockData.add(new BlockData(BlockPosition.at(entry.getVector3i(TAG_POS)), blockState, entityTag));
         }
-        return new Snapshot(record.getString(TAG_NAME), record.getLong(TAG_CREATED), blockData);
+        var author = record.getTag(TAG_AUTHOR) == null ? "" : record.getString(TAG_AUTHOR);
+        var description = record.getTag(TAG_DESCRIPTION) == null ? "" : record.getString(TAG_DESCRIPTION);
+        var extras = record.getTag(TAG_EXTRAS);
+        return new Snapshot(record.getString(TAG_NAME), author, description, record.getLong(TAG_CREATED), blockData, extras == null ? null : extras.asRecord());
     }
 
     @Override
@@ -66,10 +72,19 @@ public class SnapshotTagSerializer implements TagSerializer<Snapshot> {
 
         var tag = RecordTag.newRecord();
         tag.putString(TAG_NAME, snapshot.name());
+        if (!snapshot.author().isEmpty()) {
+            tag.putString(TAG_AUTHOR, snapshot.author());
+        }
+        if (!snapshot.description().isEmpty()) {
+            tag.putString(TAG_DESCRIPTION, snapshot.description());
+        }
         tag.putLong(TAG_CREATED, snapshot.createdTimestamp());
         tag.putInt(TAG_DATA_VERSION, contentFactory.getDataVersion());
         tag.putTag(TAG_PALETTE, ListTag.of(palette.stream().map(contentFactory::saveBlockState).toList()));
         tag.putTag(TAG_BLOCKS, ListTag.of(blocks));
+        if (snapshot.extras() != null) {
+            tag.putTag(TAG_EXTRAS, snapshot.extras());
+        }
         return tag;
     }
 

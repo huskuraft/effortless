@@ -33,8 +33,7 @@ public class EffortlessStructureSnapshotImportScreen extends AbstractPanelScreen
 
         this.importFromLitematicButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.structure.import.import_litematic", ".litematic"), button -> {
             detach();
-
-
+            new EffortlessLitematicFilesScreen(getEntrance(), consumer).attach();
         }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 2f, 0f, 1f).build());
         this.importFromEffortlessButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.structure.import.import_effortless", ".effortless"), button -> {
             detach();
