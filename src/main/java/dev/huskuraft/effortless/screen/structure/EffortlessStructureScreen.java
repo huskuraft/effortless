@@ -27,6 +27,7 @@ import dev.huskuraft.effortless.building.structure.BuildMode;
 import dev.huskuraft.effortless.building.structure.builder.Structure;
 import dev.huskuraft.effortless.screen.clipboard.EffortlessClipboardScreen;
 import dev.huskuraft.effortless.screen.pattern.EffortlessPatternScreen;
+import dev.huskuraft.effortless.screen.replace.EffortlessReplaceScreen;
 import dev.huskuraft.effortless.screen.settings.EffortlessSettingsScreen;
 import dev.huskuraft.effortless.screen.wheel.AbstractWheelScreen;
 
@@ -99,7 +100,7 @@ public class EffortlessStructureScreen extends AbstractWheelScreen<Structure, Op
 
         descriptions.add(Text.empty());
         descriptions.add(Text.translate("effortless.tooltip.click_to_switch_replace_strategy", OptionKeys.KEY_ATTACK.getKeyBinding().getKey().getNameText()).withStyle(ChatFormatting.DARK_GRAY));
-        descriptions.add(Text.translate("effortless.tooltip.click_to_toggle_quick_replace", OptionKeys.KEY_USE.getKeyBinding().getKey().getNameText()).withStyle(ChatFormatting.DARK_GRAY));
+        descriptions.add(Text.translate("effortless.tooltip.click_to_edit_replace", OptionKeys.KEY_USE.getKeyBinding().getKey().getNameText()).withStyle(ChatFormatting.DARK_GRAY));
 
         return button(context.replace(), context.replace().replaceStrategy() != ReplaceStrategy.DISABLED || context.replace().isQuick(), name, descriptions);
     });
@@ -221,8 +222,10 @@ public class EffortlessStructureScreen extends AbstractWheelScreen<Structure, Op
                     getEntrance().getStructureBuilder().setReplace(getPlayer(), getEntrance().getStructureBuilder().getContext(getPlayer()).replace().withReplaceStrategy(getEntrance().getStructureBuilder().getContext(getPlayer()).replace().replaceStrategy().next()));
                     return;
                 }
-                getEntrance().getStructureBuilder().setReplace(getPlayer(), getEntrance().getStructureBuilder().getContext(getPlayer()).replace().withQuick(!getEntrance().getStructureBuilder().getContext(getPlayer()).replace().isQuick()));
-
+                if (getEntrance().getStructureBuilder().checkPermission(getPlayer())) {
+                    detach();
+                    new EffortlessReplaceScreen(getEntrance()).attach();
+                }
                 return;
             }
 

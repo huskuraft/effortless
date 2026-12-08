@@ -556,6 +556,7 @@
   "effortless.tooltip.click_to_toggle_on_off": "Kliknij [%s], aby włączyć/wyłączyć",
   "effortless.tooltip.click_to_edit_pattern": "Kliknij [%s], aby edytować wzór",
   "effortless.tooltip.click_to_edit_clipboard": "Kliknij [%s], aby edytować schowek",
+  "effortless.tooltip.click_to_edit_replace": "Kliknij [%s], aby edytować zastępowanie",
   "effortless.clipboard.edit.title": "Schowek",
   "effortless.clipboard.button.disable": "Wyłącz kopiowanie/wklejanie",
   "effortless.clipboard.button.enable": "Włącz kopiowanie/wklejanie",

@@ -556,6 +556,7 @@
   "effortless.tooltip.click_to_toggle_on_off": "Click [%s] to Toggle On/Off",
   "effortless.tooltip.click_to_edit_pattern": "Click [%s] to Edit Pattern",
   "effortless.tooltip.click_to_edit_clipboard": "Click [%s] to Edit Clipboard",
+  "effortless.tooltip.click_to_edit_replace": "Click [%s] to Edit Replace",
   "effortless.clipboard.edit.title": "Clipboard",
   "effortless.clipboard.button.disable": "Disable Copy/Paste",
   "effortless.clipboard.button.enable": "Enable Copy/Paste",

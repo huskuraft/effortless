@@ -556,6 +556,7 @@
   "effortless.tooltip.click_to_toggle_on_off": "Нажмите [%s], чтобы включить/выключить",
   "effortless.tooltip.click_to_edit_pattern": "Нажмите [%s], чтобы изменить шаблон",
   "effortless.tooltip.click_to_edit_clipboard": "Нажмите [%s], чтобы изменить буфер обмена",
+  "effortless.tooltip.click_to_edit_replace": "Нажмите [%s], чтобы изменить замену",
   "effortless.clipboard.edit.title": "Буфер обмена",
   "effortless.clipboard.button.disable": "Отключить копирование/вставку",
   "effortless.clipboard.button.enable": "Включить копирование/вставку",

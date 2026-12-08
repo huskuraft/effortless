@@ -556,6 +556,7 @@
   "effortless.tooltip.click_to_toggle_on_off": "Klicke auf [%s] zum Ein-/Ausschalten",
   "effortless.tooltip.click_to_edit_pattern": "Klicke auf [%s], um das Muster zu bearbeiten",
   "effortless.tooltip.click_to_edit_clipboard": "Klicke auf [%s], um die Zwischenablage zu bearbeiten",
+  "effortless.tooltip.click_to_edit_replace": "Klicke auf [%s], um das Ersetzen zu bearbeiten",
   "effortless.clipboard.edit.title": "Zwischenablage",
   "effortless.clipboard.button.disable": "Kopieren/Einfügen deaktivieren",
   "effortless.clipboard.button.enable": "Kopieren/Einfügen aktivieren",
