@@ -157,7 +157,7 @@ public record Context(
     }
 
     public int maxNextReachDistance() {
-        return 1024;
+        return ConstraintConfig.MAX_REACH_DISTANCE_RANGE_END;
     }
 
     public int maxReachDistance() {

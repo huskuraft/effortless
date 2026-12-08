@@ -42,6 +42,7 @@ import dev.huskuraft.effortless.building.BuildType;
 import dev.huskuraft.effortless.building.Context;
 import dev.huskuraft.effortless.building.SingleCommand;
 import dev.huskuraft.effortless.building.StructureBuilder;
+import dev.huskuraft.effortless.building.TracingResult;
 import dev.huskuraft.effortless.building.clipboard.Clipboard;
 import dev.huskuraft.effortless.building.clipboard.Snapshot;
 import dev.huskuraft.effortless.building.clipboard.SnapshotTransform;
@@ -374,11 +375,13 @@ public final class EffortlessClientStructureBuilder extends StructureBuilder {
             var nextContext = context.withBuildState(state).withNextInteraction(interaction);
 
             if (interaction == null) {
+                if (context.isInteractionEmpty()) {
+                    player.sendMessage(Effortless.getSystemMessage(Text.translate("effortless.message.building.server.cannot_reach_target")));
+                }
                 return context.newInteraction();
             }
             if (interaction.getTarget() == Interaction.Target.MISS) {
-                var traced = player.raytrace(Short.MAX_VALUE, 0f, false);
-                var message = Text.empty().append(" (").append(Text.text(String.valueOf(MathUtils.round(traced.getPosition().distance(player.getEyePosition())))).withStyle(ChatFormatting.RED)).append(Text.text("/")).append(Text.text(String.valueOf(MathUtils.round(context.maxReachDistance(player))))).append(Text.text(")"));
+                var message = Text.empty().append(" (").append(Text.text(String.valueOf(MathUtils.round(interaction.getPosition().distance(player.getEyePosition())))).withStyle(ChatFormatting.RED)).append(Text.text("/")).append(Text.text(String.valueOf(MathUtils.round(context.maxReachDistance(player))))).append(Text.text(")"));
                 player.sendMessage(Effortless.getSystemMessage(Text.translate("effortless.message.building.server.cannot_reach_target").append(message)));
 //                player.sendClientMessage(Text.translate("effortless.message.building.client.cannot_reach_target").append(message), true);
                 return context.newInteraction();
@@ -669,10 +672,11 @@ public final class EffortlessClientStructureBuilder extends StructureBuilder {
         var activeColor = getActiveOperationColor(result);
         getEntrance().getClientManager().getPatternRenderer().showPattern(uuid, context);
 
-        if (context.interactions().isEmpty()) {
+        var corners = context.interactions().results().stream().filter(Objects::nonNull).map(BlockInteraction::getBlockPosition).map(BlockPosition::toVector3i).toArray(Vector3i[]::new);
+        if (corners.length == 0) {
             getEntrance().getClientManager().getOutlineRenderer().remove(generateId(uuid, BoundingBox3d.class));
         } else {
-            var box = BoundingBox3d.fromLowerCornersOf(context.interactions().results().stream().filter(Objects::nonNull).map(BlockInteraction::getBlockPosition).map(BlockPosition::toVector3i).toArray(Vector3i[]::new));
+            var box = BoundingBox3d.fromLowerCornersOf(corners);
             getEntrance().getClientManager().getOutlineRenderer().showBoundingBox(generateId(uuid, BoundingBox3d.class), box)
                     .texture(OutlineRenderLayers.CHECKERED_THIN_TEXTURE_LOCATION)
                     .lightMap(LightTexture.FULL_BLOCK)
@@ -785,6 +789,10 @@ public final class EffortlessClientStructureBuilder extends StructureBuilder {
                             .append(dimensions.stream().map(String::valueOf).collect(Collectors.joining("x")))
                             .append("=")
                             .append(Text.text(String.valueOf(context.getVolume())).withStyle(!context.isVolumeInBounds() ? ChatFormatting.RED : ChatFormatting.WHITE))));
+        } else if (context.tracingResult() == TracingResult.FAILED) {
+            getEntrance().getClientManager().getBuildMessageRenderer().showMessage(List.of(
+                    context.buildState().getDisplayName(context.buildMode()),
+                    Text.translate("effortless.message.building.client.cannot_reach_target").withStyle(ChatFormatting.GRAY)));
         } else {
             clearBuildMessage();
 //            switch (context.tracingResult()) {
