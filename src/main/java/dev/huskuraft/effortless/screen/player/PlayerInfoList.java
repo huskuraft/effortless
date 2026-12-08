@@ -49,7 +49,7 @@ public final class PlayerInfoList extends EditableEntryList<PlayerInfo> {
 
         @Override
         public Text getNarration() {
-            return Text.translate("narrator.select", getItem().getDisplayName());
+            return Text.translate("effortless.narrator.select", getItem().getDisplayName());
         }
 
         @Override
@@ -84,7 +84,7 @@ public final class PlayerInfoList extends EditableEntryList<PlayerInfo> {
 
         @Override
         public Text getNarration() {
-            return Text.translate("narrator.select", getItem().getDisplayName());
+            return Text.translate("effortless.narrator.select", getItem().getDisplayName());
         }
 
         @Override

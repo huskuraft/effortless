@@ -105,13 +105,13 @@ public class EffortlessStructureSnapshotsLibraryScreen extends AbstractPanelScre
         }
         this.editButton.setActive(this.entries.hasSelected());
 
-        this.shareButton.setTooltip(TooltipHelper.makeSummary(getTypeface(), Text.translate("effortless.button.share"), Text.translate("Share this structure with an online player on this sever.")));
+        this.shareButton.setTooltip(TooltipHelper.makeSummary(getTypeface(), Text.translate("effortless.button.share"), Text.translate("effortless.clipboard.share.tooltip")));
         this.shareButton.setActive(this.entries.hasSelected());
 
-        this.exportButton.setTooltip(TooltipHelper.makeSummary(getTypeface(), Text.translate("effortless.button.export"), Text.translate("Export this structure to your structure collections or system clipboard.")));
+        this.exportButton.setTooltip(TooltipHelper.makeSummary(getTypeface(), Text.translate("effortless.button.export"), Text.translate("effortless.structure_snapshots_library.export.tooltip")));
         this.exportButton.setActive(this.entries.hasSelected());
 
-        this.importButton.setTooltip(TooltipHelper.makeSummary(getTypeface(), Text.translate("effortless.button.import"), Text.translate("Import a structure from your structure collections or system clipboard.")));
+        this.importButton.setTooltip(TooltipHelper.makeSummary(getTypeface(), Text.translate("effortless.button.import"), Text.translate("effortless.structure_snapshots_library.import.tooltip")));
 
         this.deleteButton.setActive(this.entries.hasSelected());
 
