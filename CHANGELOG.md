@@ -2,6 +2,16 @@
 
 Every Effortless Structure release with notes, newest first. Numbers link to the pull requests.
 
+## 4.0.0-beta.2 (2026-12-08)
+
+- Added importing Litematica schematics ([#305](https://github.com/huskuraft/effortless/pull/305))
+- Added a structure info screen to edit the name and description of structures ([#306](https://github.com/huskuraft/effortless/pull/306), [#308](https://github.com/huskuraft/effortless/pull/308))
+- Added browsing folders to import and export structures ([#309](https://github.com/huskuraft/effortless/pull/309))
+- Added importing and saving effortless structure files ([#309](https://github.com/huskuraft/effortless/pull/309))
+- Fixed lag from structure previews ([#304](https://github.com/huskuraft/effortless/pull/304), [#305](https://github.com/huskuraft/effortless/pull/305))
+- Fixed structure lists cutting off the last item in a row ([#307](https://github.com/huskuraft/effortless/pull/307))
+- Fixed untranslated text in the structure screens and list narration ([#310](https://github.com/huskuraft/effortless/pull/310))
+
 ## 4.0.0-beta.1 (2026-12-08)
 
 - Added a custom list replace strategy for chosen items and item tags ([#303](https://github.com/huskuraft/effortless/pull/303))
