@@ -11,6 +11,7 @@ import dev.huskuraft.universal.api.gui.EntryList;
 import dev.huskuraft.universal.api.gui.button.Button;
 import dev.huskuraft.universal.api.gui.container.AbstractEntryList;
 import dev.huskuraft.universal.api.gui.container.EditableEntryList;
+import dev.huskuraft.universal.api.gui.input.EditBox;
 import dev.huskuraft.universal.api.gui.input.NumberField;
 import dev.huskuraft.universal.api.gui.slot.TextSlot;
 import dev.huskuraft.universal.api.gui.text.TextWidget;
@@ -68,6 +69,10 @@ public class SettingOptionsList extends AbstractEntryList<SettingOptionsList.Ent
 
     public IntegerEntry addIntegerEntry(Text title, Text symbol, int value, int min, int max, int step, Consumer<Integer> consumer) {
         return addEntry(new IntegerEntry(getEntrance(), this, title, symbol, value, min, max, step, consumer));
+    }
+
+    public TextEntry addTextEntry(Text title, Text symbol, String value, Text hint, int maxLength, Consumer<String> consumer) {
+        return addEntry(new TextEntry(getEntrance(), this, title, symbol, value, hint, maxLength, consumer));
     }
 
     public SelectorEntry<Boolean> addSwitchEntry(Text title, Text symbol, Boolean value, Consumer<Boolean> consumer) {
@@ -247,6 +252,35 @@ public class SettingOptionsList extends AbstractEntryList<SettingOptionsList.Ent
         public void setItem(Integer item) {
             super.setItem(item);
             this.numberField.setValue(getItem());
+        }
+    }
+
+    public static final class TextEntry extends SettingsEntry<String> {
+
+        private static final int EDIT_BOX_WIDTH = 150;
+
+        private final Text hint;
+        private final int maxLength;
+        private EditBox editBox;
+
+        public TextEntry(Entrance entrance, SettingOptionsList entryList, Text title, Text symbol, String value, Text hint, int maxLength, Consumer<String> consumer) {
+            super(entrance, entryList, title, symbol, value, consumer);
+            this.hint = hint;
+            this.maxLength = maxLength;
+        }
+
+        @Override
+        public void onCreate() {
+            super.onCreate();
+
+            this.editBox = addWidget(new EditBox(getEntrance(), getInnerRight() - EDIT_BOX_WIDTH, getTop(), EDIT_BOX_WIDTH, 20, getMessage()));
+            this.editBox.setMaxLength(maxLength);
+            this.editBox.setHint(hint);
+            this.editBox.setValue(getItem());
+            this.editBox.setResponder(value -> {
+                super.setItem(value);
+            });
+            this.titleTextWidget.setWidth(getInnerRight() - getInnerLeft() - 8 - editBox.getWidth());
         }
     }
 
