@@ -123,7 +123,7 @@ public final class ItemChanceList extends EditableEntryList<Chance<ItemTemplate>
         // TODO: 8/2/23
         @Override
         public Text getNarration() {
-            return Text.translate("narrator.select", getDisplayName(getItem()));
+            return Text.translate("effortless.narrator.select", getDisplayName(getItem()));
         }
 
         private Text getDisplayName(Chance<ItemTemplate> chance) {

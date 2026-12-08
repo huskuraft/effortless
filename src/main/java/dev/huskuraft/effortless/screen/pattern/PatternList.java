@@ -55,7 +55,7 @@ public final class PatternList extends EditableEntryList<Pattern> {
 
         @Override
         public Text getNarration() {
-            return Text.translate("narrator.select", Text.empty());
+            return Text.translate("effortless.narrator.select", Text.empty());
         }
 
         @Override

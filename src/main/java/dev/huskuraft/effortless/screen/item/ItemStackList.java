@@ -42,7 +42,7 @@ public final class ItemStackList extends EditableEntryList<ItemStack> {
 
         @Override
         public Text getNarration() {
-            return Text.translate("narrator.select", getDisplayName(getItem()));
+            return Text.translate("effortless.narrator.select", getDisplayName(getItem()));
         }
 
         @Override

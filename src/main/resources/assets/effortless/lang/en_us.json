@@ -613,6 +613,8 @@
   "effortless.button.use_in_clipboard": "Use In Clipboard",
   "effortless.button.save_to_library": "Save To Library",
   "effortless.structure_snapshots_library.title": "Structure Snapshots Library",
+  "effortless.structure_snapshots_library.export.tooltip": "Export this structure to your structure collections or system clipboard.",
+  "effortless.structure_snapshots_library.import.tooltip": "Import a structure from your structure collections or system clipboard.",
   "effortless.structure_snapshots_history.title": "Structure Snapshots History",
   "key.effortless.toggle_clipboard.desc": "Toggle Clipboard",
   "key.effortless.toggle_pattern.desc": "Toggle Pattern",
@@ -633,5 +635,6 @@
   "effortless.replace.custom_list_items.tooltip": "Replace only blocks of these items when using Custom List Only.",
   "effortless.replace.custom_list_tags": "Custom List Item Tags",
   "effortless.replace.custom_list_tags.tooltip": "Replace only blocks of items in these tags when using Custom List Only.",
-  "effortless.update.message": "§eNewer version %s is available: §b%s§r"
+  "effortless.update.message": "§eNewer version %s is available: §b%s§r",
+  "effortless.narrator.select": "Selected: %s"
 }
