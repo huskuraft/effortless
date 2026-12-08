@@ -12,7 +12,8 @@ import dev.huskuraft.universal.api.text.Text;
 import dev.huskuraft.effortless.building.clipboard.Snapshot;
 
 import java.util.List;
-import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public final class StructureSnapshotList extends EditableEntryList<Snapshot> {
 
@@ -29,7 +30,7 @@ public final class StructureSnapshotList extends EditableEntryList<Snapshot> {
 
         private StructureSnapshotWidget snapshotWidget;
         private TextWidget textWidget;
-        private TextWidget uuidTextWidget;
+        private TextWidget detailsTextWidget;
         private Snapshot itemsSnapshot;
         private List<ItemStack> items;
 
@@ -41,8 +42,8 @@ public final class StructureSnapshotList extends EditableEntryList<Snapshot> {
         public void onCreate() {
             this.snapshotWidget = addWidget(new StructureSnapshotWidget(getEntrance(), getX() + 1, getY() + 1, Dimens.Icon.SIZE_66, Dimens.Icon.SIZE_66, getItem()));
             this.snapshotWidget.setBackgroundColor(0x9f6c6c6c);
-            this.textWidget = addWidget(new TextWidget(getEntrance(), getX() + 6 + Dimens.Icon.SIZE_66, getY() + 4, Text.translate("effortless.clipboard.snapshot.title")));
-            this.uuidTextWidget = addWidget(new TextWidget(getEntrance(), getX() + 6 + Dimens.Icon.SIZE_66, getY() + 4 + 11, Text.text(UUID.randomUUID().toString()).withStyle(ChatFormatting.GRAY)));
+            this.textWidget = addWidget(new TextWidget(getEntrance(), getX() + 6 + Dimens.Icon.SIZE_66, getY() + 4, getItem().getDisplayName()));
+            this.detailsTextWidget = addWidget(new TextWidget(getEntrance(), getX() + 6 + Dimens.Icon.SIZE_66, getY() + 4 + 11, Text.text(getDetails(getItem())).withStyle(ChatFormatting.GRAY)));
 
             int xOffset = 0;
             int yOffset = 0;
@@ -70,6 +71,10 @@ public final class StructureSnapshotList extends EditableEntryList<Snapshot> {
                 return Dimens.Icon.SIZE_66 + 4 + Math.max((getItems().size() + 8) / 9 - 2, 0) * (Dimens.SLOT_HEIGHT + 2);
             }
             return Dimens.Icon.SIZE_66 + 6;
+        }
+
+        private static String getDetails(Snapshot snapshot) {
+            return Stream.of(snapshot.author(), snapshot.description()).filter(text -> !text.isBlank()).collect(Collectors.joining(" · "));
         }
 
         // the layout asks for every row's height several times a frame, and counting walks every block

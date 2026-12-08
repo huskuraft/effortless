@@ -8,6 +8,8 @@ import dev.huskuraft.universal.api.core.ItemStack;
 import dev.huskuraft.universal.api.math.Vector3d;
 import dev.huskuraft.universal.api.math.Vector3i;
 import dev.huskuraft.universal.api.tag.RecordTag;
+import dev.huskuraft.universal.api.text.ChatFormatting;
+import dev.huskuraft.universal.api.text.Text;
 import dev.huskuraft.effortless.building.operation.ItemStackUtils;
 import dev.huskuraft.effortless.building.pattern.MirrorContext;
 import dev.huskuraft.effortless.building.pattern.MoveContext;
@@ -26,6 +28,17 @@ public record Snapshot(
 
     public boolean isEmpty() {
         return blockData.isEmpty();
+    }
+
+    public Text getDisplayName() {
+        if (name.isBlank()) {
+            return Text.translate("effortless.structure.unnamed").withStyle(ChatFormatting.GRAY);
+        }
+        return Text.text(name);
+    }
+
+    public Snapshot withInfo(String name, String author, String description) {
+        return new Snapshot(name, author, description, createdTimestamp, blockData, extras);
     }
 
     public List<ItemStack> getItems() {

@@ -72,12 +72,8 @@ public class SnapshotTagSerializer implements TagSerializer<Snapshot> {
 
         var tag = RecordTag.newRecord();
         tag.putString(TAG_NAME, snapshot.name());
-        if (!snapshot.author().isEmpty()) {
-            tag.putString(TAG_AUTHOR, snapshot.author());
-        }
-        if (!snapshot.description().isEmpty()) {
-            tag.putString(TAG_DESCRIPTION, snapshot.description());
-        }
+        tag.putString(TAG_AUTHOR, snapshot.author());
+        tag.putString(TAG_DESCRIPTION, snapshot.description());
         tag.putLong(TAG_CREATED, snapshot.createdTimestamp());
         tag.putInt(TAG_DATA_VERSION, contentFactory.getDataVersion());
         tag.putTag(TAG_PALETTE, ListTag.of(palette.stream().map(contentFactory::saveBlockState).toList()));
