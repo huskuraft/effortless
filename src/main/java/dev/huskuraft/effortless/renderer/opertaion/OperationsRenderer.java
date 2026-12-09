@@ -58,11 +58,19 @@ public class OperationsRenderer {
     }
 
     public <R extends OperationResult> void showResult(Object id, R result) {
-        results.put(id, new RenderFadeEntry<>(createRenderer(result)));
+        var entry = new RenderFadeEntry<>(createRenderer(result));
+        var previous = results.put(id, entry);
+        if (previous != null) {
+            entry.getValue().reuse(previous.getValue());
+            previous.getValue().close();
+        }
     }
 
     public void remove(Object id) {
-        results.remove(id);
+        var previous = results.remove(id);
+        if (previous != null) {
+            previous.getValue().close();
+        }
     }
 
     public void tick() {
@@ -71,6 +79,7 @@ public class OperationsRenderer {
             var entry = iterator.next();
             entry.tick();
             if (!entry.isAlive()) {
+                entry.getValue().close();
                 iterator.remove();
             }
         }
