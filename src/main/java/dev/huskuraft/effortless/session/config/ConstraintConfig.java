@@ -66,9 +66,9 @@ public record ConstraintConfig(
     public static final List<ResourceLocation> WHITELISTED_TAGS_DEFAULT = List.of();
     public static final List<ResourceLocation> BLACKLISTED_TAGS_DEFAULT = List.of();
 
-    public static final int ITEM_PICKUP_DISTANCE_DEFAULT = 8;
+    public static final int ITEM_PICKUP_DISTANCE_DEFAULT = 16;
     public static final int ITEM_PICKUP_DISTANCE_RANGE_START = 1;
-    public static final int ITEM_PICKUP_DISTANCE_RANGE_END = 16;
+    public static final int ITEM_PICKUP_DISTANCE_RANGE_END = 128;
     public static final boolean USE_VANILLA_PICKUP_DISTANCE_DEFAULT = true;
 
     public static final ConstraintConfig DEFAULT = new ConstraintConfig(
