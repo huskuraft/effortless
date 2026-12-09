@@ -2,6 +2,7 @@ package dev.huskuraft.effortless.building;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
@@ -114,6 +115,10 @@ public record Context(
 
     public boolean isMissingHit() {
         return interactions().isMissing();
+    }
+
+    public boolean isOutOfReach() {
+        return isMissingHit() && interactions().results().stream().allMatch(Objects::nonNull);
     }
 
     public boolean skipRaytrace() {
@@ -263,7 +268,8 @@ public record Context(
 
     // for build mode only
     public Stream<BlockInteraction> collectInteractions() {
-        if (tracingResult().isSuccess()) {
+        // an out-of-reach preview still shows its blocks; its operations fail them as out of reach
+        if (tracingResult().isSuccess() || tracingResult() == TracingResult.FAILED && isPreviewType() && isOutOfReach()) {
             return structure().collect(this).map(blockPosition -> withPosition(getInteraction(0), blockPosition));
         } else {
             return Stream.empty();

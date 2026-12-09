@@ -39,6 +39,9 @@ public class BlockInteractOperation extends BlockOperation {
         if (!isInHeightBound()) {
             return BlockOperationResultType.FAIL_WORLD_HEIGHT;
         }
+        if (context.isOutOfReach()) {
+            return BlockOperationResultType.FAIL_PLAYER_OUT_OF_REACH;
+        }
         if (getBlockState() == null) {
             return BlockOperationResultType.FAIL_BLOCK_STATE_NULL;
         }
