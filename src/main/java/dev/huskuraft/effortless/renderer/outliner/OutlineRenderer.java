@@ -2,6 +2,7 @@ package dev.huskuraft.effortless.renderer.outliner;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -64,11 +65,15 @@ public class OutlineRenderer {
         return outline.getParams();
     }
 
-    public Outline.OutlineParams showCluster(Object id, Iterable<BlockPosition> selection) {
-        BlockClusterOutline outline = new BlockClusterOutline(selection);
-        var entry = new OutlineEntry(outline);
-        outlines.put(id, entry);
-        return entry.getOutline().getParams();
+    public Outline.OutlineParams showCluster(Object id, List<BlockPosition> selection) {
+        var entry = outlines.get(id);
+        if (entry != null && entry.getOutline() instanceof BlockClusterOutline outline && outline.hasSelection(selection)) {
+            entry.ticksTillRemoval = 1;
+            return outline.getParams();
+        }
+        var outline = new BlockClusterOutline(selection);
+        replace(id, new OutlineEntry(outline));
+        return outline.getParams();
     }
 
     public void keep(Object id) {
@@ -82,7 +87,17 @@ public class OutlineRenderer {
     }
 
     public void remove(Object id) {
-        outlines.remove(id);
+        var previous = outlines.remove(id);
+        if (previous != null) {
+            previous.getOutline().close();
+        }
+    }
+
+    private void replace(Object id, OutlineEntry entry) {
+        var previous = outlines.put(id, entry);
+        if (previous != null) {
+            previous.getOutline().close();
+        }
     }
 
     public Optional<Outline.OutlineParams> edit(Object id) {
@@ -101,7 +116,7 @@ public class OutlineRenderer {
     private void createBoundingBoxOutlineIfMissing(Object id, BoundingBox3d bb) {
         if (!outlines.containsKey(id) || !(outlines.get(id).outline instanceof BlockBoundingBoxOutline)) {
             var outline = new ChasingBlockBoundingBoxOutline(bb);
-            outlines.put(id, new OutlineEntry(outline));
+            replace(id, new OutlineEntry(outline));
         }
     }
 
@@ -123,6 +138,7 @@ public class OutlineRenderer {
             var entry = iterator.next();
             entry.tick();
             if (!entry.isAlive()) {
+                entry.getOutline().close();
                 iterator.remove();
             }
         }

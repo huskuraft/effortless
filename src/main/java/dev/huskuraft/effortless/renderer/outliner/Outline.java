@@ -28,6 +28,9 @@ public abstract class Outline {
     public void tick() {
     }
 
+    public void close() {
+    }
+
     public OutlineParams getParams() {
         return params;
     }
@@ -47,8 +50,11 @@ public abstract class Outline {
 
     public void renderAACuboidLine(Renderer renderer, Vector3d start, Vector3d end) {
         var camera = renderer.getCamera().position();
-        start = start.sub(camera);
-        end = end.sub(camera);
+        renderAACuboidLineAt(renderer, start.sub(camera), end.sub(camera));
+    }
+
+    // start and end relative to the current pose rather than the world
+    protected void renderAACuboidLineAt(Renderer renderer, Vector3d start, Vector3d end) {
         var lineWidth = getParams().getLineWidth();
         if (lineWidth == 0)
             return;
