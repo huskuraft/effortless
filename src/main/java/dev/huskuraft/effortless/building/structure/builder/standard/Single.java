@@ -16,18 +16,26 @@ import dev.huskuraft.effortless.building.structure.builder.BlockStructure;
 public record Single() implements BlockStructure {
 
     protected static BlockInteraction traceSingle(Player player, Context context) {
-        return traceSingle(player, context.buildState(), context.replace().isQuick(), context.maxReachDistance(player));
+        return traceSingle(player, context.buildState(), context.replace().isQuick(), context.maxReachDistance(player), context.maxNextReachDistance());
     }
 
     protected static BlockInteraction traceSingle(Player player, Context context, double maxReachDistance) {
-        return traceSingle(player, context.buildState(), context.replace().isQuick(), maxReachDistance);
+        return traceSingle(player, context.buildState(), context.replace().isQuick(), maxReachDistance, context.maxNextReachDistance());
     }
 
-    protected static BlockInteraction traceSingle(Player player, BuildState buildState, boolean relative, double maxReachDistance) {
+    protected static BlockInteraction traceSingle(Player player, BuildState buildState, boolean relative, double maxReachDistance, double maxTraceDistance) {
         var isHoldingEmptyBucket = player.getItemStack(InteractionHand.MAIN).getItem() instanceof BucketItem bucketItem && bucketItem.isEmpty();
         var isHoldingNonBlockItem = player.getItemStack(InteractionHand.MAIN).getItem() instanceof BucketItem bucketItem && !bucketItem.isEmpty();
 
         var interaction = player.raytrace(maxReachDistance, 0, isHoldingEmptyBucket);
+        if (interaction.isMiss()) {
+            // select the block actually looked at, still out of reach, rather than a point in the air
+            var farInteraction = player.raytrace(maxTraceDistance, 0, isHoldingEmptyBucket);
+            if (farInteraction.isMiss()) {
+                return null;
+            }
+            interaction = farInteraction.withMiss(true);
+        }
 
         var startBlockPosition = interaction.getBlockPosition();
 
