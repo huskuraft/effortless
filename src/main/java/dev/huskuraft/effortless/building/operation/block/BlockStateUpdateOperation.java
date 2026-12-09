@@ -287,7 +287,7 @@ public class BlockStateUpdateOperation extends BlockOperation {
 
                 if (context.fillContainers()) {
                     if (getEntityTag() != null && getBlockEntityInWorld() != null) {
-                        if (getPlayer().getGameMode().isCreative()) {
+                        if (getPlayer().getGameMode().isCreative() && (!getBlockEntityInWorld().onlyOpCanSetTag() || getPlayer().canUseGameMasterBlocks())) {
                             getBlockEntityInWorld().setTag(getEntityTag());
                             return BlockOperationResultType.SUCCESS;
                         } else {
