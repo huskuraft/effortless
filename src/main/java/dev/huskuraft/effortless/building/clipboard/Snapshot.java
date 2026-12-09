@@ -60,7 +60,8 @@ public record Snapshot(
     }
 
     public int volume() {
-        return box().volume();
+        var box = box();
+        return (int) Math.min(Integer.MAX_VALUE, (long) box.x() * box.y() * box.z());
     }
 
     public Vector3i box() {
