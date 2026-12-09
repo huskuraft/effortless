@@ -2,6 +2,15 @@
 
 Every Effortless Structure release with notes, newest first. Numbers link to the pull requests.
 
+## 4.0.0-beta.3 (2026-12-09)
+
+- Added an item pickup distance rule to the general settings ([#314](https://github.com/huskuraft/effortless/pull/314), [#318](https://github.com/huskuraft/effortless/pull/318))
+- Added block outlines and grey previews for blocks beyond reach ([#312](https://github.com/huskuraft/effortless/pull/312), [#313](https://github.com/huskuraft/effortless/pull/313))
+- Changed the default max preview volume to 4096 ([#317](https://github.com/huskuraft/effortless/pull/317))
+- Changed the max reach distance limit to 1024 ([#312](https://github.com/huskuraft/effortless/pull/312))
+- Fixed lag from large build previews ([#311](https://github.com/huskuraft/effortless/pull/311), [#315](https://github.com/huskuraft/effortless/pull/315), [#316](https://github.com/huskuraft/effortless/pull/316))
+- Fixed slabs and snow layers not placing against the side of existing ones ([#311](https://github.com/huskuraft/effortless/pull/311))
+
 ## 4.0.0-beta.2 (2026-12-08)
 
 - Added importing Litematica schematics ([#305](https://github.com/huskuraft/effortless/pull/305))
