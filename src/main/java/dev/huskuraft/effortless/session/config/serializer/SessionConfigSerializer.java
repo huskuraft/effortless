@@ -40,6 +40,8 @@ public class SessionConfigSerializer implements ConfigSerializer<SessionConfig> 
     private static final String KEY_USE_VANILLA_REACH_DISTANCE = "useVanillaReachDistance";
     private static final String KEY_WHITELISTED_TAGS = "whitelistedTags";
     private static final String KEY_BLACKLISTED_TAGS = "blacklistedTags";
+    private static final String KEY_ITEM_PICKUP_DISTANCE = "itemPickupDistance";
+    private static final String KEY_USE_VANILLA_PICKUP_DISTANCE = "useVanillaPickupDistance";
 
     @Override
     public ConfigSpec getSpec(Config config) {
@@ -87,6 +89,7 @@ public class SessionConfigSerializer implements ConfigSerializer<SessionConfig> 
         ConfigRanges.clamp(config, List.of(KEY_MAX_BLOCK_PLACE_VOLUME), ConstraintConfig.MAX_BLOCK_PLACE_VOLUME_RANGE_START, ConstraintConfig.MAX_BLOCK_PLACE_VOLUME_RANGE_END);
         ConfigRanges.clamp(config, List.of(KEY_MAX_BLOCK_INTERACT_VOLUME), ConstraintConfig.MAX_BLOCK_INTERACT_VOLUME_RANGE_START, ConstraintConfig.MAX_BLOCK_INTERACT_VOLUME_RANGE_END);
         ConfigRanges.clamp(config, List.of(KEY_MAX_STRUCTURE_COPY_PASTE_VOLUME), ConstraintConfig.MAX_STRUCTURE_COPY_PASTE_VOLUME_RANGE_START, ConstraintConfig.MAX_STRUCTURE_COPY_PASTE_VOLUME_RANGE_END);
+        ConfigRanges.clamp(config, List.of(KEY_ITEM_PICKUP_DISTANCE), ConstraintConfig.ITEM_PICKUP_DISTANCE_RANGE_START, ConstraintConfig.ITEM_PICKUP_DISTANCE_RANGE_END);
     }
 
     public static class GlobalConstraintConfigSerializer implements ConfigSerializer<ConstraintConfig> {
@@ -124,6 +127,8 @@ public class SessionConfigSerializer implements ConfigSerializer<SessionConfig> 
             spec.define(KEY_USE_VANILLA_REACH_DISTANCE, () -> ConstraintConfig.USE_VANILLA_REACH_DISTANCE_DEFAULT, Objects::nonNull);
             spec.defineList(KEY_WHITELISTED_TAGS, () -> ConstraintConfig.WHITELISTED_TAGS_DEFAULT.stream().map(ResourceLocation::getString).toList(), Objects::nonNull);
             spec.defineList(KEY_BLACKLISTED_TAGS, () -> ConstraintConfig.BLACKLISTED_TAGS_DEFAULT.stream().map(ResourceLocation::getString).toList(), Objects::nonNull);
+            spec.defineInRange(KEY_ITEM_PICKUP_DISTANCE, ConstraintConfig.ITEM_PICKUP_DISTANCE_DEFAULT, ConstraintConfig.ITEM_PICKUP_DISTANCE_RANGE_START, ConstraintConfig.ITEM_PICKUP_DISTANCE_RANGE_END);
+            spec.define(KEY_USE_VANILLA_PICKUP_DISTANCE, () -> ConstraintConfig.USE_VANILLA_PICKUP_DISTANCE_DEFAULT, Objects::nonNull);
             return spec;
         }
 
@@ -154,7 +159,9 @@ public class SessionConfigSerializer implements ConfigSerializer<SessionConfig> 
                     config.get(KEY_ALLOW_UNDO_REDO),
                     config.get(KEY_USE_VANILLA_REACH_DISTANCE),
                     config.get(KEY_WHITELISTED_TAGS) == null ? null : config.<List<String>>get(KEY_WHITELISTED_TAGS).stream().map(ResourceLocation::decompose).toList(),
-                    config.get(KEY_BLACKLISTED_TAGS) == null ? null : config.<List<String>>get(KEY_BLACKLISTED_TAGS).stream().map(ResourceLocation::decompose).toList()
+                    config.get(KEY_BLACKLISTED_TAGS) == null ? null : config.<List<String>>get(KEY_BLACKLISTED_TAGS).stream().map(ResourceLocation::decompose).toList(),
+                    config.get(KEY_ITEM_PICKUP_DISTANCE),
+                    config.get(KEY_USE_VANILLA_PICKUP_DISTANCE)
             );
         }
 
@@ -180,6 +187,8 @@ public class SessionConfigSerializer implements ConfigSerializer<SessionConfig> 
             config.set(KEY_USE_VANILLA_REACH_DISTANCE, constraintConfig.useVanillaReachDistance());
             config.set(KEY_WHITELISTED_TAGS, constraintConfig.whitelistedTags() == null ? null : constraintConfig.whitelistedTags().stream().map(ResourceLocation::getString).toList());
             config.set(KEY_BLACKLISTED_TAGS, constraintConfig.blacklistedTags() == null ? null : constraintConfig.blacklistedTags().stream().map(ResourceLocation::getString).toList());
+            config.set(KEY_ITEM_PICKUP_DISTANCE, constraintConfig.itemPickupDistance());
+            config.set(KEY_USE_VANILLA_PICKUP_DISTANCE, constraintConfig.useVanillaPickupDistance());
 
             config.setComment(KEY_USE_COMMANDS, "Should use commands to build using this mod.");
             config.setComment(KEY_ALLOW_USE_MOD, "Should allow players to use this mod.");
@@ -200,6 +209,8 @@ public class SessionConfigSerializer implements ConfigSerializer<SessionConfig> 
             config.setComment(KEY_USE_VANILLA_REACH_DISTANCE, "Should use the player's own reach distance instead of the max reach distance.");
             config.setComment(KEY_WHITELISTED_TAGS, "The list of item tags that players are allowed to break/place/interact when building using this mod. \nThey are added to the whitelisted items. \nThe value must be a list of item tag resource locations like [\"minecraft:logs\", \"minecraft:wool\"].");
             config.setComment(KEY_BLACKLISTED_TAGS, "The list of item tags that players are not allowed to break/place/interact when building using this mod. \nThey are added to the blacklisted items. \nThe value must be a list of item tag resource locations like [\"minecraft:logs\", \"minecraft:wool\"].");
+            config.setComment(KEY_ITEM_PICKUP_DISTANCE, "The distance a player picks up items from when building using this mod. \n1 is the vanilla distance. \nRange: " + ConstraintConfig.ITEM_PICKUP_DISTANCE_RANGE_START + " ~ " + ConstraintConfig.ITEM_PICKUP_DISTANCE_RANGE_END);
+            config.setComment(KEY_USE_VANILLA_PICKUP_DISTANCE, "Should use the vanilla pickup distance instead of the item pickup distance.");
             validate(config);
             return config;
         }
@@ -287,6 +298,12 @@ public class SessionConfigSerializer implements ConfigSerializer<SessionConfig> 
             if (config.contains(KEY_BLACKLISTED_TAGS)) {
                 spec.defineList(KEY_BLACKLISTED_TAGS, () -> ConstraintConfig.BLACKLISTED_TAGS_DEFAULT, Objects::nonNull);
             }
+            if (config.contains(KEY_ITEM_PICKUP_DISTANCE)) {
+                spec.defineInRange(KEY_ITEM_PICKUP_DISTANCE, ConstraintConfig.ITEM_PICKUP_DISTANCE_DEFAULT, ConstraintConfig.ITEM_PICKUP_DISTANCE_RANGE_START, ConstraintConfig.ITEM_PICKUP_DISTANCE_RANGE_END);
+            }
+            if (config.contains(KEY_USE_VANILLA_PICKUP_DISTANCE)) {
+                spec.define(KEY_USE_VANILLA_PICKUP_DISTANCE, () -> ConstraintConfig.USE_VANILLA_PICKUP_DISTANCE_DEFAULT, Boolean.class::isInstance);
+            }
             return spec;
         }
 
@@ -317,7 +334,9 @@ public class SessionConfigSerializer implements ConfigSerializer<SessionConfig> 
                     config.get(KEY_ALLOW_UNDO_REDO),
                     config.get(KEY_USE_VANILLA_REACH_DISTANCE),
                     config.get(KEY_WHITELISTED_TAGS) == null ? null : config.<List<String>>get(KEY_WHITELISTED_TAGS).stream().map(ResourceLocation::decompose).toList(),
-                    config.get(KEY_BLACKLISTED_TAGS) == null ? null : config.<List<String>>get(KEY_BLACKLISTED_TAGS).stream().map(ResourceLocation::decompose).toList());
+                    config.get(KEY_BLACKLISTED_TAGS) == null ? null : config.<List<String>>get(KEY_BLACKLISTED_TAGS).stream().map(ResourceLocation::decompose).toList(),
+                    config.get(KEY_ITEM_PICKUP_DISTANCE),
+                    config.get(KEY_USE_VANILLA_PICKUP_DISTANCE));
         }
 
         @Override
@@ -342,6 +361,8 @@ public class SessionConfigSerializer implements ConfigSerializer<SessionConfig> 
             addOrRemove(config, KEY_USE_VANILLA_REACH_DISTANCE, constraintConfig.useVanillaReachDistance());
             addOrRemove(config, KEY_WHITELISTED_TAGS, constraintConfig.whitelistedTags() == null ? null : constraintConfig.whitelistedTags().stream().map(ResourceLocation::getString).toList());
             addOrRemove(config, KEY_BLACKLISTED_TAGS, constraintConfig.blacklistedTags() == null ? null : constraintConfig.blacklistedTags().stream().map(ResourceLocation::getString).toList());
+            addOrRemove(config, KEY_ITEM_PICKUP_DISTANCE, constraintConfig.itemPickupDistance());
+            addOrRemove(config, KEY_USE_VANILLA_PICKUP_DISTANCE, constraintConfig.useVanillaPickupDistance());
             validate(config);
             return config;
         }

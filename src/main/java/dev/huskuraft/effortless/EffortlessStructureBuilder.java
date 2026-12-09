@@ -117,6 +117,11 @@ public final class EffortlessStructureBuilder extends StructureBuilder {
             return;
         }
 
+        var config = getEntrance().getSessionManager().getLastSessionConfig().getByPlayer(player);
+        if (!config.useVanillaPickupDistance() && config.itemPickupDistance() > 1 && isPermissionGranted(player)) {
+            player.pickUpItems(config.itemPickupDistance());
+        }
+
         var server = player.getServer();
 
         if (context.isBuildClientType()) {

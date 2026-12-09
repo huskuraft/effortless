@@ -40,6 +40,7 @@ public class EffortlessPlayerGeneralSettingsScreen extends AbstractPanelScreen {
     private SettingOptionsList.SettingsEntry<Integer> maxBlockInteractVolumeEntry;
     private SettingOptionsList.SettingsEntry<Integer> maxStructureCopyPasteVolumeEntry;
     private SettingOptionsList.SettingsEntry<Integer> maxReachDistanceEntry;
+    private SettingOptionsList.SettingsEntry<Integer> itemPickupDistanceEntry;
     private AbstractWidget resetButton;
     private AbstractWidget saveButton;
 
@@ -77,7 +78,7 @@ public class EffortlessPlayerGeneralSettingsScreen extends AbstractPanelScreen {
         bindEntry(
                 allowUseModEntry,
                 (value) -> {
-                    this.config = new ConstraintConfig(config.useCommands(), value, config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags());
+                    this.config = new ConstraintConfig(config.useCommands(), value, config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags(), config.itemPickupDistance(), config.useVanillaPickupDistance());
                 },
                 () -> globalConfig.allowUseMod(),
                 () -> config.allowUseMod()
@@ -85,7 +86,7 @@ public class EffortlessPlayerGeneralSettingsScreen extends AbstractPanelScreen {
         bindEntry(
                 entries.addSwitchEntry(Text.translate("effortless.general_settings.creative_mode_only"), null, null, null).setDescription(Text.translate("effortless.general_settings.creative_mode_only.tooltip")),
                 (value) -> {
-                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), value, config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags());
+                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), value, config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags(), config.itemPickupDistance(), config.useVanillaPickupDistance());
                 },
                 () -> globalConfig.creativeModeOnly(),
                 () -> config.creativeModeOnly()
@@ -93,7 +94,7 @@ public class EffortlessPlayerGeneralSettingsScreen extends AbstractPanelScreen {
         bindEntry(
                 entries.addSwitchEntry(Text.translate("effortless.general_settings.allow_break_blocks"), null, null, null).setDescription(Text.translate("effortless.general_settings.allow_break_blocks.tooltip")),
                 (value) -> {
-                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), value, config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags());
+                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), value, config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags(), config.itemPickupDistance(), config.useVanillaPickupDistance());
                 },
                 () -> globalConfig.allowBreakBlocks(),
                 () -> config.allowBreakBlocks()
@@ -102,7 +103,7 @@ public class EffortlessPlayerGeneralSettingsScreen extends AbstractPanelScreen {
         bindEntry(
                 maxBlockBreakVolumeEntry,
                 (value) -> {
-                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), value, config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags());
+                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), value, config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags(), config.itemPickupDistance(), config.useVanillaPickupDistance());
                 },
                 () -> globalConfig.maxBlockBreakVolume(),
                 () -> config.maxBlockBreakVolume()
@@ -110,7 +111,7 @@ public class EffortlessPlayerGeneralSettingsScreen extends AbstractPanelScreen {
         bindEntry(
                 entries.addSwitchEntry(Text.translate("effortless.general_settings.allow_place_blocks"), null, null, null).setDescription(Text.translate("effortless.general_settings.allow_place_blocks.tooltip")),
                 (value) -> {
-                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), value, config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags());
+                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), value, config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags(), config.itemPickupDistance(), config.useVanillaPickupDistance());
                 },
                 () -> globalConfig.allowPlaceBlocks(),
                 () -> config.allowPlaceBlocks()
@@ -119,7 +120,7 @@ public class EffortlessPlayerGeneralSettingsScreen extends AbstractPanelScreen {
         bindEntry(
                 maxBlockPlaceVolumeEntry,
                 (value) -> {
-                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), value, config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags());
+                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), value, config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags(), config.itemPickupDistance(), config.useVanillaPickupDistance());
                 },
                 () -> globalConfig.maxBlockPlaceVolume(),
                 () -> config.maxBlockPlaceVolume()
@@ -127,7 +128,7 @@ public class EffortlessPlayerGeneralSettingsScreen extends AbstractPanelScreen {
         bindEntry(
                 entries.addSwitchEntry(Text.translate("effortless.general_settings.allow_interact_blocks"), null, null, null).setDescription(Text.translate("effortless.general_settings.allow_interact_blocks.tooltip")),
                 (value) -> {
-                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), value, config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags());
+                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), value, config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags(), config.itemPickupDistance(), config.useVanillaPickupDistance());
                 },
                 () -> globalConfig.allowInteractBlocks(),
                 () -> config.allowInteractBlocks()
@@ -136,7 +137,7 @@ public class EffortlessPlayerGeneralSettingsScreen extends AbstractPanelScreen {
         bindEntry(
                 maxBlockInteractVolumeEntry,
                 (value) -> {
-                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), value, config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags());
+                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), value, config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags(), config.itemPickupDistance(), config.useVanillaPickupDistance());
                 },
                 () -> globalConfig.maxBlockInteractVolume(),
                 () -> config.maxBlockInteractVolume()
@@ -144,7 +145,7 @@ public class EffortlessPlayerGeneralSettingsScreen extends AbstractPanelScreen {
         bindEntry(
                 entries.addSwitchEntry(Text.translate("effortless.general_settings.allow_copy_paste_structures"), null, null, null).setDescription(Text.translate("effortless.general_settings.allow_copy_paste_structures.tooltip")),
                 (value) -> {
-                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), value, config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags());
+                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), value, config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags(), config.itemPickupDistance(), config.useVanillaPickupDistance());
                 },
                 () -> globalConfig.allowCopyPasteStructures(),
                 () -> config.allowCopyPasteStructures()
@@ -153,7 +154,7 @@ public class EffortlessPlayerGeneralSettingsScreen extends AbstractPanelScreen {
         bindEntry(
                 maxStructureCopyPasteVolumeEntry,
                 (value) -> {
-                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), value, config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags());
+                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), value, config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags(), config.itemPickupDistance(), config.useVanillaPickupDistance());
                 },
                 () -> globalConfig.maxStructureCopyPasteVolume(),
                 () -> config.maxStructureCopyPasteVolume()
@@ -161,7 +162,7 @@ public class EffortlessPlayerGeneralSettingsScreen extends AbstractPanelScreen {
         bindEntry(
                 entries.addSwitchEntry(Text.translate("effortless.general_settings.allow_undo_redo"), null, null, null).setDescription(Text.translate("effortless.general_settings.allow_undo_redo.tooltip")),
                 (value) -> {
-                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), value, config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags());
+                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), value, config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags(), config.itemPickupDistance(), config.useVanillaPickupDistance());
                 },
                 () -> globalConfig.allowUndoRedo(),
                 () -> config.allowUndoRedo()
@@ -170,7 +171,7 @@ public class EffortlessPlayerGeneralSettingsScreen extends AbstractPanelScreen {
         bindEntry(
                 useProperToolsEntry,
                 (value) -> {
-                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), value, config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags());
+                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), value, config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags(), config.itemPickupDistance(), config.useVanillaPickupDistance());
                 },
                 () -> globalConfig.useProperToolsOnly(),
                 () -> config.useProperToolsOnly()
@@ -179,7 +180,7 @@ public class EffortlessPlayerGeneralSettingsScreen extends AbstractPanelScreen {
         bindEntry(
                 maxReachDistanceEntry,
                 (value) -> {
-                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), value, config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags());
+                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), value, config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags(), config.itemPickupDistance(), config.useVanillaPickupDistance());
                 },
                 () -> globalConfig.maxReachDistance(),
                 () -> config.maxReachDistance()
@@ -187,10 +188,27 @@ public class EffortlessPlayerGeneralSettingsScreen extends AbstractPanelScreen {
         bindEntry(
                 entries.addSwitchEntry(Text.translate("effortless.general_settings.use_vanilla_reach_distance"), null, null, null).setDescription(Text.translate("effortless.general_settings.use_vanilla_reach_distance.tooltip")),
                 (value) -> {
-                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), value, config.whitelistedTags(), config.blacklistedTags());
+                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), value, config.whitelistedTags(), config.blacklistedTags(), config.itemPickupDistance(), config.useVanillaPickupDistance());
                 },
                 () -> globalConfig.useVanillaReachDistance(),
                 () -> config.useVanillaReachDistance()
+        );
+        this.itemPickupDistanceEntry = entries.addIntegerEntry(Text.translate("effortless.general_settings.item_pickup_distance"), null, 0, ConstraintConfig.ITEM_PICKUP_DISTANCE_RANGE_START, ConstraintConfig.ITEM_PICKUP_DISTANCE_RANGE_END, 1, null).setDescription(Text.translate("effortless.general_settings.item_pickup_distance.tooltip"));
+        bindEntry(
+                itemPickupDistanceEntry,
+                (value) -> {
+                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags(), value, config.useVanillaPickupDistance());
+                },
+                () -> globalConfig.itemPickupDistance(),
+                () -> config.itemPickupDistance()
+        );
+        bindEntry(
+                entries.addSwitchEntry(Text.translate("effortless.general_settings.use_vanilla_pickup_distance"), null, null, null).setDescription(Text.translate("effortless.general_settings.use_vanilla_pickup_distance.tooltip")),
+                (value) -> {
+                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags(), config.itemPickupDistance(), value);
+                },
+                () -> globalConfig.useVanillaPickupDistance(),
+                () -> config.useVanillaPickupDistance()
         );
         bindEntry(
                 entries.<List<ResourceLocation>>addTab(Text.translate("effortless.general_settings.whitelisted_items"), null, null, null, (entry, value) -> {
@@ -202,7 +220,7 @@ public class EffortlessPlayerGeneralSettingsScreen extends AbstractPanelScreen {
                     entry.getButton().setMessage(Text.translate("effortless.general_settings.items", value == null ? null : value.size()));
                 }).setDescription(Text.translate("effortless.general_settings.whitelisted_items.tooltip")),
                 (value) -> {
-                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), value, config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags());
+                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), value, config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags(), config.itemPickupDistance(), config.useVanillaPickupDistance());
                 },
                 () -> globalConfig.whitelistedItems(),
                 () -> config.whitelistedItems()
@@ -218,7 +236,7 @@ public class EffortlessPlayerGeneralSettingsScreen extends AbstractPanelScreen {
                     entry.getButton().setMessage(Text.translate("effortless.general_settings.tags", value == null ? null : value.size()));
                 }).setDescription(Text.translate("effortless.general_settings.whitelisted_tags.tooltip")),
                 (value) -> {
-                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), value, config.blacklistedTags());
+                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), value, config.blacklistedTags(), config.itemPickupDistance(), config.useVanillaPickupDistance());
                 },
                 () -> globalConfig.whitelistedTags(),
                 () -> config.whitelistedTags()
@@ -233,7 +251,7 @@ public class EffortlessPlayerGeneralSettingsScreen extends AbstractPanelScreen {
                     entry.getButton().setMessage(Text.translate("effortless.general_settings.items", value == null ? null : value.size()));
                 }).setDescription(Text.translate("effortless.general_settings.blacklisted_items.tooltip")),
                 (value) -> {
-                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), value, config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags());
+                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), value, config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), config.blacklistedTags(), config.itemPickupDistance(), config.useVanillaPickupDistance());
                 },
                 () -> globalConfig.blacklistedItems(),
                 () -> config.blacklistedItems()
@@ -248,7 +266,7 @@ public class EffortlessPlayerGeneralSettingsScreen extends AbstractPanelScreen {
                     entry.getButton().setMessage(Text.translate("effortless.general_settings.tags", value == null ? null : value.size()));
                 }).setDescription(Text.translate("effortless.general_settings.blacklisted_tags.tooltip")),
                 (value) -> {
-                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), value);
+                    this.config = new ConstraintConfig(config.useCommands(), config.allowUseMod(), config.allowBreakBlocks(), config.allowPlaceBlocks(), config.allowInteractBlocks(), config.allowCopyPasteStructures(), config.useProperToolsOnly(), config.maxReachDistance(), config.maxBlockBreakVolume(), config.maxBlockPlaceVolume(), config.maxBlockInteractVolume(), config.maxStructureCopyPasteVolume(), config.whitelistedItems(), config.blacklistedItems(), config.creativeModeOnly(), config.allowUndoRedo(), config.useVanillaReachDistance(), config.whitelistedTags(), value, config.itemPickupDistance(), config.useVanillaPickupDistance());
                 },
                 () -> globalConfig.blacklistedTags(),
                 () -> config.blacklistedTags()
@@ -283,6 +301,7 @@ public class EffortlessPlayerGeneralSettingsScreen extends AbstractPanelScreen {
         setEntryActive(maxBlockInteractVolumeEntry, config.maxBlockInteractVolume() != null, allowUseMod && isEnabled(config.allowInteractBlocks(), globalConfig.allowInteractBlocks()));
         setEntryActive(maxStructureCopyPasteVolumeEntry, config.maxStructureCopyPasteVolume() != null, allowUseMod && isEnabled(config.allowCopyPasteStructures(), globalConfig.allowCopyPasteStructures()));
         setEntryActive(maxReachDistanceEntry, config.maxReachDistance() != null, allowUseMod && !isEnabled(config.useVanillaReachDistance(), globalConfig.useVanillaReachDistance()));
+        setEntryActive(itemPickupDistanceEntry, config.itemPickupDistance() != null, allowUseMod && !isEnabled(config.useVanillaPickupDistance(), globalConfig.useVanillaPickupDistance()));
     }
 
     private void setEntryActive(SettingOptionsList.SettingsEntry<?> entry, boolean overridden, boolean active) {
