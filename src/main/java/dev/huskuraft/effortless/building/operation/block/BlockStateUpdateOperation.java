@@ -131,6 +131,9 @@ public class BlockStateUpdateOperation extends BlockOperation {
         if (!isInHeightBound()) {
             return BlockOperationResultType.FAIL_WORLD_HEIGHT;
         }
+        if (context.isOutOfReach()) {
+            return BlockOperationResultType.FAIL_PLAYER_OUT_OF_REACH;
+        }
 
         if (expectedBlockState != null && !getBlockStateInWorld().equals(expectedBlockState)) {
             return BlockOperationResultType.FAIL_UNKNOWN;
