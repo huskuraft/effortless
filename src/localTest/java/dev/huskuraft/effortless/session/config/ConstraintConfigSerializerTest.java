@@ -22,7 +22,7 @@ class ConstraintConfigSerializerTest {
         assertEquals(ConstraintConfig.MAX_BLOCK_PLACE_VOLUME_RANGE_END, loadGlobal("maxBlockPlaceVolume", 1_000_000_000).maxBlockPlaceVolume());
         assertEquals(ConstraintConfig.MAX_BLOCK_BREAK_VOLUME_RANGE_END, loadGlobal("maxBlockBreakVolume", 1_000_000_000).maxBlockBreakVolume());
         assertEquals(ConstraintConfig.MAX_REACH_DISTANCE_RANGE_END, loadGlobal("maxReachDistance", 99_999).maxReachDistance());
-        assertEquals(ConstraintConfig.ITEM_PICKUP_DISTANCE_RANGE_END, loadGlobal("itemPickupDistance", 99).itemPickupDistance());
+        assertEquals(ConstraintConfig.ITEM_PICKUP_DISTANCE_RANGE_END, loadGlobal("itemPickupDistance", 999).itemPickupDistance());
     }
 
     // TOML hands numbers past int over as a Long
