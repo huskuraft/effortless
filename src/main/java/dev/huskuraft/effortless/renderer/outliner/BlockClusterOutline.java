@@ -13,6 +13,7 @@ import dev.huskuraft.universal.api.core.AxisDirection;
 import dev.huskuraft.universal.api.core.BlockPosition;
 import dev.huskuraft.universal.api.core.Direction;
 import dev.huskuraft.universal.api.math.Vector3d;
+import dev.huskuraft.universal.api.renderer.Mesh;
 import dev.huskuraft.universal.api.renderer.RenderLayer;
 import dev.huskuraft.universal.api.renderer.Renderer;
 
@@ -27,21 +28,79 @@ public class BlockClusterOutline extends Outline {
     private static Vector3d xYZ = new Vector3d(-.5, .5, .5);
     private static Vector3d XYZ = new Vector3d(.5, .5, .5);
 
+    private final List<BlockPosition> selection;
     private final Cluster cluster;
+    private Mesh edgeMesh;
+    private Mesh faceMesh;
 
-    public BlockClusterOutline(Iterable<BlockPosition> selection) {
-        cluster = new Cluster();
+    public BlockClusterOutline(List<BlockPosition> selection) {
+        this.selection = selection;
+        this.cluster = new Cluster();
         selection.forEach(cluster::include);
+    }
+
+    public boolean hasSelection(List<BlockPosition> selection) {
+        return this.selection.equals(selection);
     }
 
     @Override
     public void render(Renderer renderer, float deltaTick) {
+        var camera = renderer.getCamera().position();
+        // fading changes the width and alpha on every frame
+        if (params.alpha < 1) {
+            renderEdges(renderer, camera);
+            renderFaces(renderer, camera);
+            return;
+        }
+        if (edgeMesh == null && faceMesh == null) {
+            bake(renderer);
+        }
+        renderer.pushPose();
+        renderer.translate(getOrigin().toVector3d().sub(camera));
+        if (edgeMesh != null) {
+            renderer.renderMesh(edgeMesh);
+        }
+        if (faceMesh != null) {
+            renderer.renderMesh(faceMesh);
+        }
+        renderer.popPose();
+    }
+
+    private void bake(Renderer renderer) {
+        var origin = getOrigin().toVector3d();
+        if (!cluster.visibleEdges.isEmpty() && params.getLineWidth() > 0) {
+            edgeMesh = renderer.bakeMesh(OutlineRenderLayers.outlineSolid(true), meshRenderer -> renderEdges(meshRenderer, origin));
+        }
+        if (!cluster.visibleFaces.isEmpty() && params.faceTexture.isPresent()) {
+            faceMesh = renderer.bakeMesh(OutlineRenderLayers.outlineTranslucent(params.faceTexture.get(), true), meshRenderer -> renderFaces(meshRenderer, origin));
+        }
+    }
+
+    private BlockPosition getOrigin() {
+        return selection.isEmpty() ? BlockPosition.ZERO : selection.get(0);
+    }
+
+    @Override
+    public void close() {
+        if (edgeMesh != null) {
+            edgeMesh.close();
+            edgeMesh = null;
+        }
+        if (faceMesh != null) {
+            faceMesh.close();
+            faceMesh = null;
+        }
+    }
+
+    private void renderEdges(Renderer renderer, Vector3d origin) {
         cluster.visibleEdges.forEach(edge -> {
             var start = edge.blockPosition.toVector3d();
             var direction = Direction.get(AxisDirection.POSITIVE, edge.axis);
-            renderAACuboidLine(renderer, start, edge.blockPosition.relative(direction).toVector3d());
+            renderAACuboidLineAt(renderer, start.sub(origin), edge.blockPosition.relative(direction).toVector3d().sub(origin));
         });
+    }
 
+    private void renderFaces(Renderer renderer, Vector3d origin) {
         var faceTexture = params.faceTexture;
         if (!faceTexture.isPresent())
             return;
@@ -53,16 +112,15 @@ public class BlockClusterOutline extends Outline {
             if (axisDirection == AxisDirection.POSITIVE)
                 pos = pos.relative(direction.getOpposite());
 //            var buffer = renderer.buffer().getBuffer(renderLayer);
-            renderBlockFace(renderer, renderLayer, pos, direction);
+            renderBlockFace(renderer, renderLayer, pos, direction, origin);
         });
     }
 
-    protected void renderBlockFace(Renderer renderer, RenderLayer renderLayer, BlockPosition blockPosition, Direction face) {
-        var camera = renderer.getCamera().position();
+    protected void renderBlockFace(Renderer renderer, RenderLayer renderLayer, BlockPosition blockPosition, Direction face, Vector3d origin) {
         var center = blockPosition.getCenter();
         var offset = face.getNormal().toVector3d();
         offset = offset.mul(1 / 128d);
-        center = center.sub(camera).add(offset);
+        center = center.sub(origin).add(offset);
 
         renderer.pushPose();
         renderer.translate(center);
@@ -162,7 +220,8 @@ public class BlockClusterOutline extends Outline {
 
         @Override
         public int hashCode() {
-            return this.blockPosition.hashCode() * 31 + axis.ordinal();
+            // blockPosition.hashCode() put neighbouring blocks in the same buckets
+            return (blockPosition.x() * 73856093 ^ blockPosition.y() * 19349663 ^ blockPosition.z() * 83492791) * 3 + axis.ordinal();
         }
     }
 
