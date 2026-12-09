@@ -108,7 +108,8 @@ public class BlockStateUpdateOperation extends BlockOperation {
         if (!context.extras().dimensionId().equals(getWorld().getDimensionId().location())) {
             return BlockOperationResultType.FAIL_WORLD_INCORRECT_DIM;
         }
-        if (getPlayer().getGameMode().isSpectator()) {
+        // adventure and spectator, as in vanilla; the preview runs this too, so it shows the failure
+        if (getPlayer().getGameMode().isBlockPlacingRestricted()) {
             return BlockOperationResultType.FAIL_PLAYER_GAME_MODE;
         }
         if (getBlockStateInWorld() == null || getBlockState() == null) {
