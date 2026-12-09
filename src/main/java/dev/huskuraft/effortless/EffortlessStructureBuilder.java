@@ -117,6 +117,13 @@ public final class EffortlessStructureBuilder extends StructureBuilder {
             return;
         }
 
+        if (!isContextAllowed(player, context)) {
+            if (context.isBuildType()) {
+                Effortless.LOGGER.warn("%s sent a build the server does not allow".formatted(player.getProfile().getName()));
+            }
+            return;
+        }
+
         var config = getEntrance().getSessionManager().getLastSessionConfig().getByPlayer(player);
         if (!config.useVanillaPickupDistance() && config.itemPickupDistance() > 1 && isPermissionGranted(player)) {
             player.pickUpItems(config.itemPickupDistance());
@@ -246,6 +253,26 @@ public final class EffortlessStructureBuilder extends StructureBuilder {
     private boolean checkPermission(Player player, Context context) {
         var config = getEntrance().getSessionManager().getLastSessionConfig().getByPlayer(player);
         return Objects.equals(context.configs().constraintConfig(), config);
+    }
+
+    // the client checks both before it sends a build, but a modified client may not; its configs are the server's (checkPermission)
+    private boolean isContextAllowed(Player player, Context context) {
+        if (context.buildState().isIdle()) {
+            return true;
+        }
+        if (!context.hasPermission()) {
+            if (context.isBuildType()) {
+                player.sendMessage(Effortless.getSystemMessage(context.buildState().getNoPermissionMessage()));
+            }
+            return false;
+        }
+        if (!context.isVolumeInBounds()) {
+            if (context.isBuildType()) {
+                player.sendMessage(Effortless.getSystemMessage(context.buildState().getVolumeTooLargeMessage().append(" (").append(Text.text(String.valueOf(context.getVolume())).withStyle(ChatFormatting.RED)).append("/").append(String.valueOf(context.getMaxVolume())).append(")")));
+            }
+            return false;
+        }
+        return true;
     }
 
 }
