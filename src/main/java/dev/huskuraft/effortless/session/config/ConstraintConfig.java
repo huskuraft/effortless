@@ -24,7 +24,9 @@ public record ConstraintConfig(
         Boolean allowUndoRedo,
         Boolean useVanillaReachDistance,
         List<ResourceLocation> whitelistedTags,
-        List<ResourceLocation> blacklistedTags
+        List<ResourceLocation> blacklistedTags,
+        Integer itemPickupDistance,
+        Boolean useVanillaPickupDistance
 ) {
 
     public static final boolean USE_COMMANDS_DEFAULT = false;
@@ -64,6 +66,11 @@ public record ConstraintConfig(
     public static final List<ResourceLocation> WHITELISTED_TAGS_DEFAULT = List.of();
     public static final List<ResourceLocation> BLACKLISTED_TAGS_DEFAULT = List.of();
 
+    public static final int ITEM_PICKUP_DISTANCE_DEFAULT = 8;
+    public static final int ITEM_PICKUP_DISTANCE_RANGE_START = 1;
+    public static final int ITEM_PICKUP_DISTANCE_RANGE_END = 16;
+    public static final boolean USE_VANILLA_PICKUP_DISTANCE_DEFAULT = true;
+
     public static final ConstraintConfig DEFAULT = new ConstraintConfig(
             USE_COMMANDS_DEFAULT,
             ALLOW_USE_MOD_DEFAULT,
@@ -83,7 +90,9 @@ public record ConstraintConfig(
             ALLOW_UNDO_REDO_DEFAULT,
             USE_VANILLA_REACH_DISTANCE_DEFAULT,
             WHITELISTED_TAGS_DEFAULT,
-            BLACKLISTED_TAGS_DEFAULT
+            BLACKLISTED_TAGS_DEFAULT,
+            ITEM_PICKUP_DISTANCE_DEFAULT,
+            USE_VANILLA_PICKUP_DISTANCE_DEFAULT
     );
 
     public static final ConstraintConfig EMPTY = new ConstraintConfig(
@@ -105,10 +114,14 @@ public record ConstraintConfig(
             false,
             false,
             List.of(),
-            List.of()
+            List.of(),
+            ITEM_PICKUP_DISTANCE_DEFAULT,
+            true
     );
 
     public static final ConstraintConfig NULL = new ConstraintConfig(
+            null,
+            null,
             null,
             null,
             null,

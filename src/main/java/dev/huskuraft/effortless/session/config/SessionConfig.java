@@ -55,7 +55,9 @@ public record SessionConfig(
                 getPlayerOrGlobalEntry(id, ConstraintConfig::allowUndoRedo),
                 getPlayerOrGlobalEntry(id, ConstraintConfig::useVanillaReachDistance),
                 getPlayerOrGlobalEntry(id, ConstraintConfig::whitelistedTags),
-                getPlayerOrGlobalEntry(id, ConstraintConfig::blacklistedTags)
+                getPlayerOrGlobalEntry(id, ConstraintConfig::blacklistedTags),
+                getPlayerOrGlobalEntry(id, ConstraintConfig::itemPickupDistance),
+                getPlayerOrGlobalEntry(id, ConstraintConfig::useVanillaPickupDistance)
         );
     }
 
@@ -83,7 +85,9 @@ public record SessionConfig(
                 getPlayerOrNullEntry(id, ConstraintConfig::allowUndoRedo),
                 getPlayerOrNullEntry(id, ConstraintConfig::useVanillaReachDistance),
                 getPlayerOrNullEntry(id, ConstraintConfig::whitelistedTags),
-                getPlayerOrNullEntry(id, ConstraintConfig::blacklistedTags));
+                getPlayerOrNullEntry(id, ConstraintConfig::blacklistedTags),
+                getPlayerOrNullEntry(id, ConstraintConfig::itemPickupDistance),
+                getPlayerOrNullEntry(id, ConstraintConfig::useVanillaPickupDistance));
     }
 
     public SessionConfig withPlayerConfig(UUID id, ConstraintConfig config) {

@@ -27,7 +27,9 @@ public class ConstraintConfigSerializer implements NetByteBufSerializer<Constrai
                 byteBuf.readNullable(NetByteBuf::readBoolean),
                 byteBuf.readNullable(NetByteBuf::readBoolean),
                 byteBuf.readNullable(buffer1 -> buffer1.readList(NetByteBuf::readResourceLocation)),
-                byteBuf.readNullable(buffer1 -> buffer1.readList(NetByteBuf::readResourceLocation)));
+                byteBuf.readNullable(buffer1 -> buffer1.readList(NetByteBuf::readResourceLocation)),
+                byteBuf.readNullable(NetByteBuf::readVarInt),
+                byteBuf.readNullable(NetByteBuf::readBoolean));
     }
 
     @Override
@@ -51,6 +53,8 @@ public class ConstraintConfigSerializer implements NetByteBufSerializer<Constrai
         byteBuf.writeNullable(constraintConfig.useVanillaReachDistance(), NetByteBuf::writeBoolean);
         byteBuf.writeNullable(constraintConfig.whitelistedTags(), (buffer1, list) -> buffer1.writeList(list, NetByteBuf::writeResourceLocation));
         byteBuf.writeNullable(constraintConfig.blacklistedTags(), (buffer1, list) -> buffer1.writeList(list, NetByteBuf::writeResourceLocation));
+        byteBuf.writeNullable(constraintConfig.itemPickupDistance(), NetByteBuf::writeVarInt);
+        byteBuf.writeNullable(constraintConfig.useVanillaPickupDistance(), NetByteBuf::writeBoolean);
 
     }
 }

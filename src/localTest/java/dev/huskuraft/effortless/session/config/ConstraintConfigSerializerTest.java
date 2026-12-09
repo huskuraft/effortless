@@ -22,6 +22,7 @@ class ConstraintConfigSerializerTest {
         assertEquals(ConstraintConfig.MAX_BLOCK_PLACE_VOLUME_RANGE_END, loadGlobal("maxBlockPlaceVolume", 1_000_000_000).maxBlockPlaceVolume());
         assertEquals(ConstraintConfig.MAX_BLOCK_BREAK_VOLUME_RANGE_END, loadGlobal("maxBlockBreakVolume", 1_000_000_000).maxBlockBreakVolume());
         assertEquals(ConstraintConfig.MAX_REACH_DISTANCE_RANGE_END, loadGlobal("maxReachDistance", 99_999).maxReachDistance());
+        assertEquals(ConstraintConfig.ITEM_PICKUP_DISTANCE_RANGE_END, loadGlobal("itemPickupDistance", 99).itemPickupDistance());
     }
 
     // TOML hands numbers past int over as a Long
@@ -49,6 +50,8 @@ class ConstraintConfigSerializerTest {
         assertEquals(ConstraintConfig.CREATIVE_MODE_ONLY_DEFAULT, loaded.creativeModeOnly());
         assertEquals(ConstraintConfig.ALLOW_UNDO_REDO_DEFAULT, loaded.allowUndoRedo());
         assertEquals(ConstraintConfig.WHITELISTED_TAGS_DEFAULT, loaded.whitelistedTags());
+        assertEquals(ConstraintConfig.ITEM_PICKUP_DISTANCE_DEFAULT, loaded.itemPickupDistance());
+        assertEquals(ConstraintConfig.USE_VANILLA_PICKUP_DISTANCE_DEFAULT, loaded.useVanillaPickupDistance());
     }
 
     @Test
@@ -59,6 +62,8 @@ class ConstraintConfigSerializerTest {
         assertEquals(false, loaded.allowBreakBlocks());
         assertEquals(null, loaded.creativeModeOnly());
         assertEquals(null, loaded.allowUndoRedo());
+        assertEquals(null, loaded.itemPickupDistance());
+        assertEquals(null, loaded.useVanillaPickupDistance());
     }
 
     @Test
