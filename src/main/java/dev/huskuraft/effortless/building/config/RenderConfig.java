@@ -8,9 +8,9 @@ public record RenderConfig(
         int maxRenderVolume,
         int maxRenderDistance
 ) {
-    public static final int MAX_RENDER_VOLUME_DEFAULT = 1024;
+    public static final int MAX_RENDER_VOLUME_DEFAULT = 4096;
     public static final int MAX_RENDER_VOLUME_MIN = 0;
-    public static final int MAX_RENDER_VOLUME_MAX = 4096;
+    public static final int MAX_RENDER_VOLUME_MAX = 16384;
 
     public RenderConfig() {
         this(
