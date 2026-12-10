@@ -2,6 +2,22 @@
 
 Every Effortless Structure release with notes, newest first. Numbers link to the pull requests.
 
+## 4.1.0 (2026-12-10)
+
+- Ported to 26.4 ([#325](https://github.com/huskuraft/effortless/pull/325), [#326](https://github.com/huskuraft/effortless/pull/326))
+- Added a structure library to keep structures from the clipboard history ([#331](https://github.com/huskuraft/effortless/pull/331))
+- Added missing materials to the structure item list ([#330](https://github.com/huskuraft/effortless/pull/330))
+- Added breaking only custom list blocks with the custom list replace strategy ([#329](https://github.com/huskuraft/effortless/pull/329))
+- Added a dome option to spheres ([#336](https://github.com/huskuraft/effortless/pull/336))
+- Added an arc option to angled lines and walls ([#337](https://github.com/huskuraft/effortless/pull/337))
+- Added a connected option to single to fill enclosed areas ([#338](https://github.com/huskuraft/effortless/pull/338), [#339](https://github.com/huskuraft/effortless/pull/339))
+- Added a follow ground option to floors ([#338](https://github.com/huskuraft/effortless/pull/338), [#340](https://github.com/huskuraft/effortless/pull/340))
+- Added circle and ellipse hints to the plane length tooltips ([#335](https://github.com/huskuraft/effortless/pull/335))
+- Revamped the cone mode icon ([#341](https://github.com/huskuraft/effortless/pull/341))
+- Changed the diagonal and slope modes to angled line and angled wall and angled floor ([#334](https://github.com/huskuraft/effortless/pull/334))
+- Changed the use in clipboard button to a shorter use button ([#332](https://github.com/huskuraft/effortless/pull/332))
+- Fixed a crash when pasting while looking at the sky ([#328](https://github.com/huskuraft/effortless/pull/328))
+
 ## 4.0.0 (2026-12-10)
 
 - Ported to 1.21.4 through 26.3 ([#282](https://github.com/huskuraft/effortless/pull/282), [#291](https://github.com/huskuraft/effortless/pull/291))
