@@ -142,7 +142,13 @@ public final class EffortlessStructureBuilder extends StructureBuilder {
                 player.sendMessage(Effortless.getSystemMessage(Text.translate("effortless.message.building.server.no_permission")));
                 return;
             }
-            var result = new BatchBuildSession(getEntrance(), player, context).commit();
+            // the volume the client checked is an estimate; the blocks actually built must stay within the limit too
+            var session = new BatchBuildSession(getEntrance(), player, context);
+            if (!session.isVolumeInBounds()) {
+                player.sendMessage(Effortless.getSystemMessage(context.buildState().getVolumeTooLargeMessage()));
+                return;
+            }
+            var result = session.commit();
             getOperationResultStack(player).push(result);
             getEntrance().getChannel().sendPacket(PlayerBuildTooltipPacket.build(result), player);
             return;

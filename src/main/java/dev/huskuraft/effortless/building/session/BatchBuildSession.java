@@ -139,6 +139,10 @@ public class BatchBuildSession implements Session {
         return lastResult;
     }
 
+    public boolean isVolumeInBounds() {
+        return create(world, player, context).operations().limit(context.getMaxVolume() + 1L).count() <= context.getMaxVolume();
+    }
+
     protected void saveClipboard() {
         if (world.isClient()) {
             return;
