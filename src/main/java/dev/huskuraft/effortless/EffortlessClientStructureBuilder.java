@@ -197,17 +197,20 @@ public final class EffortlessClientStructureBuilder extends StructureBuilder {
                 if (typedSound.blockState() == null) {
                     continue;
                 }
+                var soundSet = typedSound.blockState().getSoundSet(player.getWorld());
                 var sound = switch (typedSound.soundType()) {
-                    case BREAK ->
-                            SoundInstance.createBlock(typedSound.blockState().getSoundSet().breakSound(), (typedSound.blockState().getSoundSet().volume() + 1.0F) / 2.0F, typedSound.blockState().getSoundSet().pitch() * 0.8F, location);
-                    case PLACE ->
-                            SoundInstance.createBlock(typedSound.blockState().getSoundSet().placeSound(), (typedSound.blockState().getSoundSet().volume() + 1.0F) / 2.0F, typedSound.blockState().getSoundSet().pitch() * 0.8F, location);
-                    case HIT ->
-                            SoundInstance.createBlock(typedSound.blockState().getSoundSet().hitSound(), (typedSound.blockState().getSoundSet().volume() + 1.0F) / 2.0F, typedSound.blockState().getSoundSet().pitch() * 0.8F, location);
-                    case FAIL ->
-                            SoundInstance.createBlock(typedSound.blockState().getSoundSet().hitSound(), (typedSound.blockState().getSoundSet().volume() + 1.0F) / 3.0F, typedSound.blockState().getSoundSet().pitch() * 0.5F, location);
+                    case BREAK -> soundSet.breakSound();
+                    case PLACE -> soundSet.placeSound();
+                    case HIT, FAIL -> soundSet.hitSound();
                 };
-                getPlayer().getClient().getSoundManager().playDelayed(sound, i);
+                if (sound == null) {
+                    continue;
+                }
+                var soundInstance = switch (typedSound.soundType()) {
+                    case BREAK, PLACE, HIT -> SoundInstance.createBlock(sound, (soundSet.volume() + 1.0F) / 2.0F, soundSet.pitch() * 0.8F, location);
+                    case FAIL -> SoundInstance.createBlock(sound, (soundSet.volume() + 1.0F) / 3.0F, soundSet.pitch() * 0.5F, location);
+                };
+                getPlayer().getClient().getSoundManager().playDelayed(soundInstance, i);
             }
 
         }
@@ -596,11 +599,12 @@ public final class EffortlessClientStructureBuilder extends StructureBuilder {
             if (nearestInteraction.isEmpty()) {
                 return;
             }
-            var blockState = Items.AIR.item().getBlock().getDefaultBlockState();
+            var soundSet = Items.AIR.item().getBlock().getDefaultBlockState().getSoundSet(player.getWorld());
             var distance = player.getEyePosition().distance(nearestInteraction.get().getBlockPosition().getCenter());
             var location = player.getEyePosition().add(player.getEyeDirection().mul(Math.min(distance, 3)));
-            var sound = SoundInstance.createBlock(blockState.getSoundSet().hitSound(), (blockState.getSoundSet().volume() + 1.0F) / 2.0F * 0.1F, blockState.getSoundSet().pitch() * 0.2F, location);
-            getEntrance().getClient().getSoundManager().play(sound);
+            if (soundSet.hitSound() != null) {
+                getEntrance().getClient().getSoundManager().play(SoundInstance.createBlock(soundSet.hitSound(), (soundSet.volume() + 1.0F) / 2.0F * 0.1F, soundSet.pitch() * 0.2F, location));
+            }
         }
 
         getEntrance().getChannel().sendPacket(new PlayerBuildPacket(getPlayer().getId(), context));
