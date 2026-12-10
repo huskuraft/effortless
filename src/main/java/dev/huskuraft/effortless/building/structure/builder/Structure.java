@@ -18,6 +18,7 @@ import dev.huskuraft.effortless.building.structure.BuildFeature;
 import dev.huskuraft.effortless.building.structure.BuildFeatures;
 import dev.huskuraft.effortless.building.structure.BuildMode;
 import dev.huskuraft.effortless.building.structure.CircleStart;
+import dev.huskuraft.effortless.building.structure.Connected;
 import dev.huskuraft.effortless.building.structure.CubeFilling;
 import dev.huskuraft.effortless.building.structure.Dome;
 import dev.huskuraft.effortless.building.structure.LineDirection;
@@ -95,8 +96,13 @@ public interface Structure {
         return null;
     }
 
+    @Deprecated
+    default Connected connected() {
+        return null;
+    }
+
     default Set<BuildFeature> getFeatures() {
-        return Stream.of(circleStart(), cubeFilling(), planeFilling(), planeFacing(), planeLength(), raisedEdge(), lineDirection(), dome(), arc()).filter(Objects::nonNull).collect(Collectors.toSet());
+        return Stream.of(circleStart(), cubeFilling(), planeFilling(), planeFacing(), planeLength(), raisedEdge(), lineDirection(), dome(), arc(), connected()).filter(Objects::nonNull).collect(Collectors.toSet());
     }
 
     default Structure withFeature(BuildFeature feature) {

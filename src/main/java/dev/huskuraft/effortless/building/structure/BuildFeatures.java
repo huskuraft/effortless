@@ -13,6 +13,7 @@ public enum BuildFeatures {
     RAISED_EDGE("raised_edge", RaisedEdge.values()),
     DOME("dome", Dome.values()),
     ARC("arc", Arc.values()),
+    CONNECTED("connected", Connected.values()),
     ;
 
     private final String name;

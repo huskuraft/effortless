@@ -24,7 +24,7 @@ import dev.huskuraft.effortless.building.structure.builder.standard.Wall;
 
 public enum BuildMode {
     DISABLED("disabled", new Disable(), Category.BASIC),
-    SINGLE("single", new Single(), Category.BASIC /*, BuildOption.BUILD_SPEED*/),
+    SINGLE("single", new Single(), Category.BASIC, BuildFeatures.CONNECTED /*, BuildOption.BUILD_SPEED*/),
 
     LINE("line", new Line(), Category.SQUARE, BuildFeatures.LINE_DIRECTION /*, OptionEnum.THICKNESS*/),
 //    SQUARE("square", new Square(), Category.SQUARE, false, BuildFeatures.PLANE_FILLING, BuildFeatures.PLANE_FACING),
