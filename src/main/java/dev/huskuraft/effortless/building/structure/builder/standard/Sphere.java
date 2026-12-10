@@ -13,6 +13,7 @@ import dev.huskuraft.effortless.building.Context;
 import dev.huskuraft.effortless.building.structure.BuildFeature;
 import dev.huskuraft.effortless.building.structure.BuildMode;
 import dev.huskuraft.effortless.building.structure.CircleStart;
+import dev.huskuraft.effortless.building.structure.Dome;
 import dev.huskuraft.effortless.building.structure.PlaneFacing;
 import dev.huskuraft.effortless.building.structure.PlaneFilling;
 import dev.huskuraft.effortless.building.structure.PlaneLength;
@@ -22,21 +23,23 @@ import dev.huskuraft.effortless.building.structure.builder.Structure;
 public record Sphere(
         CircleStart circleStart,
         PlaneFacing planeFacing, PlaneFilling planeFilling,
-        PlaneLength planeLength
+        PlaneLength planeLength,
+        Dome dome
 ) implements BlockStructure {
 
     public Sphere() {
-        this(CircleStart.CORNER, PlaneFacing.BOTH, PlaneFilling.FILLED, PlaneLength.VARIABLE);
+        this(CircleStart.CORNER, PlaneFacing.BOTH, PlaneFilling.FILLED, PlaneLength.VARIABLE, Dome.OFF);
     }
 
     @Override
     public Structure withFeature(BuildFeature feature) {
         return switch (feature.getType()) {
-            case CIRCLE_START -> new Sphere((CircleStart) feature, planeFacing, planeFilling, planeLength);
-            case PLANE_FACING -> new Sphere(circleStart, (PlaneFacing) feature, planeFilling, planeLength);
-            case PLANE_FILLING -> new Sphere(circleStart, planeFacing, (PlaneFilling) feature, planeLength);
-            case PLANE_LENGTH -> new Sphere(circleStart, planeFacing, planeFilling, (PlaneLength) feature);
-            default -> this;
+            case CIRCLE_START -> new Sphere((CircleStart) feature, planeFacing, planeFilling, planeLength, dome);
+            case PLANE_FACING -> new Sphere(circleStart, (PlaneFacing) feature, planeFilling, planeLength, dome);
+            case PLANE_FILLING -> new Sphere(circleStart, planeFacing, (PlaneFilling) feature, planeLength, dome);
+            case PLANE_LENGTH -> new Sphere(circleStart, planeFacing, planeFilling, (PlaneLength) feature, dome);
+            case DOME -> new Sphere(circleStart, planeFacing, planeFilling, planeLength, (Dome) feature);
+                        default -> this;
         };
     }
 
@@ -73,7 +76,7 @@ public record Sphere(
         }
     }
 
-    public static Stream<BlockPosition> collectSphereBlocks(Context context, CircleStart circleStart, PlaneFilling planeFilling) {
+    public static Stream<BlockPosition> collectSphereBlocks(Context context, CircleStart circleStart, PlaneFilling planeFilling, Dome dome) {
         Set<BlockPosition> set = Sets.newLinkedHashSet();
 
         var isCenter = circleStart == CircleStart.CENTER;
@@ -118,6 +121,30 @@ public record Sphere(
         var radiusY = (maxY - minY) / 2f;
         var radiusZ = (maxZ - minZ) / 2f;
 
+        // a dome keeps the half from the base to the third point: the base is its equator
+        if (dome == Dome.ON) {
+            switch (BlockStructure.getShape(pos1, pos2)) {
+                case PLANE_X -> {
+                    centerX = x1;
+                    radiusX = MathUtils.abs(x3 - x1);
+                    minX = MathUtils.min(x1, x3);
+                    maxX = MathUtils.max(x1, x3);
+                }
+                case PLANE_Y -> {
+                    centerY = y1;
+                    radiusY = MathUtils.abs(y3 - y1);
+                    minY = MathUtils.min(y1, y3);
+                    maxY = MathUtils.max(y1, y3);
+                }
+                case PLANE_Z -> {
+                    centerZ = z1;
+                    radiusZ = MathUtils.abs(z3 - z1);
+                    minZ = MathUtils.min(z1, z3);
+                    maxZ = MathUtils.max(z1, z3);
+                }
+            }
+        }
+
         addSphereBlocks(set, minX, minY, minZ, maxX, maxY, maxZ, centerX, centerY, centerZ, radiusX, radiusY, radiusZ, isFull);
 
         return set.stream();
@@ -144,7 +171,7 @@ public record Sphere(
         return switch (index) {
             case 1 -> Single.collectSingleBlocks(context);
             case 2 -> Circle.collectCircleBlocks(context, circleStart, planeFilling);
-            case 3 -> Sphere.collectSphereBlocks(context, circleStart, planeFilling);
+            case 3 -> Sphere.collectSphereBlocks(context, circleStart, planeFilling, dome);
             default -> Stream.empty();
         };
     }

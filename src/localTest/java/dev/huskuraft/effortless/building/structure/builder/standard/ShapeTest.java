@@ -13,7 +13,9 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
+import dev.huskuraft.effortless.building.structure.CircleStart;
 import dev.huskuraft.effortless.building.structure.CubeFilling;
+import dev.huskuraft.effortless.building.structure.Dome;
 import dev.huskuraft.effortless.building.structure.PlaneFilling;
 import dev.huskuraft.universal.api.core.BlockPosition;
 
@@ -156,6 +158,18 @@ class ShapeTest {
         var tube = set(DiagonalLine.collectDiagonalLine(java.util.List.of(at(0, 0, 0), at(8, 0, 0)), 2, false));
         assertTrue(tube.contains(at(4, 2, 0)));
         assertEquals(set(DiagonalLine.collectDiagonalLine(at(0, 0, 0), at(8, 0, 0), 2, false)), tube, "both overloads agree");
+    }
+
+    @Test
+    void domeKeepsTheHalfAboveItsBase() {
+        var base = context(at(-4, 64, -4), at(4, 64, 4), at(4, 68, 4));
+        var sphere = set(Sphere.collectSphereBlocks(base, CircleStart.CORNER, PlaneFilling.FILLED, Dome.OFF));
+        var dome = set(Sphere.collectSphereBlocks(base, CircleStart.CORNER, PlaneFilling.FILLED, Dome.ON));
+        assertFalse(dome.isEmpty());
+        assertTrue(dome.stream().allMatch(position -> position.y() >= 64 && position.y() <= 68));
+        assertTrue(dome.contains(at(0, 64, 0)) && dome.contains(at(0, 68, 0)), "from the base up to the third point");
+        assertTrue(dome.contains(at(4, 64, 0)), "the base is the widest layer");
+        assertFalse(dome.equals(sphere));
     }
 
 }
