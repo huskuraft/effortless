@@ -16,6 +16,7 @@ import dev.huskuraft.effortless.building.pattern.MirrorContext;
 import dev.huskuraft.effortless.building.pattern.MoveContext;
 import dev.huskuraft.effortless.building.pattern.RefactorContext;
 import dev.huskuraft.effortless.building.pattern.RotateContext;
+import dev.huskuraft.effortless.building.replace.ReplaceStrategy;
 import dev.huskuraft.effortless.building.session.Session;
 
 public class BlockStateUpdateOperation extends BlockOperation {
@@ -196,6 +197,12 @@ public class BlockStateUpdateOperation extends BlockOperation {
                         return BlockOperationResultType.FAIL_BREAK_REPLACE_RULE;
                     }
                 }
+            }
+        }
+
+        if (getBlockState().isAir() && !getBlockStateInWorld().isAir() && expectedBlockState == null) { // check the custom list for break
+            if (context.replaceStrategy() == ReplaceStrategy.CUSTOM_LIST_ONLY && !context.replace().isInReplaceList(getBlockStateInWorld().getItem())) {
+                return BlockOperationResultType.FAIL_BREAK_REPLACE_RULE;
             }
         }
 
