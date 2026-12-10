@@ -11,6 +11,7 @@ import com.google.common.collect.Sets;
 import dev.huskuraft.universal.api.core.BlockInteraction;
 import dev.huskuraft.universal.api.core.BlockPosition;
 import dev.huskuraft.universal.api.core.Player;
+import dev.huskuraft.universal.api.core.World;
 import dev.huskuraft.effortless.building.Context;
 import dev.huskuraft.effortless.building.structure.Arc;
 import dev.huskuraft.effortless.building.structure.BuildFeature;
@@ -37,6 +38,11 @@ public interface Structure {
     BlockInteraction trace(Player player, Context context);
 
     Stream<BlockPosition> collect(Context context);
+
+    // structures that follow the world, like Connected and Surface, read it here
+    default Stream<BlockPosition> collect(Context context, World world) {
+        return collect(context);
+    }
 
     BuildMode getMode();
 
