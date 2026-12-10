@@ -128,40 +128,40 @@ public class EffortlessClipboardScreen extends AbstractPanelScreen {
             new EffortlessStructureInfoScreen(getEntrance(), clipboard.snapshot(), snapshot -> {
                 this.clipboard = this.clipboard.withSnapshot(snapshot);
             }).attach();
-        }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 1f, 4 / 5f, 1 / 5f).build());
+        }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 1f, 3 / 4f, 1 / 4f).build());
 
         this.exportButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.button.export"), button -> {
             new EffortlessStructureExportScreen(getEntrance(), clipboard.snapshot(), snapshot -> {
                 this.clipboard = this.clipboard.withSnapshot(snapshot);
             }).attach();
-        }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 1f, 2 / 5f, 1 / 5f).build());
+        }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 1f, 1 / 4f, 1 / 4f).build());
 
         this.clearButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.button.clear"), button -> {
             this.clipboard = this.clipboard.withSnapshot(Snapshot.EMPTY);
 
-        }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 1f, 3 / 5f, 1 / 5f).build());
+        }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 1f, 2 / 4f, 1 / 4f).build());
 
         this.historyButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.button.history"), button -> {
             new EffortlessStructureSnapshotsHistoryScreen(getEntrance(), snapshot -> {
                 this.clipboard = this.clipboard.withSnapshot(snapshot);
             }).attach();
-        }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 1f, 0 / 5f, 1 / 5f).build());
+        }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 0f, 1 / 3f, 1 / 3f).build());
+
+        this.libraryButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.button.library"), button -> {
+            new EffortlessStructureSnapshotsLibraryScreen(getEntrance(), snapshot -> {
+                this.clipboard = this.clipboard.withSnapshot(snapshot);
+            }).attach();
+        }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 0f, 2 / 3f, 1 / 3f).build());
 
         this.importButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.button.import"), button -> {
             new EffortlessStructureSnapshotImportScreen(getEntrance(), snapshot -> {
                 this.clipboard = this.clipboard.withSnapshot(snapshot);
             }).attach();
-        }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 1f, 1 / 5f, 1 / 5f).build());
-
-//        this.libraryButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.button.library"), button -> {
-//            new EffortlessStructureSnapshotsLibraryScreen(getEntrance(), snapshot -> {
-//                this.clipboard = this.clipboard.withSnapshot(snapshot);
-//            }).attach();
-//        }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 1f, 1 / 4f, 1 / 4f).build());
+        }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 1f, 0f, 1 / 4f).build());
 
         this.doneButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.button.done"), button -> {
             detachAll();
-        }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 0f, 0f, 1f).build());
+        }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 0f, 0f, clipboard.enabled() ? 1 / 3f : 1f).build());
 
     }
 
@@ -186,6 +186,7 @@ public class EffortlessClipboardScreen extends AbstractPanelScreen {
         }
 
         this.historyButton.setVisible(clipboard.enabled());
+        this.libraryButton.setVisible(clipboard.enabled());
         this.importButton.setVisible(clipboard.enabled());
         this.exportButton.setVisible(clipboard.enabled());
         this.clearButton.setVisible(clipboard.enabled());
@@ -195,7 +196,7 @@ public class EffortlessClipboardScreen extends AbstractPanelScreen {
 
         this.importButton.setTooltip(TooltipHelper.makeSummary(getTypeface(), Text.translate("effortless.button.import"), Text.translate("effortless.clipboard.import.tooltip")));
 
-//        this.libraryButton.setTooltip(TooltipHelper.makeSummary(getTypeface(), Text.translate("effortless.button.library"), Text.translate("effortless.clipboard.library.tooltip")));
+        this.libraryButton.setTooltip(TooltipHelper.makeSummary(getTypeface(), Text.translate("effortless.button.library"), Text.translate("effortless.clipboard.library.tooltip")));
 
         this.exportButton.setTooltip(TooltipHelper.makeSummary(getTypeface(), Text.translate("effortless.button.export"), Text.translate("effortless.clipboard.export.tooltip")));
         this.exportButton.setActive(!clipboard.isEmpty());

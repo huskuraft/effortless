@@ -69,7 +69,10 @@ public final class StructureSnapshotList extends EditableEntryList<Snapshot> {
 
         @Override
         public void onReload() {
-
+            // an edit replaces the snapshot under the row
+            snapshotWidget.setSnapshot(getItem());
+            textWidget.setMessage(getItem().getDisplayName());
+            detailsTextWidget.setMessage(Text.text(getDetails(getItem())).withStyle(ChatFormatting.GRAY));
         }
 
         @Override

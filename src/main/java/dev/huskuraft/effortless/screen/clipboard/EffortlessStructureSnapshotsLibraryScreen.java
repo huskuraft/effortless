@@ -55,7 +55,10 @@ public class EffortlessStructureSnapshotsLibraryScreen extends AbstractPanelScre
         this.entries.setAlwaysShowScrollbar(true);
         this.entries.reset(history);
         this.editButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.button.edit"), button -> {
-
+            new EffortlessStructureInfoScreen(getEntrance(), entries.getSelected().getItem(), snapshot -> {
+                entries.replaceSelect(snapshot);
+                saveLibrary();
+            }).attach();
         }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 1f, 4 / 5f, 1 / 5f).build());
 
         this.shareButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.button.share"), button -> {
@@ -68,16 +71,21 @@ public class EffortlessStructureSnapshotsLibraryScreen extends AbstractPanelScre
         this.deleteButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.button.delete"), button -> {
             if (this.entries.hasSelected()) {
                 this.entries.deleteSelected();
+                saveLibrary();
             }
         }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 1f, 3 / 5f, 1 / 5f).build());
 
         this.exportButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.button.export"), button -> {
-
+            new EffortlessStructureExportScreen(getEntrance(), entries.getSelected().getItem(), snapshot -> {
+                entries.replaceSelect(snapshot);
+                saveLibrary();
+            }).attach();
         }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 1f, 1 / 5f, 1 / 5f).build());
 
         this.importButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.button.import"), button -> {
             new EffortlessStructureSnapshotImportScreen(getEntrance(), snapshot -> {
                 entries.insertSelected(snapshot);
+                saveLibrary();
             }).attach();
         }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 1f, 0 / 5f, 1 / 5f).build());
 
@@ -95,9 +103,12 @@ public class EffortlessStructureSnapshotsLibraryScreen extends AbstractPanelScre
 
     }
 
+    private void saveLibrary() {
+        getEntrance().getConfigStorage().update(clientConfig -> clientConfig.withClipboardConfig(clientConfig.clipboardConfig().withCollections(this.entries.items())));
+    }
+
     @Override
     public void onReload() {
-        getEntrance().getConfigStorage().update(clientConfig -> clientConfig.withClipboardConfig(clientConfig.clipboardConfig().withCollections(this.entries.items())));
         this.selectButton.setActive(this.entries.hasSelected());
         if (entries.consumeDoubleClick() && entries.hasSelected()) {
             this.consumer.accept(this.entries.getSelected().getItem());
