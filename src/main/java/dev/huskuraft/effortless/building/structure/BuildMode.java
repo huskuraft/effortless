@@ -29,7 +29,7 @@ public enum BuildMode {
     LINE("line", new Line(), Category.SQUARE, BuildFeatures.LINE_DIRECTION /*, OptionEnum.THICKNESS*/),
 //    SQUARE("square", new Square(), Category.SQUARE, false, BuildFeatures.PLANE_FILLING, BuildFeatures.PLANE_FACING),
     WALL("wall", new Wall(), Category.SQUARE, BuildFeatures.PLANE_FILLING, BuildFeatures.PLANE_LENGTH),
-    FLOOR("floor", new Floor(), Category.SQUARE, BuildFeatures.PLANE_FILLING, BuildFeatures.PLANE_LENGTH),
+    FLOOR("floor", new Floor(), Category.SQUARE, BuildFeatures.PLANE_FILLING, BuildFeatures.PLANE_LENGTH, BuildFeatures.SURFACE),
     CUBOID("cuboid", new Cuboid(), Category.SQUARE, BuildFeatures.CUBE_FILLING, BuildFeatures.PLANE_FACING, BuildFeatures.PLANE_LENGTH),
 
     DIAGONAL_LINE("diagonal_line", new DiagonalLine(), Category.DIAGONAL, BuildFeatures.ARC),

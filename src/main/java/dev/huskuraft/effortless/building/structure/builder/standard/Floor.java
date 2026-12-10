@@ -1,6 +1,8 @@
 package dev.huskuraft.effortless.building.structure.builder.standard;
 
+import java.util.Objects;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import com.google.common.collect.Sets;
@@ -9,28 +11,36 @@ import dev.huskuraft.universal.api.core.Axis;
 import dev.huskuraft.universal.api.core.BlockInteraction;
 import dev.huskuraft.universal.api.core.BlockPosition;
 import dev.huskuraft.universal.api.core.Player;
+import dev.huskuraft.universal.api.core.World;
+import dev.huskuraft.effortless.building.BuildState;
 import dev.huskuraft.effortless.building.Context;
 import dev.huskuraft.effortless.building.structure.BuildFeature;
 import dev.huskuraft.effortless.building.structure.BuildMode;
 import dev.huskuraft.effortless.building.structure.PlaneFilling;
 import dev.huskuraft.effortless.building.structure.PlaneLength;
+import dev.huskuraft.effortless.building.structure.Surface;
 import dev.huskuraft.effortless.building.structure.builder.BlockStructure;
 import dev.huskuraft.effortless.building.structure.builder.Structure;
 
 public record Floor(
         PlaneFilling planeFilling,
-        PlaneLength planeLength
+        PlaneLength planeLength,
+        Surface surface
 ) implements BlockStructure {
 
+    // how far a column looks up or down for the ground
+    private static final int SURFACE_DEPTH = 64;
+
     public Floor() {
-        this(PlaneFilling.FILLED, PlaneLength.VARIABLE);
+        this(PlaneFilling.FILLED, PlaneLength.VARIABLE, Surface.OFF);
     }
 
     @Override
     public Structure withFeature(BuildFeature feature) {
         return switch (feature.getType()) {
-            case PLANE_FILLING -> new Floor((PlaneFilling) feature, planeLength);
-            case PLANE_LENGTH -> new Floor(planeFilling, (PlaneLength) feature);
+            case PLANE_FILLING -> new Floor((PlaneFilling) feature, planeLength, surface);
+            case PLANE_LENGTH -> new Floor(planeFilling, (PlaneLength) feature, surface);
+            case SURFACE -> new Floor(planeFilling, planeLength, (Surface) feature);
             default -> this;
         };
     }
@@ -80,6 +90,42 @@ public record Floor(
         }
 
         return set.stream();
+    }
+
+    // the open block on top of the ground in this column, or the ground block itself; null without ground in reach
+    public static BlockPosition findSurface(BlockPosition position, Predicate<BlockPosition> isOpen, boolean ground) {
+        var x = position.x();
+        var y = position.y();
+        var z = position.z();
+        if (isOpen.test(position)) {
+            for (var depth = 0; depth < SURFACE_DEPTH && isOpen.test(new BlockPosition(x, y - 1, z)); depth++) {
+                y--;
+            }
+            if (isOpen.test(new BlockPosition(x, y - 1, z))) {
+                return null;
+            }
+        } else {
+            for (var height = 0; height < SURFACE_DEPTH && !isOpen.test(new BlockPosition(x, y, z)); height++) {
+                y++;
+            }
+            if (!isOpen.test(new BlockPosition(x, y, z))) {
+                return null;
+            }
+        }
+        return new BlockPosition(x, ground ? y - 1 : y, z);
+    }
+
+    @Override
+    public Stream<BlockPosition> collect(Context context, World world) {
+        if (surface != Surface.ON || context.interactionsSize() < 2) {
+            return collect(context);
+        }
+        var breaking = context.buildState() == BuildState.BREAK_BLOCK;
+        Predicate<BlockPosition> isOpen = position -> {
+            var blockState = world.getBlockState(position);
+            return blockState.isAir() || blockState.isReplaceable();
+        };
+        return collectFloorBlocks(context, planeFilling).map(position -> findSurface(position, isOpen, breaking)).filter(Objects::nonNull).distinct();
     }
 
     public BlockInteraction trace(Player player, Context context, int index) {
