@@ -10,6 +10,7 @@ import dev.huskuraft.universal.api.core.BlockPosition;
 import dev.huskuraft.universal.api.core.Player;
 import dev.huskuraft.universal.api.math.MathUtils;
 import dev.huskuraft.effortless.building.Context;
+import dev.huskuraft.effortless.building.structure.Arc;
 import dev.huskuraft.effortless.building.structure.BuildFeature;
 import dev.huskuraft.effortless.building.structure.BuildMode;
 import dev.huskuraft.effortless.building.structure.PlaneLength;
@@ -17,17 +18,19 @@ import dev.huskuraft.effortless.building.structure.builder.BlockStructure;
 import dev.huskuraft.effortless.building.structure.builder.Structure;
 
 public record DiagonalWall(
-        PlaneLength planeLength
+        PlaneLength planeLength,
+        Arc arc
 ) implements BlockStructure {
 
     public DiagonalWall() {
-        this(PlaneLength.VARIABLE);
+        this(PlaneLength.VARIABLE, Arc.OFF);
     }
 
     @Override
     public Structure withFeature(BuildFeature feature) {
         return switch (feature.getType()) {
-            case PLANE_LENGTH -> new DiagonalWall((PlaneLength) feature);
+            case PLANE_LENGTH -> new DiagonalWall((PlaneLength) feature, arc);
+            case ARC -> new DiagonalWall(planeLength, (Arc) feature);
             default -> this;
         };
     }
@@ -68,7 +71,30 @@ public record DiagonalWall(
         return set.stream();
     }
 
+    // the curve along the ground from the first point to the second through the bend, raised to the height of the fourth
+    public static Stream<BlockPosition> collectArcWallBlocks(Context context) {
+        Set<BlockPosition> set = Sets.newLinkedHashSet();
+        var base = DiagonalLine.collectArcBlocks(context.getPosition(0), context.getPosition(1), context.getPosition(2)).toList();
+        var lowest = MathUtils.min(context.getPosition(0).y(), context.getPosition(3).y());
+        var highest = MathUtils.max(context.getPosition(0).y(), context.getPosition(3).y());
+        for (var y = lowest; y <= highest; y++) {
+            for (var blockPosition : base) {
+                set.add(new BlockPosition(blockPosition.x(), y, blockPosition.z()));
+            }
+        }
+        return set.stream();
+    }
+
     public BlockInteraction trace(Player player, Context context, int index) {
+        if (arc == Arc.ON) {
+            return switch (index) {
+                case 0 -> Single.traceSingle(player, context);
+                case 1 -> Floor.traceFloor(player, context, planeLength);
+                case 2 -> Floor.traceFloor(player, context.getInteraction(0), false);
+                case 3 -> Line.traceLineY(player, context.getPosition(1));
+                default -> null;
+            };
+        }
         return switch (index) {
             case 0 -> Single.traceSingle(player, context);
             case 1 -> Floor.traceFloor(player, context, planeLength);
@@ -78,6 +104,15 @@ public record DiagonalWall(
     }
 
     public Stream<BlockPosition> collect(Context context, int index) {
+        if (arc == Arc.ON) {
+            return switch (index) {
+                case 1 -> Single.collectSingleBlocks(context);
+                case 2 -> DiagonalLine.collectDiagonalLine(context);
+                case 3 -> DiagonalLine.collectArcBlocks(context.getPosition(0), context.getPosition(1), context.getPosition(2));
+                case 4 -> DiagonalWall.collectArcWallBlocks(context);
+                default -> Stream.empty();
+            };
+        }
         return switch (index) {
             case 1 -> Single.collectSingleBlocks(context);
             case 2 -> DiagonalLine.collectDiagonalLine(context);
@@ -89,7 +124,7 @@ public record DiagonalWall(
 
     @Override
     public int traceSize(Context context) {
-        return 3;
+        return arc == Arc.ON ? 4 : 3;
     }
 
     @Override

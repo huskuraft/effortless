@@ -12,6 +12,7 @@ public enum BuildFeatures {
     LINE_DIRECTION("line_direction", LineDirection.values()),
     RAISED_EDGE("raised_edge", RaisedEdge.values()),
     DOME("dome", Dome.values()),
+    ARC("arc", Arc.values()),
     ;
 
     private final String name;

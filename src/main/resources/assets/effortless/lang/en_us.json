@@ -1,4 +1,6 @@
 {
+  "effortless.action.arc_off": "Off",
+  "effortless.action.arc_on": "On",
   "effortless.action.circle_start_center": "Middle",
   "effortless.action.circle_start_corner": "Corner",
   "effortless.action.clipboard_disabled": "Disabled",
@@ -247,6 +249,7 @@
   "effortless.not_an_operator.title": "Not an Operator",
   "effortless.online_players.search_hint": "Search Player",
   "effortless.online_players.title": "Online Players",
+  "effortless.option.arc": "Arc",
   "effortless.option.build_speed": "Build Speed",
   "effortless.option.circle_start": "Circle Start",
   "effortless.option.clipboard": "Clipboard",
