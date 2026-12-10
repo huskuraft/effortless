@@ -13,6 +13,7 @@ import dev.huskuraft.universal.api.gui.tooltip.TooltipHelper;
 import dev.huskuraft.universal.api.input.OptionKeys;
 import dev.huskuraft.universal.api.platform.Entrance;
 import dev.huskuraft.universal.api.text.Text;
+import dev.huskuraft.effortless.building.Storage;
 import dev.huskuraft.effortless.building.clipboard.Clipboard;
 import dev.huskuraft.effortless.building.clipboard.Snapshot;
 
@@ -180,6 +181,7 @@ public class EffortlessClipboardScreen extends AbstractPanelScreen {
         if (listedSnapshot != clipboard.snapshot()) {
             this.listedSnapshot = clipboard.snapshot();
             this.statList.reset(StructureStatList.getStats(listedSnapshot));
+            this.materialList.setStorage(Storage.create(getPlayer(), true));
             this.materialList.reset(listedSnapshot.getMaterials());
         }
 
