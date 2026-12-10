@@ -16,7 +16,7 @@ dependencies {
     compileOnly 'io.netty:netty-all:4.1.109.Final'
     compileOnly 'org.slf4j:slf4j-api:2.0.13'
 
-    implementation 'dev.huskuraft.universal:common-api:0.3.6'
-    implementation 'dev.huskuraft.universal:ftb-chunks-plugin-api:0.3.6'
-    implementation 'dev.huskuraft.universal:open-pac-plugin-api:0.3.6'
+    implementation 'dev.huskuraft.universal:common-api:0.4.0'
+    implementation 'dev.huskuraft.universal:ftb-chunks-plugin-api:0.4.0'
+    implementation 'dev.huskuraft.universal:open-pac-plugin-api:0.4.0'
 }
