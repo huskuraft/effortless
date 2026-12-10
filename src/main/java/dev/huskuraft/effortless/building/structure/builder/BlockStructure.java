@@ -21,7 +21,8 @@ public interface BlockStructure extends Structure {
 
     @Override
     default int volume(Context context) {
-        return context.getInteractionBox().volume();
+        var box = context.getInteractionBox();
+        return (int) Math.min(Integer.MAX_VALUE, (long) box.x() * box.y() * box.z());
     }
 
     static TraceShape getShape(int x1, int y1, int z1, int x2, int y2, int z2) {
