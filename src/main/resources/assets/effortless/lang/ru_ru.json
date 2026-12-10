@@ -614,7 +614,7 @@
   "effortless.button.library": "Библиотека",
   "effortless.button.favourite": "Избранное",
   "effortless.button.star": "Отметить",
-  "effortless.button.use_in_clipboard": "Использовать в буфере обмена",
+  "effortless.button.use_in_clipboard": "Использовать",
   "effortless.button.save_to_library": "Сохранить в библиотеку",
   "effortless.structure_snapshots_library.title": "Библиотека снимков структур",
   "effortless.structure_snapshots_library.export.tooltip": "Экспортировать эту структуру в ваши коллекции структур или в системный буфер обмена.",
