@@ -14,6 +14,7 @@ public enum BuildFeatures {
     DOME("dome", Dome.values()),
     ARC("arc", Arc.values()),
     CONNECTED("connected", Connected.values()),
+    SURFACE("surface", Surface.values()),
     ;
 
     private final String name;

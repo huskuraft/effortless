@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
 
@@ -184,6 +185,16 @@ class ShapeTest {
         assertEquals(box(-2, 0, -2, 2, 0, 2), Single.collectConnectedBlocks(at(0, 0, 0), position -> position.y() == 0 && !walls.contains(position), 1000));
         walls.remove(at(3, 0, 0));
         assertTrue(Single.collectConnectedBlocks(at(0, 0, 0), position -> position.y() == 0 && !walls.contains(position), 1000).isEmpty(), "a gap lets it out, so it fills nothing");
+    }
+
+    @Test
+    void surfaceFollowsTheGround() {
+        // ground up to y 60 for x < 0, up to y 63 from x 0
+        Predicate<BlockPosition> isOpen = position -> position.y() > (position.x() < 0 ? 60 : 63);
+        assertEquals(at(-1, 61, 0), Floor.findSurface(at(-1, 70, 0), isOpen, false), "drops onto lower ground");
+        assertEquals(at(2, 64, 0), Floor.findSurface(at(2, 62, 0), isOpen, false), "rises out of higher ground");
+        assertEquals(at(2, 63, 0), Floor.findSurface(at(2, 62, 0), isOpen, true), "or takes the ground block itself");
+        assertEquals(null, Floor.findSurface(at(0, 300, 0), isOpen, false), "no ground in reach");
     }
 
     @Test
