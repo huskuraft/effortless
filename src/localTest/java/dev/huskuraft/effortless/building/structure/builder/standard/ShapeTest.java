@@ -173,6 +173,20 @@ class ShapeTest {
     }
 
     @Test
+    void connectedFloodsAnEnclosedLayer() {
+        var walls = new HashSet<BlockPosition>();
+        for (var i = -3; i <= 3; i++) {
+            walls.add(at(i, 0, -3));
+            walls.add(at(i, 0, 3));
+            walls.add(at(-3, 0, i));
+            walls.add(at(3, 0, i));
+        }
+        assertEquals(box(-2, 0, -2, 2, 0, 2), Single.collectConnectedBlocks(at(0, 0, 0), position -> position.y() == 0 && !walls.contains(position), 1000));
+        walls.remove(at(3, 0, 0));
+        assertTrue(Single.collectConnectedBlocks(at(0, 0, 0), position -> position.y() == 0 && !walls.contains(position), 1000).isEmpty(), "a gap lets it out, so it fills nothing");
+    }
+
+    @Test
     void arcPassesThroughItsBend() {
         var arc = set(DiagonalLine.collectArcBlocks(at(0, 64, 0), at(10, 64, 0), at(5, 64, 4)));
         assertTrue(arc.contains(at(0, 64, 0)) && arc.contains(at(10, 64, 0)) && arc.contains(at(5, 64, 4)));
