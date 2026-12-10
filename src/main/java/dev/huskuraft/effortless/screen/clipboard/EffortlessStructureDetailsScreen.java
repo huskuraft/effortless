@@ -1,6 +1,7 @@
 package dev.huskuraft.effortless.screen.clipboard;
 
 import dev.huskuraft.effortless.EffortlessClient;
+import dev.huskuraft.effortless.building.Storage;
 import dev.huskuraft.effortless.building.clipboard.Snapshot;
 import dev.huskuraft.universal.api.gui.AbstractPanelScreen;
 import dev.huskuraft.universal.api.gui.button.Button;
@@ -53,6 +54,7 @@ public class EffortlessStructureDetailsScreen extends AbstractPanelScreen {
         var materialsLeft = getLeft() + PADDINGS_H + StructureStatList.WIDTH + StructureStatList.SPACING;
         this.materialList = addWidget(new StructureMaterialList(getEntrance(), materialsLeft, contentTop, getRight() - PADDINGS_H - 8 - materialsLeft, contentHeight));
         this.materialList.setAlwaysShowScrollbar(true);
+        this.materialList.setStorage(Storage.create(getEntrance().getClient().getPlayer(), true));
         this.materialList.reset(snapshot.getMaterials());
 
         addWidget(Button.builder(getEntrance(), Text.translate("effortless.button.back"), button -> {
