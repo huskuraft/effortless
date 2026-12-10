@@ -8,6 +8,7 @@ import dev.huskuraft.effortless.building.structure.BuildMode;
 import dev.huskuraft.effortless.building.structure.CircleStart;
 import dev.huskuraft.effortless.building.structure.CubeFilling;
 import dev.huskuraft.effortless.building.structure.CubeLength;
+import dev.huskuraft.effortless.building.structure.Dome;
 import dev.huskuraft.effortless.building.structure.LineDirection;
 import dev.huskuraft.effortless.building.structure.PlaneFacing;
 import dev.huskuraft.effortless.building.structure.PlaneFilling;
@@ -70,6 +71,7 @@ public class StructureSerializer implements NetByteBufSerializer<Structure> {
                 case PLANE_LENGTH -> byteBuf.readEnum(PlaneLength.class);
                 case LINE_DIRECTION -> byteBuf.readEnum(LineDirection.class);
                 case RAISED_EDGE -> byteBuf.readEnum(RaisedEdge.class);
+                case DOME -> byteBuf.readEnum(Dome.class);
             };
         }
 
@@ -85,6 +87,7 @@ public class StructureSerializer implements NetByteBufSerializer<Structure> {
                 case PLANE_LENGTH -> byteBuf.writeEnum((PlaneLength) buildFeature);
                 case LINE_DIRECTION -> byteBuf.writeEnum((LineDirection) buildFeature);
                 case RAISED_EDGE -> byteBuf.writeEnum((RaisedEdge) buildFeature);
+                case DOME -> byteBuf.writeEnum((Dome) buildFeature);
             }
         }
     }

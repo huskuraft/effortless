@@ -11,6 +11,7 @@ public enum BuildFeatures {
     PLANE_LENGTH("plane_length", PlaneLength.values()),
     LINE_DIRECTION("line_direction", LineDirection.values()),
     RAISED_EDGE("raised_edge", RaisedEdge.values()),
+    DOME("dome", Dome.values()),
     ;
 
     private final String name;
