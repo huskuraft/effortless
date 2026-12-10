@@ -38,6 +38,7 @@ or randomize what they place, and a clipboard to copy and paste structures.
 
 | Minecraft                  | Fabric  |  Quilt  |  Forge  | NeoForge | Open PAC | FTB Chunks |
 |----------------------------|:-------:|:-------:|:-------:|:--------:|:--------:|:----------:|
+| `26.4`                     | &check; | &check; |         | &check;  |          |            |
 | `26.3`                     | &check; | &check; |         | &check;  | &check;  |            |
 | `26.2`                     | &check; | &check; |         | &check;  | &check;  |            |
 | `26.1.2` `26.1.1` `26.1`   | &check; | &check; |         | &check;  | &check;  |  &check;   |
