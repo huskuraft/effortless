@@ -2,6 +2,10 @@
 
 Every Effortless Structure release with notes, newest first. Numbers link to the pull requests.
 
+## 4.1.1 (2026-12-10)
+
+- Added translations for the new build options in every language ([#342](https://github.com/huskuraft/effortless/pull/342))
+
 ## 4.1.0 (2026-12-10)
 
 - Ported to 26.4 ([#325](https://github.com/huskuraft/effortless/pull/325), [#326](https://github.com/huskuraft/effortless/pull/326))
