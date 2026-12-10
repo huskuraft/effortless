@@ -16,6 +16,7 @@ import dev.huskuraft.universal.api.core.GameMode;
 import dev.huskuraft.universal.api.core.Interaction;
 import dev.huskuraft.universal.api.core.Player;
 import dev.huskuraft.universal.api.core.ResourceLocation;
+import dev.huskuraft.universal.api.core.World;
 import dev.huskuraft.universal.api.math.BoundingBox3d;
 import dev.huskuraft.universal.api.math.Vector3i;
 import dev.huskuraft.effortless.building.clipboard.Clipboard;
@@ -267,10 +268,10 @@ public record Context(
     }
 
     // for build mode only
-    public Stream<BlockInteraction> collectInteractions() {
+    public Stream<BlockInteraction> collectInteractions(World world) {
         // an out-of-reach preview still shows its blocks; its operations fail them as out of reach
         if (tracingResult().isSuccess() || tracingResult() == TracingResult.FAILED && isPreviewType() && isOutOfReach()) {
-            return structure().collect(this).map(blockPosition -> withPosition(getInteraction(0), blockPosition));
+            return structure().collect(this, world).map(blockPosition -> withPosition(getInteraction(0), blockPosition));
         } else {
             return Stream.empty();
         }

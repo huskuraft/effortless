@@ -97,13 +97,13 @@ public class BatchBuildSession implements Session {
         var operations = (BatchOperation) new DeferredBatchOperation(context, () -> switch (context.buildState()) {
             case IDLE -> Stream.<BlockOperation>empty();
             case BREAK_BLOCK ->
-                    context.collectInteractions().map(interaction -> createBlockBreakOperationFromInteraction(player, world, context, storage, interaction));
+                    context.collectInteractions(world).map(interaction -> createBlockBreakOperationFromInteraction(player, world, context, storage, interaction));
             case PLACE_BLOCK ->
-                    context.collectInteractions().map(interaction -> createBlockPlaceOperationFromInteraction(player, world, context, storage, interaction, Items.AIR.item().getBlock().getDefaultBlockState(), null));
+                    context.collectInteractions(world).map(interaction -> createBlockPlaceOperationFromInteraction(player, world, context, storage, interaction, Items.AIR.item().getBlock().getDefaultBlockState(), null));
             case INTERACT_BLOCK ->
-                    context.collectInteractions().map(interaction -> createBlockInteractOperationFromInteraction(player, world, context, storage, interaction));
+                    context.collectInteractions(world).map(interaction -> createBlockInteractOperationFromInteraction(player, world, context, storage, interaction));
             case COPY_STRUCTURE ->
-                    context.collectInteractions().map(interaction -> createBlockCopyOperationFromInteraction(player, world, context, storage, interaction));
+                    context.collectInteractions(world).map(interaction -> createBlockCopyOperationFromInteraction(player, world, context, storage, interaction));
             case PASTE_STRUCTURE -> {
                 // nothing traced, like aiming at the sky
                 if (context.getInteraction(0) == null) {
