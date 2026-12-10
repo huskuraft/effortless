@@ -32,8 +32,8 @@ public enum BuildMode {
     FLOOR("floor", new Floor(), Category.SQUARE, BuildFeatures.PLANE_FILLING, BuildFeatures.PLANE_LENGTH),
     CUBOID("cuboid", new Cuboid(), Category.SQUARE, BuildFeatures.CUBE_FILLING, BuildFeatures.PLANE_FACING, BuildFeatures.PLANE_LENGTH),
 
-    DIAGONAL_LINE("diagonal_line", new DiagonalLine(), Category.DIAGONAL),
-    DIAGONAL_WALL("diagonal_wall", new DiagonalWall(), Category.DIAGONAL, BuildFeatures.PLANE_LENGTH),
+    DIAGONAL_LINE("diagonal_line", new DiagonalLine(), Category.DIAGONAL, BuildFeatures.ARC),
+    DIAGONAL_WALL("diagonal_wall", new DiagonalWall(), Category.DIAGONAL, BuildFeatures.PLANE_LENGTH, BuildFeatures.ARC),
     SLOPE_FLOOR("slope_floor", new SlopeFloor(), Category.DIAGONAL, BuildFeatures.RAISED_EDGE, BuildFeatures.PLANE_LENGTH),
 
     CIRCLE("circle", new Circle(), Category.CIRCULAR, BuildFeatures.CIRCLE_START, BuildFeatures.PLANE_FILLING, BuildFeatures.PLANE_FACING, BuildFeatures.PLANE_LENGTH),

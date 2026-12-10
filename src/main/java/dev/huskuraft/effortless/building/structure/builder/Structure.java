@@ -12,6 +12,7 @@ import dev.huskuraft.universal.api.core.BlockInteraction;
 import dev.huskuraft.universal.api.core.BlockPosition;
 import dev.huskuraft.universal.api.core.Player;
 import dev.huskuraft.effortless.building.Context;
+import dev.huskuraft.effortless.building.structure.Arc;
 import dev.huskuraft.effortless.building.structure.BuildFeature;
 import dev.huskuraft.effortless.building.structure.BuildFeatures;
 import dev.huskuraft.effortless.building.structure.BuildMode;
@@ -83,8 +84,13 @@ public interface Structure {
         return null;
     }
 
+    @Deprecated
+    default Arc arc() {
+        return null;
+    }
+
     default Set<BuildFeature> getFeatures() {
-        return Stream.of(circleStart(), cubeFilling(), planeFilling(), planeFacing(), planeLength(), raisedEdge(), lineDirection(), dome()).filter(Objects::nonNull).collect(Collectors.toSet());
+        return Stream.of(circleStart(), cubeFilling(), planeFilling(), planeFacing(), planeLength(), raisedEdge(), lineDirection(), dome(), arc()).filter(Objects::nonNull).collect(Collectors.toSet());
     }
 
     default Structure withFeature(BuildFeature feature) {

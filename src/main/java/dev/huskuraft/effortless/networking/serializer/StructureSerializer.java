@@ -2,6 +2,7 @@ package dev.huskuraft.effortless.networking.serializer;
 
 import dev.huskuraft.universal.api.networking.NetByteBuf;
 import dev.huskuraft.universal.api.networking.NetByteBufSerializer;
+import dev.huskuraft.effortless.building.structure.Arc;
 import dev.huskuraft.effortless.building.structure.BuildFeature;
 import dev.huskuraft.effortless.building.structure.BuildFeatures;
 import dev.huskuraft.effortless.building.structure.BuildMode;
@@ -72,6 +73,7 @@ public class StructureSerializer implements NetByteBufSerializer<Structure> {
                 case LINE_DIRECTION -> byteBuf.readEnum(LineDirection.class);
                 case RAISED_EDGE -> byteBuf.readEnum(RaisedEdge.class);
                 case DOME -> byteBuf.readEnum(Dome.class);
+                case ARC -> byteBuf.readEnum(Arc.class);
             };
         }
 
@@ -88,6 +90,7 @@ public class StructureSerializer implements NetByteBufSerializer<Structure> {
                 case LINE_DIRECTION -> byteBuf.writeEnum((LineDirection) buildFeature);
                 case RAISED_EDGE -> byteBuf.writeEnum((RaisedEdge) buildFeature);
                 case DOME -> byteBuf.writeEnum((Dome) buildFeature);
+                case ARC -> byteBuf.writeEnum((Arc) buildFeature);
             }
         }
     }

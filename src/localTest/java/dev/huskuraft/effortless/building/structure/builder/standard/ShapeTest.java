@@ -172,4 +172,20 @@ class ShapeTest {
         assertFalse(dome.equals(sphere));
     }
 
+    @Test
+    void arcPassesThroughItsBend() {
+        var arc = set(DiagonalLine.collectArcBlocks(at(0, 64, 0), at(10, 64, 0), at(5, 64, 4)));
+        assertTrue(arc.contains(at(0, 64, 0)) && arc.contains(at(10, 64, 0)) && arc.contains(at(5, 64, 4)));
+        assertTrue(arc.stream().allMatch(position -> position.y() == 64 && position.z() >= 0 && position.z() <= 4));
+        assertFalse(arc.contains(at(5, 64, 0)), "curved, not straight");
+    }
+
+    @Test
+    void arcWallRaisesTheCurve() {
+        var wall = set(DiagonalWall.collectArcWallBlocks(context(at(0, 64, 0), at(10, 64, 0), at(5, 64, 4), at(10, 67, 0))));
+        var base = set(DiagonalLine.collectArcBlocks(at(0, 64, 0), at(10, 64, 0), at(5, 64, 4)));
+        assertEquals(base.size() * 4, wall.size(), "the curve on every layer from 64 to 67");
+        assertTrue(wall.contains(at(5, 67, 4)));
+    }
+
 }
