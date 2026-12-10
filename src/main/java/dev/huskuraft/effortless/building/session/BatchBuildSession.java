@@ -105,6 +105,10 @@ public class BatchBuildSession implements Session {
             case COPY_STRUCTURE ->
                     context.collectInteractions().map(interaction -> createBlockCopyOperationFromInteraction(player, world, context, storage, interaction));
             case PASTE_STRUCTURE -> {
+                // nothing traced, like aiming at the sky
+                if (context.getInteraction(0) == null) {
+                    yield Stream.<BlockOperation>empty();
+                }
                 yield context.clipboard().snapshot().blockData().stream().map(blockSnapshot -> {
                     var interaction = context.getInteraction(0).withBlockPosition(context.getInteraction(0).blockPosition().add(blockSnapshot.blockPosition()));
                     return createBlockPlaceOperationFromInteraction(player, world, context, storage, interaction, blockSnapshot.blockState(), blockSnapshot.entityTag());
