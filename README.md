@@ -86,17 +86,17 @@ or randomize what they place, and a clipboard to copy and paste structures.
 - Build modes are the shapes a build is made of. There are 13 shapes, many of them hollow or filled.
 
 - **Disable**: Place in the vanilla way.
-- **Single**: Place with increased reach distance.
+- **Single**: Place with increased reach distance, or fill a connected area.
 - **Line**: Place a line in any of the three axes.
 - **Wall**: Place a wall in X or Z axis.
-- **Floor**: Place a floor in Y axis.
-- **Diagonal Line**: Place a line at any angle.
-- **Diagonal Wall**: Place a wall at any angle.
-- **Slope Floor**: Place a sloped floor at any angle.
+- **Floor**: Place a floor in Y axis, or one that follows the ground.
+- **Angled Line**: Place a line at any angle, straight or as an arc.
+- **Angled Wall**: Place a wall at any angle, straight or as an arc.
+- **Angled Floor**: Place a sloped floor at any angle.
 - **Cube**: Place a cube.
-- **Circle**: Place a circle shape in any of the three axes.
+- **Circle**: Place a circle or an ellipse in any of the three axes.
 - **Cylinder**: Place a cylindrical shape in any of the three axes.
-- **Sphere**: Place a sphere made of blocks.
+- **Sphere**: Place a sphere or a dome made of blocks.
 - **Pyramid**: Place a pyramid made of blocks.
 - **Cone**: Place a cone made of blocks.
 
@@ -108,6 +108,7 @@ or randomize what they place, and a clipboard to copy and paste structures.
 - **Blocks and Air**: Replace air and blocks that can be broken with tools.
 - **Blocks Only**: Replace only blocks that can be broken with tools.
 - **Offhand Only**: Replace only the block held in your offhand.
+- **Custom List Only**: Replace or break only blocks of a list of items and item tags.
 
 ### Pattern
 
@@ -124,6 +125,7 @@ or randomize what they place, and a clipboard to copy and paste structures.
 
 - Copy structures and paste them in any world, together with the contents of their containers.
 - Every copy is kept in the clipboard history, and copies can be saved to the library.
+- The item list of a structure shows which materials you are missing.
 
 ## Files
 
@@ -131,6 +133,7 @@ or randomize what they place, and a clipboard to copy and paste structures.
 - `config/effortless.toml`: server settings and per-player limits.
 - `effortless/transformers/`: pattern presets.
 - `effortless/history/`: the clipboard history.
+- `effortless/library/`: the structure library.
 
 ## Dependencies
 
