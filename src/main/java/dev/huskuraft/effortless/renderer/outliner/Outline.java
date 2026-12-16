@@ -9,6 +9,7 @@ import dev.huskuraft.universal.api.core.Direction;
 import dev.huskuraft.universal.api.core.ResourceLocation;
 import dev.huskuraft.universal.api.math.Vector3d;
 import dev.huskuraft.universal.api.renderer.LightTexture;
+import dev.huskuraft.universal.api.renderer.RenderLayer;
 import dev.huskuraft.universal.api.renderer.RenderUtils;
 import dev.huskuraft.universal.api.renderer.Renderer;
 
@@ -53,13 +54,17 @@ public abstract class Outline {
         renderAACuboidLineAt(renderer, start.sub(camera), end.sub(camera));
     }
 
-    // start and end relative to the current pose rather than the world
+    // start and end relative to the current pose rather than the world; drawn depth-tested, which shader packs draw, then
+    // through terrain, which no vanilla pipeline does, so packs drop it
     protected void renderAACuboidLineAt(Renderer renderer, Vector3d start, Vector3d end) {
+        renderAACuboidLineAt(renderer, OutlineRenderLayers.outlineSolid(), start, end);
+        renderAACuboidLineAt(renderer, OutlineRenderLayers.outlineSolid(true), start, end);
+    }
+
+    protected void renderAACuboidLineAt(Renderer renderer, RenderLayer renderLayer, Vector3d start, Vector3d end) {
         var lineWidth = getParams().getLineWidth();
         if (lineWidth == 0)
             return;
-
-        var renderLayer = OutlineRenderLayers.outlineSolid(true);
 
         var diff = end.sub(start);
         if (diff.x() + diff.y() + diff.z() < 0) {
