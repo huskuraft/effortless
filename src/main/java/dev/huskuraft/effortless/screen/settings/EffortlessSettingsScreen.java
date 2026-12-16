@@ -19,11 +19,12 @@ import dev.huskuraft.effortless.screen.general.EffortlessGlobalGeneralSettingsSc
 public class EffortlessSettingsScreen extends AbstractPanelScreen {
 
     public EffortlessSettingsScreen(Entrance entrance) {
-        super(entrance, Text.translate("effortless.settings.title"), PANEL_WIDTH_42, PANEL_TITLE_HEIGHT_1 + PANEL_BUTTON_ROW_HEIGHT_3);
+        super(entrance, Text.translate("effortless.settings.title"), PANEL_WIDTH_42, PANEL_TITLE_HEIGHT_1 + PANEL_BUTTON_ROW_HEIGHT_4);
     }
 
     private Button constraintButton;
     private Button buildertButton;
+    private Button feedbackButton;
 //    private Button patternButton;
 //    private Button clipboardButton;
 //    private Button renderButton;
@@ -57,9 +58,12 @@ public class EffortlessSettingsScreen extends AbstractPanelScreen {
                     }
                 });
             }
-        }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 2f   , 0f, 1f).build());
+        }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 3f, 0f, 1f).build());
         this.buildertButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.builder_settings.title"), button -> {
             new EffortlessBuilderSettingsScreen(getEntrance()).attach();
+        }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 2f, 0f, 1f).build());
+        this.feedbackButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.feedback.title"), button -> {
+            new EffortlessReportScreen(getEntrance()).attach();
         }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 1f, 0f, 1f).build());
 //        this.renderButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.render_settings.title"), button -> {
 //            new EffortlessRenderSettingsScreen(getEntrance()).attach();
@@ -101,6 +105,17 @@ public class EffortlessSettingsScreen extends AbstractPanelScreen {
             );
         }
         this.buildertButton.setTooltip(builderTooltip);
+
+        var feedbackTooltip = new ArrayList<Text>();
+        feedbackTooltip.add(Text.translate("effortless.feedback.title").withStyle(ChatFormatting.WHITE));
+        feedbackTooltip.add(TooltipHelper.holdShiftForSummary());
+        if (TooltipHelper.isSummaryButtonDown()) {
+            feedbackTooltip.add(Text.empty());
+            feedbackTooltip.addAll(
+                    TooltipHelper.wrapLines(getTypeface(), Text.translate("effortless.feedback.tooltip").withStyle(ChatFormatting.GRAY))
+            );
+        }
+        this.feedbackButton.setTooltip(feedbackTooltip);
 
 //        var patternTooltip = new ArrayList<Text>();
 //        patternTooltip.add(Text.translate("effortless.pattern_settings.title").withStyle(ChatFormatting.WHITE));

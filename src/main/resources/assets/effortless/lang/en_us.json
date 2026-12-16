@@ -654,5 +654,17 @@
   "effortless.replace.custom_list_tags": "Custom List Item Tags",
   "effortless.replace.custom_list_tags.tooltip": "Replace only blocks of items in these tags when using Custom List Only.",
   "effortless.update.message": "§eNewer version %s is available: §b%s§r",
-  "effortless.narrator.select": "Selected: %s"
+  "effortless.narrator.select": "Selected: %s",
+  "effortless.feedback.title": "Send Feedback",
+  "effortless.feedback.tooltip": "Send a problem or an idea for Effortless Structure to its developer.",
+  "effortless.report.issue_title": "Title (Required)",
+  "effortless.report.description": "Description",
+  "effortless.report.contact": "Contact",
+  "effortless.report.include_details": "Include Details",
+  "effortless.report.include_details.tooltip": "Send your mod list, the end of latest.log, your newest crash report from the last day, and your operating system, Java version and memory. \nYour user folder and login details are taken out, but your player name may still appear.",
+  "effortless.report.on": "On",
+  "effortless.report.off": "Off",
+  "effortless.button.send": "Send",
+  "effortless.message.report.client.sent": "Thanks for your report! Its id is %s.",
+  "effortless.message.report.client.cannot_send": "Cannot send your report. Please try again later."
 }
