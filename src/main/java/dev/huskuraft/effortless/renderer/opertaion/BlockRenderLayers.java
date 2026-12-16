@@ -30,23 +30,6 @@ public abstract class BlockRenderLayers extends RenderLayers {
                     .create(false));
     protected static final Map<String, RenderLayer> BLOCK_RENDER_TYPES = new HashMap<>();
     protected static final RenderState.ShaderState TINTED_SOLID_SHADER = RenderState.ShaderState.create("tinted_solid_shader", Shaders.TINTED_OUTLINE);
-    protected static final RenderLayer EF_LINES = RenderLayer.createComposite("ef_lines",
-            VertexFormat.POSITION_COLOR_NORMAL,
-            VertexFormat.Mode.DEBUG_LINES,
-            256,
-            RenderState.builder()
-                    .setLineState(RenderLayers.NO_WIDTH)
-                    .setShaderState(RenderLayers.LINES_SHADER_STATE)
-                    .setLayeringState(RenderLayers.VIEW_OFFSET_Z_LAYERING)
-                    .setTransparencyState(RenderLayers.TRANSLUCENT_TRANSPARENCY)
-                    .setOutputState(RenderLayers.ITEM_ENTITY_TARGET)
-                    .setWriteMaskState(RenderLayers.COLOR_DEPTH_WRITE)
-                    .setCullState(RenderLayers.NO_CULL)
-                    .create(false));
-
-    public static RenderLayer lines() {
-        return EF_LINES;
-    }
 
     public static RenderLayer planes() {
         return EF_PLANES;
