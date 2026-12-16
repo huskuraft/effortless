@@ -23,7 +23,9 @@ public class DeferredBatchOperation extends BatchOperation {
 
     @Override
     public BatchOperationResult commit() {
-        return new BatchOperationResult(this, operations().map(Operation::commit).toList());
+        // every operation is made before any is built, or a copy's placement state sees the blocks placed before it
+        var operations = operations().toList();
+        return new BatchOperationResult(this, operations.stream().map(Operation::commit).toList());
     }
 
     @Override
