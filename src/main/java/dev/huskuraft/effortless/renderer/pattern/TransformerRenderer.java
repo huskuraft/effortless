@@ -38,7 +38,7 @@ public abstract class TransformerRenderer {
         pos2 = pos2.sub(center);
         renderer.pushPose();
         renderer.translate(center.sub(cam));
-        renderer.renderQuad(BlockRenderLayers.planes(), pos1, pos2, Vector3d.ZERO, Vector3d.ZERO, 0, color, null);
+        renderer.renderQuad(BlockRenderLayers.planes(), pos1, pos2, Vector3d.ZERO, Vector3d.ZERO, LightTexture.FULL_BRIGHT, color, Direction.UP);
         renderer.popPose();
     }
 
@@ -86,7 +86,7 @@ public abstract class TransformerRenderer {
                 v4 = new Vector3d(min.x(), min.y(), max.z());
             }
         }
-        renderer.renderQuad(BlockRenderLayers.planes(), v1, v2, v3, v4, 0, color, null);
+        renderer.renderQuad(BlockRenderLayers.planes(), v1, v2, v3, v4, LightTexture.FULL_BRIGHT, color, Direction.UP);
         renderer.popPose();
     }
 
@@ -124,12 +124,12 @@ public abstract class TransformerRenderer {
                 v4 = new Vector3d(cen.x(), max.y(), min.z());
             }
         }
-        renderer.renderQuad(BlockRenderLayers.planes(), v1, v2, v3, v4, 0, color.getRGB(), null);
+        renderer.renderQuad(BlockRenderLayers.planes(), v1, v2, v3, v4, LightTexture.FULL_BRIGHT, color.getRGB(), Direction.UP);
         renderer.popPose();
     }
 
     protected void renderFace(Renderer renderer, Direction direction, Vector3d p1, Vector3d p2, Vector3d p3, Vector3d p4, int color) {
-        renderer.renderQuad(BlockRenderLayers.planes(), p1, p2, p3, p4, 0, color, null);
+        renderer.renderQuad(BlockRenderLayers.planes(), p1, p2, p3, p4, LightTexture.FULL_BRIGHT, color, Direction.UP);
     }
 
     protected void renderBoundingBox(Renderer renderer, BoundingBox3d boundingBox3d, int color) {
