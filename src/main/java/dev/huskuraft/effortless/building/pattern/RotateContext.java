@@ -128,9 +128,19 @@ public record RotateContext(
         return rotateBlockState(blockState, angle, false);
     }
 
+    public Vector3d rotate(Vector3d vector) {
+        return switch (axis) {
+            case X -> center.add(vector.sub(center).rotX(angle));
+            case Y -> center.add(vector.sub(center).rotY(angle));
+            case Z -> center.add(vector.sub(center).rotZ(angle));
+        };
+    }
+
     public Extras rotate(Extras extras) {
-        // TODO: 23/5/24
-        return extras;
+        if (extras == null) {
+            return null;
+        }
+        return extras.transform(this::rotate);
     }
 
     @Override
