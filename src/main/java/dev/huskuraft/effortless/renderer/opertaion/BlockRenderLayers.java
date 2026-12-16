@@ -50,13 +50,6 @@ public abstract class BlockRenderLayers extends RenderLayers {
 
     public static RenderLayer block(int color) {
         return BLOCK_RENDER_TYPES.computeIfAbsent(Integer.toString(color), k -> {
-            var texture = RenderState.TexturingState.create("block_texturing_" + k, () -> {
-                var colorUniform = Shaders.TINTED_OUTLINE.getUniform("TintColor");
-                if (colorUniform != null) {
-                    colorUniform.set((color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f, (color >>> 24) / 255f);
-                }
-            }, () -> {
-            });
             return RenderLayer.createComposite("ef_block_previews_" + k,
                     VertexFormat.BLOCK,
                     VertexFormat.Mode.QUADS,
@@ -65,7 +58,7 @@ public abstract class BlockRenderLayers extends RenderLayers {
                     false,
                     RenderState.builder()
                             .setShaderState(TINTED_SOLID_SHADER)
-                            .setTexturingState(texture)
+                            .setTintState(RenderState.TintState.create("block_tint_" + k, color))
                             .setTransparencyState(RenderLayers.TRANSLUCENT_TRANSPARENCY)
                             .setTextureState(RenderLayers.BLOCK_SHEET_MIPPED_TEXTURE)
                             .setLightmapState(RenderLayers.LIGHTMAP)
