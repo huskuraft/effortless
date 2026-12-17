@@ -16,6 +16,8 @@ import dev.huskuraft.universal.api.text.Text;
 public class Effortless implements Entrance {
 
     public static final String MOD_ID = "effortless";
+    // updates come from this project only, so the id lives in the jar rather than on a server
+    public static final String MODRINTH_PROJECT_ID = "EF68hjiy";
     public static final String DEFAULT_CHANNEL = "default";
     public static final int PROTOCOL_VERSION = 19; // 19: more build mode options
     public static final Logger LOGGER = LoggerFactory.getLogger(Effortless.class.getName());

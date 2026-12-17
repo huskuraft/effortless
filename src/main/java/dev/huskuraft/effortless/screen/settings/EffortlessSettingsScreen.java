@@ -2,14 +2,17 @@ package dev.huskuraft.effortless.screen.settings;
 
 import java.util.ArrayList;
 
+import dev.huskuraft.effortless.Effortless;
 import dev.huskuraft.effortless.EffortlessClient;
 import dev.huskuraft.effortless.EffortlessClientConfigStorage;
 import dev.huskuraft.effortless.EffortlessConfigStorage;
 import dev.huskuraft.universal.api.gui.AbstractPanelScreen;
+import dev.huskuraft.universal.api.gui.Dimens;
 import dev.huskuraft.universal.api.gui.button.Button;
 import dev.huskuraft.universal.api.gui.text.TextWidget;
 import dev.huskuraft.universal.api.gui.tooltip.TooltipHelper;
 import dev.huskuraft.universal.api.platform.Entrance;
+import dev.huskuraft.universal.api.platform.ModUpdater;
 import dev.huskuraft.universal.api.text.ChatFormatting;
 import dev.huskuraft.universal.api.text.Text;
 import dev.huskuraft.effortless.networking.packets.player.PlayerPermissionCheckPacket;
@@ -25,6 +28,8 @@ public class EffortlessSettingsScreen extends AbstractPanelScreen {
     private Button constraintButton;
     private Button buildertButton;
     private Button feedbackButton;
+    private UpdateNoticeWidget notice;
+    private Button updateButton;
 //    private Button patternButton;
 //    private Button clipboardButton;
 //    private Button renderButton;
@@ -34,8 +39,27 @@ public class EffortlessSettingsScreen extends AbstractPanelScreen {
         return (EffortlessClient) super.getEntrance();
     }
 
+    // the update notice sits above the panel, and a widget only takes the mouse where its screen does
+    @Override
+    public boolean isMouseOver(double mouseX, double mouseY) {
+        return super.isMouseOver(mouseX, mouseY) || notice != null && notice.contains(mouseX, mouseY);
+    }
+
     @Override
     public void onCreate() {
+        var update = getEntrance().getSessionManager().getUpdate();
+        if (update != null) {
+            this.notice = addWidget(new UpdateNoticeWidget(getEntrance(), getLeft(), getTop() - UpdateNoticeWidget.HEIGHT - 4, getWidth(), update));
+            this.updateButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.update.notice.update"), button -> {
+                // downloaded already: closing the game finishes it
+                if (ModUpdater.isPending(Effortless.MOD_ID)) {
+                    getEntrance().getClient().stop();
+                } else {
+                    new EffortlessUpdateScreen(getEntrance(), update).attach();
+                }
+            }).setBounds(notice.getButtonX(), notice.getButtonY(), UpdateNoticeWidget.BUTTON_WIDTH, Dimens.Buttons.HEIGHT).build());
+        }
+
         addWidget(new TextWidget(getEntrance(), getLeft() + getWidth() / 2, getTop() + PANEL_TITLE_HEIGHT_1 - 10, getScreenTitle().withColor(AbstractPanelScreen.TITLE_COLOR), TextWidget.Gravity.CENTER));
 
         this.constraintButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.general_settings.title"), button -> {
@@ -83,6 +107,9 @@ public class EffortlessSettingsScreen extends AbstractPanelScreen {
 
     @Override
     public void onReload() {
+        if (updateButton != null) {
+            updateButton.setMessage(Text.translate(ModUpdater.isPending(Effortless.MOD_ID) ? "effortless.update.notice.restart" : "effortless.update.notice.update"));
+        }
 
         var constraintTooltip = new ArrayList<Text>();
         constraintTooltip.add(Text.translate("effortless.general_settings.title").withStyle(ChatFormatting.WHITE));
