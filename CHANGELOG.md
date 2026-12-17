@@ -2,6 +2,16 @@
 
 Every Effortless Structure release with notes, newest first. Numbers link to the pull requests.
 
+## 4.2.0 (2026-12-17)
+
+- Added updating to new versions from the settings ([#353](https://github.com/huskuraft/effortless/pull/353))
+- Added sending feedback and bug reports from the settings ([#352](https://github.com/huskuraft/effortless/pull/352))
+- Fixed screens and the radial menu not opening with LambDynamicLights ([#348](https://github.com/huskuraft/effortless/pull/348))
+- Fixed previews being invisible with shader packs ([#347](https://github.com/huskuraft/effortless/pull/347), [#348](https://github.com/huskuraft/effortless/pull/348))
+- Fixed pattern copies of torches and flowers not being placed ([#349](https://github.com/huskuraft/effortless/pull/349))
+- Fixed pattern copies being placed where a click could not place them ([#350](https://github.com/huskuraft/effortless/pull/350))
+- Fixed torches and similar blocks attaching to walls when placed on the floor ([#351](https://github.com/huskuraft/effortless/pull/351))
+
 ## 4.1.1 (2026-12-10)
 
 - Added translations for the new build options in every language ([#342](https://github.com/huskuraft/effortless/pull/342))
