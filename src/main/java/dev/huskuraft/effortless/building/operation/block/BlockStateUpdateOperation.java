@@ -364,12 +364,16 @@ public class BlockStateUpdateOperation extends BlockOperation {
 
     // the held item as a click at this spot would place it, with the player where it stands for this block
     private BlockState getPlacementState(ItemTemplate template, BlockInteraction interaction, Extras extras) {
+        // as vanilla clicks: on the block the face belongs to, so the clicked face comes first and a torch on a floor stands
+        var clickedBlockPosition = interaction.getBlockPosition().relative(interaction.getDirection().getOpposite());
+        var clickedBlockState = getWorld().getBlockState(clickedBlockPosition);
+        var clickedInteraction = clickedBlockState != null && !clickedBlockState.isReplaceable() ? interaction.withBlockPosition(clickedBlockPosition) : interaction;
         if (extras == null) {
-            return RefactorContext.of(template).refactor(getPlayer(), interaction);
+            return RefactorContext.of(template).refactor(getPlayer(), clickedInteraction);
         }
         var current = Extras.get(getPlayer());
         Extras.set(getPlayer(), extras);
-        var blockState = RefactorContext.of(template).refactor(getPlayer(), interaction);
+        var blockState = RefactorContext.of(template).refactor(getPlayer(), clickedInteraction);
         Extras.set(getPlayer(), current);
         return blockState;
     }
