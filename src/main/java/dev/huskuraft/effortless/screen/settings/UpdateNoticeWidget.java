@@ -1,6 +1,6 @@
 package dev.huskuraft.effortless.screen.settings;
 
-import dev.huskuraft.effortless.Effortless;
+import dev.huskuraft.effortless.building.structure.BuildMode;
 import dev.huskuraft.universal.api.core.ResourceLocation;
 import dev.huskuraft.universal.api.gui.AbstractPanelScreen;
 import dev.huskuraft.universal.api.gui.AbstractWidget;
@@ -14,9 +14,11 @@ public class UpdateNoticeWidget extends AbstractWidget {
 
     public static final int HEIGHT = 32;
     public static final int BUTTON_WIDTH = 60;
-    private static final ResourceLocation ICON = ResourceLocation.of(Effortless.MOD_ID, "icon.png");
-    private static final int ICON_SIZE = 20;
-    private static final int ICON_TEXTURE_SIZE = 128;
+    private static final ResourceLocation ICON = BuildMode.SINGLE.getIcon();
+    private static final int ICON_SIZE = 16;
+    private static final int ICON_BOX_SIZE = 20;
+    // the background of an entry list
+    private static final int ICON_BOX_COLOR = 0xdc000000;
     private static final int TITLE_COLOR = 0xff404040;
     private static final int TEXT_COLOR = 0xff707070;
 
@@ -31,12 +33,16 @@ public class UpdateNoticeWidget extends AbstractWidget {
     public void renderWidget(Renderer renderer, int mouseX, int mouseY, float deltaTick) {
         renderer.renderSprite(AbstractPanelScreen.DEMO_BACKGROUND_SPRITE, getX(), getY(), getWidth(), getHeight());
         var padding = getPadding();
-        renderer.renderTexture(ICON, getX() + padding, getY() + padding, ICON_SIZE, ICON_SIZE, 0f, 0f, ICON_TEXTURE_SIZE, ICON_TEXTURE_SIZE, ICON_TEXTURE_SIZE, ICON_TEXTURE_SIZE);
-        var textX = getX() + padding * 2 + ICON_SIZE;
+        var boxX = getX() + padding;
+        var boxY = getY() + padding;
+        renderer.renderRect(boxX, boxY, boxX + ICON_BOX_SIZE, boxY + ICON_BOX_SIZE, ICON_BOX_COLOR);
+        var iconOffset = (ICON_BOX_SIZE - ICON_SIZE) / 2;
+        renderer.renderTexture(ICON, boxX + iconOffset, boxY + iconOffset, ICON_SIZE, ICON_SIZE, 0f, 0f, ICON_SIZE, ICON_SIZE, ICON_SIZE, ICON_SIZE);
+        var textX = getX() + padding * 2 + ICON_BOX_SIZE;
         var lineHeight = getTypeface().getLineHeight();
         var textY = getY() + (getHeight() - lineHeight * 2 - 2) / 2;
-        renderer.renderTextFromStart(getTypeface(), Text.translate("effortless.update.notice.title"), textX, textY, TITLE_COLOR, false);
-        renderer.renderTextFromStart(getTypeface(), Text.text(update.version()), textX, textY + lineHeight + 2, TEXT_COLOR, false);
+        renderer.renderTextFromStart(getTypeface(), Text.text(update.version()), textX, textY, TITLE_COLOR, false);
+        renderer.renderTextFromStart(getTypeface(), Text.translate("effortless.update.notice.title"), textX, textY + lineHeight + 2, TEXT_COLOR, false);
     }
 
     public int getButtonX() {
@@ -53,6 +59,6 @@ public class UpdateNoticeWidget extends AbstractWidget {
     }
 
     private int getPadding() {
-        return (getHeight() - ICON_SIZE) / 2;
+        return (getHeight() - ICON_BOX_SIZE) / 2;
     }
 }
