@@ -195,4 +195,7 @@ public final class EffortlessClientSessionManager implements SessionManager {
 
     }
 
+    public ModUpdate getUpdate() {
+        return update.get();
+    }
 }
