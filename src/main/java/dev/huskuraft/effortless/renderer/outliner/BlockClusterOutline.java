@@ -31,6 +31,7 @@ public class BlockClusterOutline extends Outline {
     private final List<BlockPosition> selection;
     private final Cluster cluster;
     private Mesh edgeMesh;
+    private Mesh overlapEdgeMesh;
     private Mesh faceMesh;
 
     public BlockClusterOutline(List<BlockPosition> selection) {
@@ -59,6 +60,7 @@ public class BlockClusterOutline extends Outline {
         renderer.translate(getOrigin().toVector3d().sub(camera));
         if (edgeMesh != null) {
             renderer.renderMesh(edgeMesh);
+            renderer.renderMesh(overlapEdgeMesh);
         }
         if (faceMesh != null) {
             renderer.renderMesh(faceMesh);
@@ -69,7 +71,8 @@ public class BlockClusterOutline extends Outline {
     private void bake(Renderer renderer) {
         var origin = getOrigin().toVector3d();
         if (!cluster.visibleEdges.isEmpty() && params.getLineWidth() > 0) {
-            edgeMesh = renderer.bakeMesh(OutlineRenderLayers.outlineSolid(true), meshRenderer -> renderEdges(meshRenderer, origin));
+            edgeMesh = renderer.bakeMesh(OutlineRenderLayers.outlineSolid(), meshRenderer -> renderEdges(meshRenderer, OutlineRenderLayers.outlineSolid(), origin));
+            overlapEdgeMesh = renderer.bakeMesh(OutlineRenderLayers.outlineSolid(true), meshRenderer -> renderEdges(meshRenderer, OutlineRenderLayers.outlineSolid(true), origin));
         }
         if (!cluster.visibleFaces.isEmpty() && params.faceTexture.isPresent()) {
             faceMesh = renderer.bakeMesh(OutlineRenderLayers.outlineTranslucent(params.faceTexture.get(), true), meshRenderer -> renderFaces(meshRenderer, origin));
@@ -85,6 +88,8 @@ public class BlockClusterOutline extends Outline {
         if (edgeMesh != null) {
             edgeMesh.close();
             edgeMesh = null;
+            overlapEdgeMesh.close();
+            overlapEdgeMesh = null;
         }
         if (faceMesh != null) {
             faceMesh.close();
@@ -93,10 +98,15 @@ public class BlockClusterOutline extends Outline {
     }
 
     private void renderEdges(Renderer renderer, Vector3d origin) {
+        renderEdges(renderer, OutlineRenderLayers.outlineSolid(), origin);
+        renderEdges(renderer, OutlineRenderLayers.outlineSolid(true), origin);
+    }
+
+    private void renderEdges(Renderer renderer, RenderLayer renderLayer, Vector3d origin) {
         cluster.visibleEdges.forEach(edge -> {
             var start = edge.blockPosition.toVector3d();
             var direction = Direction.get(AxisDirection.POSITIVE, edge.axis);
-            renderAACuboidLineAt(renderer, start.sub(origin), edge.blockPosition.relative(direction).toVector3d().sub(origin));
+            renderAACuboidLineAt(renderer, renderLayer, start.sub(origin), edge.blockPosition.relative(direction).toVector3d().sub(origin));
         });
     }
 
