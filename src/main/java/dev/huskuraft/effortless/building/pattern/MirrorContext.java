@@ -59,8 +59,10 @@ public record MirrorContext(
     }
 
     public Extras mirror(Extras extras) {
-        // TODO: 23/5/24
-        return extras;
+        if (extras == null) {
+            return null;
+        }
+        return extras.transform(this::mirror);
     }
 
     @Override

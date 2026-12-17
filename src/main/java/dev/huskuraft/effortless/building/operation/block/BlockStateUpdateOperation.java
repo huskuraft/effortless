@@ -332,7 +332,9 @@ public class BlockStateUpdateOperation extends BlockOperation {
 
     @Override
     public Operation move(MoveContext moveContext) {
-        return new BlockStateUpdateOperation(session, context, storage, moveContext.move(interaction), blockState, entityTag, extras, template);
+        var movedInteraction = moveContext.move(interaction);
+        var movedExtras = moveContext.move(extras);
+        return new BlockStateUpdateOperation(session, context, storage, movedInteraction, template == null ? blockState : getPlacementState(template, movedInteraction, movedExtras), entityTag, movedExtras, template);
     }
 
     @Override
@@ -340,7 +342,9 @@ public class BlockStateUpdateOperation extends BlockOperation {
         if (!mirrorContext.isInBounds(getBlockPosition().getCenter())) {
             return new EmptyOperation(context);
         }
-        return new BlockStateUpdateOperation(session, context, storage, mirrorContext.mirror(interaction), mirrorContext.mirror(blockState), entityTag, mirrorContext.mirror(extras), template);
+        var mirroredInteraction = mirrorContext.mirror(interaction);
+        var mirroredExtras = mirrorContext.mirror(extras);
+        return new BlockStateUpdateOperation(session, context, storage, mirroredInteraction, template == null ? mirrorContext.mirror(blockState) : getPlacementState(template, mirroredInteraction, mirroredExtras), entityTag, mirroredExtras, template);
     }
 
     @Override
@@ -348,12 +352,26 @@ public class BlockStateUpdateOperation extends BlockOperation {
         if (!rotateContext.isInBounds(getBlockPosition().getCenter())) {
             return new EmptyOperation(context);
         }
-        return new BlockStateUpdateOperation(session, context, storage, rotateContext.rotate(interaction), rotateContext.rotate(blockState), entityTag, rotateContext.rotate(extras), template);
+        var rotatedInteraction = rotateContext.rotate(interaction);
+        var rotatedExtras = rotateContext.rotate(extras);
+        return new BlockStateUpdateOperation(session, context, storage, rotatedInteraction, template == null ? rotateContext.rotate(blockState) : getPlacementState(template, rotatedInteraction, rotatedExtras), entityTag, rotatedExtras, template);
     }
 
     @Override
     public Operation refactor(RefactorContext refactorContext) {
-        return new BlockStateUpdateOperation(session, context, storage, interaction, refactorContext.refactor(getPlayer(), getInteraction()), entityTag, extras, refactorContext.template());
+        return new BlockStateUpdateOperation(session, context, storage, interaction, getPlacementState(refactorContext.template(), interaction, extras), entityTag, extras, refactorContext.template());
+    }
+
+    // the held item as a click at this spot would place it, with the player where it stands for this block
+    private BlockState getPlacementState(ItemTemplate template, BlockInteraction interaction, Extras extras) {
+        if (extras == null) {
+            return RefactorContext.of(template).refactor(getPlayer(), interaction);
+        }
+        var current = Extras.get(getPlayer());
+        Extras.set(getPlayer(), extras);
+        var blockState = RefactorContext.of(template).refactor(getPlayer(), interaction);
+        Extras.set(getPlayer(), current);
+        return blockState;
     }
 
     @Override

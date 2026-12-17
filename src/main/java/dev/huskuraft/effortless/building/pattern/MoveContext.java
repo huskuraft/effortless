@@ -4,6 +4,7 @@ import dev.huskuraft.universal.api.core.BlockEntity;
 import dev.huskuraft.universal.api.core.BlockInteraction;
 import dev.huskuraft.universal.api.core.BlockPosition;
 import dev.huskuraft.universal.api.math.Vector3i;
+import dev.huskuraft.effortless.building.operation.block.Extras;
 
 public class MoveContext {
 
@@ -51,6 +52,16 @@ public class MoveContext {
 
     public BlockEntity move(BlockEntity blockEntity) {
         return blockEntity;
+    }
+
+    public Extras move(Extras extras) {
+        if (extras == null) {
+            return null;
+        }
+        return switch (positionType) {
+            case RELATIVE -> extras.transform(vector -> vector.add(amount.toVector3d()));
+            case ABSOLUTE -> extras;
+        };
     }
 
     public enum PositionType {
