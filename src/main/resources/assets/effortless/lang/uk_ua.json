@@ -654,5 +654,17 @@
   "effortless.replace.custom_list_tags": "Теги предметів власного списку",
   "effortless.replace.custom_list_tags.tooltip": "Замінює лише блоки предметів із цими тегами, коли вибрано «Лише власний список».",
   "effortless.update.message": "§eДоступна нова версія %s: §b%s§r",
-  "effortless.narrator.select": "Вибрано: %s"
+  "effortless.narrator.select": "Вибрано: %s",
+  "effortless.feedback.title": "Надіслати відгук",
+  "effortless.feedback.tooltip": "Надсилає розробнику проблему чи ідею для Effortless Structure.",
+  "effortless.report.issue_title": "Заголовок (обов'язково)",
+  "effortless.report.description": "Опис",
+  "effortless.report.contact": "Контакти",
+  "effortless.report.include_details": "Додати відомості",
+  "effortless.report.include_details.tooltip": "Надсилає список модів, кінець latest.log, найновіший звіт про збій за останню добу, а також операційну систему, версію Java та обсяг пам'яті. \nТеку користувача й дані для входу вилучено, але ім'я гравця може залишитися.",
+  "effortless.report.on": "Увімк.",
+  "effortless.report.off": "Вимк.",
+  "effortless.button.send": "Надіслати",
+  "effortless.message.report.client.sent": "Дякуємо за звіт! Його ID: %s.",
+  "effortless.message.report.client.cannot_send": "Не вдалося надіслати звіт. Спробуйте пізніше."
 }

@@ -654,5 +654,17 @@
   "effortless.replace.custom_list_tags": "カスタムリストのアイテムタグ",
   "effortless.replace.custom_list_tags.tooltip": "カスタムリストのみを使うとき、これらのタグのアイテムのブロックだけを置き換えます。",
   "effortless.update.message": "§e新しいバージョン %s が利用可能です：§b%s§r",
-  "effortless.narrator.select": "%sを選択しました"
+  "effortless.narrator.select": "%sを選択しました",
+  "effortless.feedback.title": "フィードバックを送信",
+  "effortless.feedback.tooltip": "Effortless Structureの問題やアイデアを開発者に送ります。",
+  "effortless.report.issue_title": "タイトル（必須）",
+  "effortless.report.description": "説明",
+  "effortless.report.contact": "連絡先",
+  "effortless.report.include_details": "詳細を含める",
+  "effortless.report.include_details.tooltip": "Modリスト、latest.logの末尾、直近1日以内の最新のクラッシュレポート、OS、Javaのバージョン、メモリを送信します。\nユーザーフォルダーとログイン情報は取り除かれますが、プレイヤー名が残る場合があります。",
+  "effortless.report.on": "オン",
+  "effortless.report.off": "オフ",
+  "effortless.button.send": "送信",
+  "effortless.message.report.client.sent": "報告ありがとうございます！IDは%sです。",
+  "effortless.message.report.client.cannot_send": "報告を送信できません。後でもう一度お試しください。"
 }

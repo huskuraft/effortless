@@ -654,5 +654,17 @@
   "effortless.replace.custom_list_tags": "Tag degli oggetti dell'elenco personalizzato",
   "effortless.replace.custom_list_tags.tooltip": "Sostituisce solo i blocchi degli oggetti con questi tag con Solo elenco personalizzato.",
   "effortless.update.message": "§eNuova versione %s disponibile: §b%s§r",
-  "effortless.narrator.select": "Selezionato: %s"
+  "effortless.narrator.select": "Selezionato: %s",
+  "effortless.feedback.title": "Invia feedback",
+  "effortless.feedback.tooltip": "Invia un problema o un'idea per Effortless Structure al suo sviluppatore.",
+  "effortless.report.issue_title": "Titolo (obbligatorio)",
+  "effortless.report.description": "Descrizione",
+  "effortless.report.contact": "Contatto",
+  "effortless.report.include_details": "Includi dettagli",
+  "effortless.report.include_details.tooltip": "Invia la tua lista delle mod, la fine di latest.log, il tuo rapporto di crash più recente dell'ultimo giorno, il tuo sistema operativo, la versione di Java e la memoria. \nLa tua cartella utente e i dati di accesso vengono rimossi, ma il tuo nome giocatore potrebbe comunque comparire.",
+  "effortless.report.on": "Sì",
+  "effortless.report.off": "No",
+  "effortless.button.send": "Invia",
+  "effortless.message.report.client.sent": "Grazie per la segnalazione! Il suo ID è %s.",
+  "effortless.message.report.client.cannot_send": "Impossibile inviare la segnalazione. Riprova più tardi."
 }

@@ -654,5 +654,17 @@
   "effortless.replace.custom_list_tags": "Tagi przedmiotów z własnej listy",
   "effortless.replace.custom_list_tags.tooltip": "Zastępuje tylko bloki przedmiotów z tymi tagami przy opcji Tylko własna lista.",
   "effortless.update.message": "§eDostępna jest nowa wersja %s: §b%s§r",
-  "effortless.narrator.select": "Wybrano: %s"
+  "effortless.narrator.select": "Wybrano: %s",
+  "effortless.feedback.title": "Wyślij opinię",
+  "effortless.feedback.tooltip": "Wysyła problem lub pomysł dotyczący Effortless Structure do jego twórcy.",
+  "effortless.report.issue_title": "Tytuł (wymagany)",
+  "effortless.report.description": "Opis",
+  "effortless.report.contact": "Kontakt",
+  "effortless.report.include_details": "Dołącz szczegóły",
+  "effortless.report.include_details.tooltip": "Wysyła listę modów, koniec pliku latest.log, najnowszy raport o awarii z ostatniego dnia oraz system operacyjny, wersję Javy i pamięć. \nFolder użytkownika i dane logowania są usuwane, ale nazwa gracza może nadal się pojawić.",
+  "effortless.report.on": "Wł.",
+  "effortless.report.off": "Wył.",
+  "effortless.button.send": "Wyślij",
+  "effortless.message.report.client.sent": "Dziękujemy za zgłoszenie! Jego identyfikator to %s.",
+  "effortless.message.report.client.cannot_send": "Nie można wysłać zgłoszenia. Spróbuj ponownie później."
 }

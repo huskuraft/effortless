@@ -654,5 +654,17 @@
   "effortless.replace.custom_list_tags": "Теги предметов своего списка",
   "effortless.replace.custom_list_tags.tooltip": "Заменяет только блоки предметов с этими тегами при выборе «Только свой список».",
   "effortless.update.message": "§eДоступна новая версия %s: §b%s§r",
-  "effortless.narrator.select": "Выбрано: %s"
+  "effortless.narrator.select": "Выбрано: %s",
+  "effortless.feedback.title": "Отправить отзыв",
+  "effortless.feedback.tooltip": "Отправляет разработчику проблему или идею для Effortless Structure.",
+  "effortless.report.issue_title": "Заголовок (обязательно)",
+  "effortless.report.description": "Описание",
+  "effortless.report.contact": "Контакты",
+  "effortless.report.include_details": "Прикрепить сведения",
+  "effortless.report.include_details.tooltip": "Отправляет список модов, конец latest.log, самый новый отчёт о сбое за последние сутки, а также операционную систему, версию Java и объём памяти. \nПапка пользователя и данные для входа удаляются, но имя игрока может остаться.",
+  "effortless.report.on": "Вкл.",
+  "effortless.report.off": "Выкл.",
+  "effortless.button.send": "Отправить",
+  "effortless.message.report.client.sent": "Спасибо за отчёт! Его ID: %s.",
+  "effortless.message.report.client.cannot_send": "Не удалось отправить отчёт. Повторите попытку позже."
 }

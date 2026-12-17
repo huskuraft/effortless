@@ -654,5 +654,17 @@
   "effortless.replace.custom_list_tags": "自定义列表物品标签",
   "effortless.replace.custom_list_tags.tooltip": "使用仅自定义列表时，只替换这些标签中物品的方块。",
   "effortless.update.message": "§e新版本 %s 已发布：§b%s§r",
-  "effortless.narrator.select": "已选择：%s"
+  "effortless.narrator.select": "已选择：%s",
+  "effortless.feedback.title": "发送反馈",
+  "effortless.feedback.tooltip": "将轻松建造的问题或想法发送给开发者。",
+  "effortless.report.issue_title": "标题（必填）",
+  "effortless.report.description": "描述",
+  "effortless.report.contact": "联系方式",
+  "effortless.report.include_details": "附带详细信息",
+  "effortless.report.include_details.tooltip": "发送你的模组列表、latest.log 的末尾、最近一天内最新的崩溃报告，以及操作系统、Java 版本和内存。\n你的用户文件夹和登录信息会被移除，但玩家名称仍可能出现。",
+  "effortless.report.on": "开启",
+  "effortless.report.off": "关闭",
+  "effortless.button.send": "发送",
+  "effortless.message.report.client.sent": "感谢你的报告！ID 为 %s。",
+  "effortless.message.report.client.cannot_send": "无法发送报告，请稍后再试。"
 }

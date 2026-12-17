@@ -654,5 +654,17 @@
   "effortless.replace.custom_list_tags": "Tags d'objets de la liste personnalisée",
   "effortless.replace.custom_list_tags.tooltip": "Remplacer uniquement les blocs des objets de ces tags avec Liste personnalisée uniquement.",
   "effortless.update.message": "§eNouvelle version %s disponible : §b%s§r",
-  "effortless.narrator.select": "Sélection : %s"
+  "effortless.narrator.select": "Sélection : %s",
+  "effortless.feedback.title": "Envoyer un avis",
+  "effortless.feedback.tooltip": "Envoie un problème ou une idée pour Effortless Structure à son développeur.",
+  "effortless.report.issue_title": "Titre (obligatoire)",
+  "effortless.report.description": "Description",
+  "effortless.report.contact": "Contact",
+  "effortless.report.include_details": "Inclure les détails",
+  "effortless.report.include_details.tooltip": "Envoie votre liste de mods, la fin de latest.log, votre rapport de plantage le plus récent du dernier jour, ainsi que votre système d'exploitation, votre version de Java et votre mémoire. \nVotre dossier utilisateur et vos identifiants de connexion sont retirés, mais votre nom de joueur peut encore apparaître.",
+  "effortless.report.on": "Activé",
+  "effortless.report.off": "Désactivé",
+  "effortless.button.send": "Envoyer",
+  "effortless.message.report.client.sent": "Merci pour votre rapport ! Son identifiant est %s.",
+  "effortless.message.report.client.cannot_send": "Impossible d'envoyer votre rapport. Veuillez réessayer plus tard."
 }

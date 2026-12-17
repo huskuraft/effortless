@@ -654,5 +654,17 @@
   "effortless.replace.custom_list_tags": "Gegenstands-Tags der benutzerdefinierten Liste",
   "effortless.replace.custom_list_tags.tooltip": "Ersetzt nur Blöcke von Gegenständen mit diesen Tags, wenn Nur benutzerdefinierte Liste gewählt ist.",
   "effortless.update.message": "§eNeue Version %s verfügbar: §b%s§r",
-  "effortless.narrator.select": "Ausgewählt: %s"
+  "effortless.narrator.select": "Ausgewählt: %s",
+  "effortless.feedback.title": "Feedback senden",
+  "effortless.feedback.tooltip": "Sende ein Problem oder eine Idee für Effortless Structure an den Entwickler.",
+  "effortless.report.issue_title": "Titel (Pflichtfeld)",
+  "effortless.report.description": "Beschreibung",
+  "effortless.report.contact": "Kontakt",
+  "effortless.report.include_details": "Details mitsenden",
+  "effortless.report.include_details.tooltip": "Sendet deine Modliste, das Ende von latest.log, deinen neuesten Absturzbericht vom letzten Tag sowie dein Betriebssystem, deine Java-Version und deinen Arbeitsspeicher. \nDein Benutzerordner und deine Anmeldedaten werden entfernt, aber dein Spielername kann noch vorkommen.",
+  "effortless.report.on": "An",
+  "effortless.report.off": "Aus",
+  "effortless.button.send": "Senden",
+  "effortless.message.report.client.sent": "Danke für deinen Bericht! Seine ID ist %s.",
+  "effortless.message.report.client.cannot_send": "Dein Bericht kann nicht gesendet werden. Bitte versuche es später erneut."
 }
