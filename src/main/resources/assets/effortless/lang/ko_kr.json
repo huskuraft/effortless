@@ -654,5 +654,17 @@
   "effortless.replace.custom_list_tags": "사용자 지정 목록 아이템 태그",
   "effortless.replace.custom_list_tags.tooltip": "사용자 지정 목록만을 사용할 때 이 태그에 속한 아이템의 블록만 교체합니다.",
   "effortless.update.message": "§e새 버전 %s을(를) 사용할 수 있습니다: §b%s§r",
-  "effortless.narrator.select": "%s 선택"
+  "effortless.narrator.select": "%s 선택",
+  "effortless.feedback.title": "피드백 보내기",
+  "effortless.feedback.tooltip": "Effortless Structure의 문제나 아이디어를 개발자에게 보냅니다.",
+  "effortless.report.issue_title": "제목 (필수)",
+  "effortless.report.description": "설명",
+  "effortless.report.contact": "연락처",
+  "effortless.report.include_details": "세부 정보 포함",
+  "effortless.report.include_details.tooltip": "모드 목록, latest.log의 끝부분, 최근 하루 동안의 가장 최신 충돌 보고서, 운영 체제, Java 버전 및 메모리를 보냅니다. \n사용자 폴더와 로그인 정보는 제거되지만 플레이어 이름은 남아 있을 수 있습니다.",
+  "effortless.report.on": "켜짐",
+  "effortless.report.off": "꺼짐",
+  "effortless.button.send": "보내기",
+  "effortless.message.report.client.sent": "보고해 주셔서 감사합니다! ID는 %s입니다.",
+  "effortless.message.report.client.cannot_send": "보고서를 보낼 수 없습니다. 나중에 다시 시도하세요."
 }

@@ -654,5 +654,17 @@
   "effortless.replace.custom_list_tags": "Özel liste eşya etiketleri",
   "effortless.replace.custom_list_tags.tooltip": "Yalnızca özel liste seçiliyken yalnızca bu etiketlerdeki eşyaların bloklarını değiştirir.",
   "effortless.update.message": "§eYeni sürüm %s mevcut: §b%s§r",
-  "effortless.narrator.select": "Seçili: %s"
+  "effortless.narrator.select": "Seçili: %s",
+  "effortless.feedback.title": "Geri bildirim gönder",
+  "effortless.feedback.tooltip": "Effortless Structure ile ilgili bir sorunu veya fikri geliştiricisine gönderir.",
+  "effortless.report.issue_title": "Başlık (zorunlu)",
+  "effortless.report.description": "Açıklama",
+  "effortless.report.contact": "İletişim",
+  "effortless.report.include_details": "Ayrıntıları ekle",
+  "effortless.report.include_details.tooltip": "Mod listeni, latest.log dosyasının sonunu, son bir gündeki en yeni çökme raporunu ve işletim sistemini, Java sürümünü ve belleğini gönderir. \nKullanıcı klasörün ve giriş bilgilerin çıkarılır, ancak oyuncu adın yine de görünebilir.",
+  "effortless.report.on": "Açık",
+  "effortless.report.off": "Kapalı",
+  "effortless.button.send": "Gönder",
+  "effortless.message.report.client.sent": "Raporun için teşekkürler! Kimliği: %s.",
+  "effortless.message.report.client.cannot_send": "Raporun gönderilemiyor. Lütfen daha sonra tekrar dene."
 }

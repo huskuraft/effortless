@@ -654,5 +654,17 @@
   "effortless.replace.custom_list_tags": "自訂清單物品標籤",
   "effortless.replace.custom_list_tags.tooltip": "使用僅自訂清單時，只替換這些標籤中物品的方塊。",
   "effortless.update.message": "§e新版本 %s 已推出：§b%s§r",
-  "effortless.narrator.select": "已選擇：%s"
+  "effortless.narrator.select": "已選擇：%s",
+  "effortless.feedback.title": "傳送意見回饋",
+  "effortless.feedback.tooltip": "將輕鬆建造的問題或想法傳送給開發者。",
+  "effortless.report.issue_title": "標題（必填）",
+  "effortless.report.description": "描述",
+  "effortless.report.contact": "聯絡方式",
+  "effortless.report.include_details": "附上詳細資訊",
+  "effortless.report.include_details.tooltip": "傳送你的模組清單、latest.log 的結尾、最近一天內最新的當機報告，以及作業系統、Java 版本和記憶體。\n你的使用者資料夾和登入資訊會被移除，但玩家名稱仍可能出現。",
+  "effortless.report.on": "開啟",
+  "effortless.report.off": "關閉",
+  "effortless.button.send": "傳送",
+  "effortless.message.report.client.sent": "感謝你的回報！ID 為 %s。",
+  "effortless.message.report.client.cannot_send": "無法傳送回報，請稍後再試。"
 }
