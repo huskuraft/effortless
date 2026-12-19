@@ -2,6 +2,12 @@
 
 Every Effortless Structure release with notes, newest first. Numbers link to the pull requests.
 
+## 4.2.1 (2026-12-19)
+
+- Fixed menu icons turning black with shader packs ([#355](https://github.com/huskuraft/effortless/pull/355))
+- Fixed the world being blurred behind screens and the radial menu ([#355](https://github.com/huskuraft/effortless/pull/355))
+- Fixed screens and the radial menu flashing black when opening ([#355](https://github.com/huskuraft/effortless/pull/355))
+
 ## 4.2.0 (2026-12-17)
 
 - Added updating to new versions from the settings ([#353](https://github.com/huskuraft/effortless/pull/353))
