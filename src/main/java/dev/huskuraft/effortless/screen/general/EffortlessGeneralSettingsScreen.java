@@ -51,13 +51,12 @@ public class EffortlessGeneralSettingsScreen extends AbstractPanelScreen {
 
         }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 2f, 0f, 1f).build());
         this.playerButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.player_general_settings.title"), button -> {
-            getEntrance().getChannel().sendPacket(new PlayerPermissionCheckPacket(getEntrance().getClient().getPlayer().getId()), (packet) -> {
-
-                if (!getEntrance().getSessionManager().isSessionValid()) {
-                    getEntrance().getClient().execute(() -> {
-                        new EffortlessSessionStatusScreen(getEntrance()).attach();
-                    });
-                } else {
+            if (!getEntrance().getSessionManager().isSessionValid()) {
+                getEntrance().getClient().execute(() -> {
+                    new EffortlessSessionStatusScreen(getEntrance()).attach();
+                });
+            } else {
+                getEntrance().getChannel().sendPacket(new PlayerPermissionCheckPacket(getEntrance().getClient().getPlayer().getId()), (packet) -> {
                     if (packet.granted()) {
                         getEntrance().getClient().execute(() -> {
                             new EffortlessPlayerGeneralSettingsListScreen(getEntrance(), getEntrance().getSessionManager().getServerSessionConfigOrEmpty().playerConfigs(), playerConfigs -> {
@@ -69,8 +68,9 @@ public class EffortlessGeneralSettingsScreen extends AbstractPanelScreen {
                             new EffortlessNotAnOperatorScreen(getEntrance()).attach();
                         });
                     }
-                }
-            });
+                });
+            }
+
         }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 1f, 0f, 1f).build());
 
         addWidget(Button.builder(getEntrance(), Text.translate("effortless.button.done"), button -> {
