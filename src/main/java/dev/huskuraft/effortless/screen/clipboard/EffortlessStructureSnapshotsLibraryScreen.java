@@ -15,6 +15,7 @@ import dev.huskuraft.universal.api.text.Text;
 import dev.huskuraft.effortless.building.clipboard.Snapshot;
 import dev.huskuraft.effortless.networking.packets.player.PlayerSnapshotSharePacket;
 import dev.huskuraft.effortless.screen.player.EffortlessOnlinePlayersScreen;
+import dev.huskuraft.effortless.screen.settings.EffortlessSessionStatusScreen;
 
 public class EffortlessStructureSnapshotsLibraryScreen extends AbstractPanelScreen {
 
@@ -62,10 +63,14 @@ public class EffortlessStructureSnapshotsLibraryScreen extends AbstractPanelScre
         }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 1f, 4 / 5f, 1 / 5f).build());
 
         this.shareButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.button.share"), button -> {
-            new EffortlessOnlinePlayersScreen(getEntrance(), playerInfo -> {
-                getEntrance().getChannel().sendPacket(new PlayerSnapshotSharePacket(getPlayer().getId(), playerInfo.getId(), entries.getSelected().getItem()));
-                detach();
-            }).attach();
+            if (!getEntrance().getSessionManager().isSessionValid()) {
+                new EffortlessSessionStatusScreen(getEntrance()).attach();
+            } else {
+                new EffortlessOnlinePlayersScreen(getEntrance(), playerInfo -> {
+                    getEntrance().getChannel().sendPacket(new PlayerSnapshotSharePacket(getPlayer().getId(), playerInfo.getId(), entries.getSelected().getItem()));
+                    detach();
+                }).attach();
+            }
         }).setBoundsGrid(getLeft(), getTop(), getWidth(), getHeight(), 1f, 2 / 5f, 1 / 5f).build());
 
         this.deleteButton = addWidget(Button.builder(getEntrance(), Text.translate("effortless.button.delete"), button -> {

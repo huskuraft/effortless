@@ -173,7 +173,12 @@ public final class EffortlessClientManager implements ClientManager {
             getEntrance().getStructureBuilder().resetInteractions(getRunningClient().getPlayer());
         }
 
-        if (EffortlessKeys.BUILD_MODE_RADIAL.getKeyBinding().isDown()) {
+        if (EffortlessKeys.BUILD_MODE_RADIAL.getKeyBinding().consumeClick()) {
+            if (!getEntrance().getSessionManager().isSessionValid()) {
+                getEntrance().getSessionManager().notifyPlayer();
+            }
+        }
+        if (EffortlessKeys.BUILD_MODE_RADIAL.getKeyBinding().isDown() && getEntrance().getSessionManager().isSessionValid()) {
             if (!(getRunningClient().getPanel() instanceof EffortlessStructureScreen)) {
                 new EffortlessStructureScreen(getEntrance(), EffortlessKeys.BUILD_MODE_RADIAL.getKeyBinding()).attach();
             }
