@@ -2,6 +2,12 @@
 
 Every Effortless Structure release with notes, newest first. Numbers link to the pull requests.
 
+## 4.2.2 (2026-12-21)
+
+- Changed the radial menu to select build modes only by clicking ([#358](https://github.com/huskuraft/effortless/pull/358))
+- Fixed a crash when showing build outlines ([#357](https://github.com/huskuraft/effortless/pull/357))
+- Fixed joining servers without the mod on NeoForge ([#359](https://github.com/huskuraft/effortless/pull/359), [#360](https://github.com/huskuraft/effortless/pull/360))
+
 ## 4.2.1 (2026-12-19)
 
 - Fixed menu icons turning black with shader packs ([#355](https://github.com/huskuraft/effortless/pull/355))
